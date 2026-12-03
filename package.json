@@ -7,7 +7,14 @@
     "node": "^26.14.0"
   },
   "scripts": {
-    "prepare": "husky"
+    "prepare": "husky",
+    "dev": "pnpm --recursive --parallel run dev",
+    "db:migrate": "pnpm --filter @gaveta/api run db:migrate",
+    "db:generate": "pnpm --filter @gaveta/api run db:generate",
+    "lint": "biome check",
+    "format": "biome check --write",
+    "typecheck": "tsc && pnpm --recursive run typecheck",
+    "test": "vitest run"
   },
   "commitlint": {
     "extends": [
@@ -15,8 +22,12 @@
     ]
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.9",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "husky": "^9.1.7"
+    "@types/node": "catalog:",
+    "husky": "^9.1.7",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
