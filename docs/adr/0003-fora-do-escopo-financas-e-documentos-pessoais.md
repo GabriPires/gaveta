@@ -1,0 +1,3 @@
+# Fora do escopo: finanças pessoais e documentos pessoais
+
+O Gaveta guarda os registros da Casa, e não a vida financeira nem os documentos das pessoas. Finanças pessoais (orçamento, categorias de gasto, divisão de despesas entre os Membros, fatura do cartão) ficam de fora porque transformariam o produto num app de finanças, onde já existem opções melhores. Por isso a Conta controla obrigações (vence, é paga, tem comprovante), e as parcelas de uma Compra no cartão ficam só como informação. Documentos pessoais dos Membros (RG, CNH, exames) ficam de fora porque concentram os dados mais sensíveis, com o maior risco de LGPD se o produto abrir, e fogem do escopo da Casa.
