@@ -1,0 +1,558 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T22:09:56+00:00",
+  "title": "Design System: Gaveta",
+  "extensions": {
+    "colorMeta": {
+      "papel-oficio": {
+        "role": "neutral",
+        "displayName": "Papel Ofício",
+        "canonical": "oklch(0.982 0.002 250)",
+        "tonalRamp": [
+          "oklch(0.15 0.001 250)",
+          "oklch(0.27 0.002 250)",
+          "oklch(0.39 0.002 250)",
+          "oklch(0.51 0.002 250)",
+          "oklch(0.63 0.002 250)",
+          "oklch(0.75 0.002 250)",
+          "oklch(0.86 0.001 250)",
+          "oklch(0.95 0.001 250)"
+        ]
+      },
+      "folha": {
+        "role": "neutral",
+        "displayName": "Folha",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.0 0)",
+          "oklch(0.27 0.0 0)",
+          "oklch(0.39 0.0 0)",
+          "oklch(0.51 0.0 0)",
+          "oklch(0.63 0.0 0)",
+          "oklch(0.75 0.0 0)",
+          "oklch(0.86 0.0 0)",
+          "oklch(0.95 0.0 0)"
+        ]
+      },
+      "tinta-azul-preta": {
+        "role": "neutral",
+        "displayName": "Tinta Azul-Preta",
+        "canonical": "oklch(0.23 0.025 270)",
+        "tonalRamp": [
+          "oklch(0.15 0.015 270)",
+          "oklch(0.27 0.02 270)",
+          "oklch(0.39 0.025 270)",
+          "oklch(0.51 0.025 270)",
+          "oklch(0.63 0.025 270)",
+          "oklch(0.75 0.023 270)",
+          "oklch(0.86 0.019 270)",
+          "oklch(0.95 0.015 270)"
+        ]
+      },
+      "tinta-apagada": {
+        "role": "neutral",
+        "displayName": "Tinta Apagada",
+        "canonical": "oklch(0.48 0.02 265)",
+        "tonalRamp": [
+          "oklch(0.15 0.012 265)",
+          "oklch(0.27 0.016 265)",
+          "oklch(0.39 0.02 265)",
+          "oklch(0.51 0.02 265)",
+          "oklch(0.63 0.02 265)",
+          "oklch(0.75 0.018 265)",
+          "oklch(0.86 0.015 265)",
+          "oklch(0.95 0.012 265)"
+        ]
+      },
+      "papel-sombreado": {
+        "role": "neutral",
+        "displayName": "Papel Sombreado",
+        "canonical": "oklch(0.958 0.005 265)",
+        "tonalRamp": [
+          "oklch(0.15 0.003 265)",
+          "oklch(0.27 0.004 265)",
+          "oklch(0.39 0.005 265)",
+          "oklch(0.51 0.005 265)",
+          "oklch(0.63 0.005 265)",
+          "oklch(0.75 0.005 265)",
+          "oklch(0.86 0.004 265)",
+          "oklch(0.95 0.003 265)"
+        ]
+      },
+      "papel-secundario": {
+        "role": "neutral",
+        "displayName": "Papel Secundário",
+        "canonical": "oklch(0.95 0.008 270)",
+        "tonalRamp": [
+          "oklch(0.15 0.005 270)",
+          "oklch(0.27 0.006 270)",
+          "oklch(0.39 0.008 270)",
+          "oklch(0.51 0.008 270)",
+          "oklch(0.63 0.008 270)",
+          "oklch(0.75 0.007 270)",
+          "oklch(0.86 0.006 270)",
+          "oklch(0.95 0.005 270)"
+        ]
+      },
+      "fio": {
+        "role": "neutral",
+        "displayName": "Fio",
+        "canonical": "oklch(0.885 0.01 265)",
+        "tonalRamp": [
+          "oklch(0.15 0.006 265)",
+          "oklch(0.27 0.008 265)",
+          "oklch(0.39 0.01 265)",
+          "oklch(0.51 0.01 265)",
+          "oklch(0.63 0.01 265)",
+          "oklch(0.75 0.009 265)",
+          "oklch(0.86 0.007 265)",
+          "oklch(0.95 0.006 265)"
+        ]
+      },
+      "fio-de-campo": {
+        "role": "neutral",
+        "displayName": "Fio de Campo",
+        "canonical": "oklch(0.84 0.012 265)",
+        "tonalRamp": [
+          "oklch(0.15 0.007 265)",
+          "oklch(0.27 0.01 265)",
+          "oklch(0.39 0.012 265)",
+          "oklch(0.51 0.012 265)",
+          "oklch(0.63 0.012 265)",
+          "oklch(0.75 0.011 265)",
+          "oklch(0.86 0.009 265)",
+          "oklch(0.95 0.007 265)"
+        ]
+      },
+      "violeta-almofada": {
+        "role": "primary",
+        "displayName": "Violeta Almofada",
+        "canonical": "oklch(0.44 0.17 282)",
+        "tonalRamp": [
+          "oklch(0.15 0.101 282)",
+          "oklch(0.27 0.135 282)",
+          "oklch(0.39 0.168 282)",
+          "oklch(0.51 0.17 282)",
+          "oklch(0.63 0.17 282)",
+          "oklch(0.75 0.157 282)",
+          "oklch(0.86 0.126 282)",
+          "oklch(0.95 0.101 282)"
+        ]
+      },
+      "violeta-sobre": {
+        "role": "primary",
+        "displayName": "Violeta Sobre",
+        "canonical": "oklch(0.985 0.006 282)",
+        "tonalRamp": [
+          "oklch(0.15 0.004 282)",
+          "oklch(0.27 0.005 282)",
+          "oklch(0.39 0.006 282)",
+          "oklch(0.51 0.006 282)",
+          "oklch(0.63 0.006 282)",
+          "oklch(0.75 0.006 282)",
+          "oklch(0.86 0.004 282)",
+          "oklch(0.95 0.004 282)"
+        ]
+      },
+      "violeta-lavado": {
+        "role": "primary",
+        "displayName": "Violeta Lavado",
+        "canonical": "oklch(0.95 0.025 282)",
+        "tonalRamp": [
+          "oklch(0.15 0.015 282)",
+          "oklch(0.27 0.02 282)",
+          "oklch(0.39 0.025 282)",
+          "oklch(0.51 0.025 282)",
+          "oklch(0.63 0.025 282)",
+          "oklch(0.75 0.023 282)",
+          "oklch(0.86 0.019 282)",
+          "oklch(0.95 0.015 282)"
+        ]
+      },
+      "violeta-escuro": {
+        "role": "primary",
+        "displayName": "Violeta Escuro",
+        "canonical": "oklch(0.36 0.15 282)",
+        "tonalRamp": [
+          "oklch(0.15 0.089 282)",
+          "oklch(0.27 0.119 282)",
+          "oklch(0.39 0.148 282)",
+          "oklch(0.51 0.15 282)",
+          "oklch(0.63 0.15 282)",
+          "oklch(0.75 0.138 282)",
+          "oklch(0.86 0.111 282)",
+          "oklch(0.95 0.089 282)"
+        ]
+      },
+      "violeta-foco": {
+        "role": "primary",
+        "displayName": "Violeta de Foco",
+        "canonical": "oklch(0.55 0.15 282)",
+        "tonalRamp": [
+          "oklch(0.15 0.089 282)",
+          "oklch(0.27 0.119 282)",
+          "oklch(0.39 0.148 282)",
+          "oklch(0.51 0.15 282)",
+          "oklch(0.63 0.15 282)",
+          "oklch(0.75 0.138 282)",
+          "oklch(0.86 0.111 282)",
+          "oklch(0.95 0.089 282)"
+        ]
+      },
+      "tinta-violeta": {
+        "role": "tertiary",
+        "displayName": "Tinta Violeta",
+        "canonical": "oklch(0.44 0.17 282)",
+        "tonalRamp": [
+          "oklch(0.15 0.101 282)",
+          "oklch(0.27 0.135 282)",
+          "oklch(0.39 0.168 282)",
+          "oklch(0.51 0.17 282)",
+          "oklch(0.63 0.17 282)",
+          "oklch(0.75 0.157 282)",
+          "oklch(0.86 0.126 282)",
+          "oklch(0.95 0.101 282)"
+        ]
+      },
+      "tinta-ocre": {
+        "role": "tertiary",
+        "displayName": "Tinta Ocre",
+        "canonical": "oklch(0.53 0.12 62)",
+        "tonalRamp": [
+          "oklch(0.15 0.071 62)",
+          "oklch(0.27 0.095 62)",
+          "oklch(0.39 0.119 62)",
+          "oklch(0.51 0.12 62)",
+          "oklch(0.63 0.12 62)",
+          "oklch(0.75 0.111 62)",
+          "oklch(0.86 0.089 62)",
+          "oklch(0.95 0.071 62)"
+        ]
+      },
+      "tinta-vermelha": {
+        "role": "tertiary",
+        "displayName": "Tinta Vermelha",
+        "canonical": "oklch(0.52 0.19 27)",
+        "tonalRamp": [
+          "oklch(0.15 0.113 27)",
+          "oklch(0.27 0.15 27)",
+          "oklch(0.39 0.188 27)",
+          "oklch(0.51 0.19 27)",
+          "oklch(0.63 0.19 27)",
+          "oklch(0.75 0.175 27)",
+          "oklch(0.86 0.141 27)",
+          "oklch(0.95 0.113 27)"
+        ]
+      },
+      "tinta-cinza": {
+        "role": "tertiary",
+        "displayName": "Tinta Cinza",
+        "canonical": "oklch(0.52 0.015 265)",
+        "tonalRamp": [
+          "oklch(0.15 0.009 265)",
+          "oklch(0.27 0.012 265)",
+          "oklch(0.39 0.015 265)",
+          "oklch(0.51 0.015 265)",
+          "oklch(0.63 0.015 265)",
+          "oklch(0.75 0.014 265)",
+          "oklch(0.86 0.011 265)",
+          "oklch(0.95 0.009 265)"
+        ]
+      },
+      "papel-pardo": {
+        "role": "secondary",
+        "displayName": "Papel Pardo",
+        "canonical": "oklch(0.75 0.072 72)",
+        "tonalRamp": [
+          "oklch(0.15 0.043 72)",
+          "oklch(0.27 0.057 72)",
+          "oklch(0.39 0.071 72)",
+          "oklch(0.51 0.072 72)",
+          "oklch(0.63 0.072 72)",
+          "oklch(0.75 0.066 72)",
+          "oklch(0.86 0.053 72)",
+          "oklch(0.95 0.043 72)"
+        ]
+      },
+      "papel-pardo-dobra": {
+        "role": "secondary",
+        "displayName": "Dobra do Pardo",
+        "canonical": "oklch(0.68 0.08 70)",
+        "tonalRamp": [
+          "oklch(0.15 0.048 70)",
+          "oklch(0.27 0.063 70)",
+          "oklch(0.39 0.079 70)",
+          "oklch(0.51 0.08 70)",
+          "oklch(0.63 0.08 70)",
+          "oklch(0.75 0.074 70)",
+          "oklch(0.86 0.059 70)",
+          "oklch(0.95 0.048 70)"
+        ]
+      },
+      "papel-pardo-vinco": {
+        "role": "secondary",
+        "displayName": "Vinco do Pardo",
+        "canonical": "oklch(0.66 0.07 70)",
+        "tonalRamp": [
+          "oklch(0.15 0.042 70)",
+          "oklch(0.27 0.055 70)",
+          "oklch(0.39 0.069 70)",
+          "oklch(0.51 0.07 70)",
+          "oklch(0.63 0.07 70)",
+          "oklch(0.75 0.065 70)",
+          "oklch(0.86 0.052 70)",
+          "oklch(0.95 0.042 70)"
+        ]
+      },
+      "tinta-do-pardo": {
+        "role": "secondary",
+        "displayName": "Tinta do Pardo",
+        "canonical": "oklch(0.24 0.035 60)",
+        "tonalRamp": [
+          "oklch(0.15 0.021 60)",
+          "oklch(0.27 0.028 60)",
+          "oklch(0.39 0.035 60)",
+          "oklch(0.51 0.035 60)",
+          "oklch(0.63 0.035 60)",
+          "oklch(0.75 0.032 60)",
+          "oklch(0.86 0.026 60)",
+          "oklch(0.95 0.021 60)"
+        ]
+      },
+      "pardo-apagado": {
+        "role": "secondary",
+        "displayName": "Pardo Apagado",
+        "canonical": "oklch(0.36 0.045 62)",
+        "tonalRamp": [
+          "oklch(0.15 0.027 62)",
+          "oklch(0.27 0.036 62)",
+          "oklch(0.39 0.044 62)",
+          "oklch(0.51 0.045 62)",
+          "oklch(0.63 0.045 62)",
+          "oklch(0.75 0.042 62)",
+          "oklch(0.86 0.033 62)",
+          "oklch(0.95 0.027 62)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título da tela; 1.75rem no celular."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Título do painel do registro e da lista de Bens."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Título de seção dentro da tela."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto e valores, com números tabulares."
+      },
+      "body-forte": {
+        "displayName": "Body forte",
+        "purpose": "Nome do registro numa linha."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Cabeçalho de coluna, em tinta apagada."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Descrição embaixo do nome ou do título, em tinta apagada."
+      },
+      "data-dia": {
+        "displayName": "Dia",
+        "purpose": "O dia do prazo, o maior texto da linha."
+      },
+      "data-mes": {
+        "displayName": "Mês do Dia",
+        "purpose": "Mês (e ano) embaixo do dia, caixa alta, tinta apagada."
+      },
+      "carimbo": {
+        "displayName": "Carimbo",
+        "purpose": "Letra do carimbo, caixa alta a 72% de largura."
+      },
+      "carimbo-pequeno": {
+        "displayName": "Carimbo pequeno",
+        "purpose": "Carimbo nas linhas e no datador do cabeçalho."
+      },
+      "marca": {
+        "displayName": "Marca",
+        "purpose": "O nome Gaveta no topo da lateral, e só ali."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "transicao-de-cor",
+        "value": "color, background-color, border-color 150ms",
+        "purpose": "Hover de navegação e de controles; o sistema não tem outro movimento próprio."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "lg",
+        "value": "64rem",
+        "purpose": "Troca da versão de celular para a de desktop."
+      },
+      {
+        "name": "toque",
+        "value": "(pointer: coarse)",
+        "purpose": "Alvo mínimo de 2.75rem e campos a 16px."
+      }
+    ],
+    "carimbo": {
+      "hash": "FNV-1a 32 bits sobre o id do registro (base 2166136261, primo 16777619)",
+      "x": "h mod 220 px",
+      "y": "(h >>> 8) mod 220 px",
+      "giro": "((h >>> 16) mod 31) / 10 - 1.5 deg",
+      "baseGrande": "-2.5deg",
+      "blend": {
+        "claro": "multiply",
+        "escuro": "normal"
+      },
+      "mascara": [
+        "salpico fino 160px (feTurbulence 0.9, 2 oitavas), intersect",
+        "falhas agrupadas 220px, 560px no grande (feTurbulence 0.11, 3 oitavas), add",
+        "miolo a 90% de alfa no padding-box, add"
+      ]
+    }
+  },
+  "components": [
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação primária de cada tela, em violeta almofada.",
+      "html": "<button class=\"ds-btn-primary\">Marcar como paga</button>",
+      "css": ".ds-btn-primary { font-family: 'Archivo Variable', sans-serif; height: 2.5rem; padding: 0 1rem; border: 1px solid transparent; border-radius: 0.25rem; background: var(--primary, oklch(0.44 0.17 282)); color: oklch(0.985 0.006 282); font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: background 0.15s; } .ds-btn-primary:hover { background: color-mix(in oklch, var(--primary, oklch(0.44 0.17 282)) 80%, transparent); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, oklch(0.55 0.15 282) 50%, transparent); } .ds-btn-primary:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Botão de contorno",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Ação secundária: fio, fundo papel, hover em papel sombreado.",
+      "html": "<button class=\"ds-btn-outline\">Ver Conta</button>",
+      "css": ".ds-btn-outline { font-family: 'Archivo Variable', sans-serif; height: 2.5rem; padding: 0 1rem; border: 1px solid oklch(0.885 0.01 265); border-radius: 0.25rem; background: oklch(0.982 0.002 250); color: oklch(0.23 0.025 270); font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: background 0.15s; } .ds-btn-outline:hover { background: oklch(0.958 0.005 265); } .ds-btn-outline:focus-visible { outline: none; border-color: oklch(0.55 0.15 282); box-shadow: 0 0 0 3px color-mix(in oklch, oklch(0.55 0.15 282) 50%, transparent); }"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo do shadcn com fio de campo; valores em reais à direita.",
+      "html": "<label class=\"ds-field\"><span>Valor pago (R$)</span><input class=\"ds-input\" value=\"119,90\" /></label>",
+      "css": ".ds-field { font-family: 'Archivo Variable', sans-serif; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.875rem; font-weight: 500; color: oklch(0.23 0.025 270); width: 16rem; } .ds-input { font-family: 'Archivo Variable', sans-serif; height: 2.5rem; padding: 0.25rem 0.625rem; border: 1px solid oklch(0.84 0.012 265); border-radius: 0.25rem; background: oklch(1 0 0); color: oklch(0.23 0.025 270); font-size: 0.875rem; text-align: right; font-variant-numeric: tabular-nums; transition: border-color 0.15s; } .ds-input:focus-visible { outline: none; border-color: oklch(0.55 0.15 282); box-shadow: 0 0 0 3px color-mix(in oklch, oklch(0.55 0.15 282) 50%, transparent); }"
+    },
+    {
+      "name": "Carimbo",
+      "kind": "custom",
+      "refersTo": "carimbo",
+      "description": "O carimbo datado: dupla moldura, caixa alta a 72% de largura, tinta multiplicada com falhas em três camadas de máscara, deslocamento e giro derivados do id do registro.",
+      "html": "<div class=\"ds-carimbos\"><span class=\"ds-carimbo\" data-tinta=\"vermelha\" data-size=\"sm\" style=\"--carimbo-offset-x:37px;--carimbo-offset-y:142px;--carimbo-rotate:-0.7deg\"><span>Atrasada</span><span>5 dias</span></span><span class=\"ds-carimbo\" data-tinta=\"ocre\" data-size=\"sm\" style=\"--carimbo-offset-x:101px;--carimbo-offset-y:12px;--carimbo-rotate:0.9deg\"><span>Vence hoje</span></span><span class=\"ds-carimbo\" data-tinta=\"violeta\" data-size=\"sm\" style=\"--carimbo-offset-x:180px;--carimbo-offset-y:66px;--carimbo-rotate:1.3deg\"><span>Pago</span><span>30 nov · Membro</span></span><span class=\"ds-carimbo\" data-tinta=\"cinza\" data-size=\"sm\" style=\"--carimbo-offset-x:5px;--carimbo-offset-y:200px;--carimbo-rotate:-1.4deg\"><span>Sem garantia</span></span><span class=\"ds-carimbo\" data-tinta=\"violeta\" data-size=\"lg\" style=\"--carimbo-offset-x:77px;--carimbo-offset-y:91px;--carimbo-rotate:0.4deg\"><span>Coberto até</span><span>14 mar 2027</span></span></div>",
+      "css": ".ds-carimbo { font-family: 'Archivo Variable', sans-serif; display: inline-flex; flex-direction: column; align-items: center; gap: 0.05em; padding: 0.3em 0.6em 0.25em; border: 3px double currentColor; border-radius: 3px; color: var(--carimbo-color, oklch(0.44 0.17 282)); font-stretch: 72%; font-weight: 760; letter-spacing: 0.05em; line-height: 1.05; text-transform: uppercase; white-space: nowrap; mix-blend-mode: multiply; rotate: calc(var(--carimbo-base-rotate, 0deg) + var(--carimbo-rotate, 0deg)); mask-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4 3.4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E\"), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.11' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -9 5.9'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E\"), linear-gradient(rgb(0 0 0 / 0.9) 0 0); mask-size: 160px 160px, 220px 220px, 100% 100%; mask-position: var(--carimbo-offset-y, 0) var(--carimbo-offset-x, 0), var(--carimbo-offset-x, 0) var(--carimbo-offset-y, 0), 0 0; mask-repeat: repeat, repeat, no-repeat; mask-origin: border-box, border-box, padding-box; mask-clip: border-box, border-box, padding-box; mask-composite: intersect, add, add; } .ds-carimbo span + span { font-size: 0.84em; font-weight: 660; } .ds-carimbo[data-tinta='ocre'] { --carimbo-color: oklch(0.53 0.12 62); } .ds-carimbo[data-tinta='vermelha'] { --carimbo-color: oklch(0.52 0.19 27); } .ds-carimbo[data-tinta='cinza'] { --carimbo-color: oklch(0.52 0.015 265); } .ds-carimbo[data-size='sm'] { padding: 0.22em 0.5em 0.18em; font-size: 0.86rem; } .ds-carimbo[data-size='lg'] { --carimbo-base-rotate: -2.5deg; border-width: 5px; padding: 0.35em 0.75em 0.3em; font-size: 1.35rem; mask-size: 160px 160px, 560px 560px, 100% 100%; } .ds-carimbos { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 12px; background: oklch(1 0 0); }"
+    },
+    {
+      "name": "Dia",
+      "kind": "custom",
+      "refersTo": "dia",
+      "description": "A data do prazo como o maior texto da linha: dia condensado, mês (e ano) embaixo.",
+      "html": "<div class=\"ds-linha\"><time class=\"ds-dia\"><span class=\"ds-dia-n\">28</span><span class=\"ds-dia-m\">nov</span></time><div class=\"ds-linha-t\"><b>Internet</b><small>Novembro</small></div></div>",
+      "css": ".ds-linha { font-family: 'Archivo Variable', sans-serif; display: flex; align-items: center; gap: 0.75rem; padding: 0.875rem 1rem; background: oklch(1 0 0); border-block: 1px solid oklch(0.885 0.01 265); color: oklch(0.23 0.025 270); font-variant-numeric: tabular-nums; } .ds-dia { display: flex; flex-direction: column; align-items: center; width: 2.5rem; line-height: 1; font-stretch: 75%; } .ds-dia-n { font-size: 1.45rem; font-weight: 760; } .ds-dia-m { margin-top: 0.125rem; font-size: 0.72rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: oklch(0.48 0.02 265); } .ds-linha-t { display: flex; flex-direction: column; } .ds-linha-t b { font-weight: 620; } .ds-linha-t small { font-size: 0.9rem; color: oklch(0.48 0.02 265); }"
+    },
+    {
+      "name": "Lateral parda",
+      "kind": "nav",
+      "refersTo": "lateral",
+      "description": "Lateral de 15rem em papel pardo; o item ativo salta para o papel.",
+      "html": "<div class=\"ds-mesa\"><nav class=\"ds-lateral\"><span class=\"ds-marca\">Gaveta</span><a class=\"ds-nav\" aria-current=\"page\" href=\"#\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"5\" width=\"6\" height=\"6\" rx=\"1\"/><path d=\"m3 17 2 2 4-4M13 6h8M13 12h8M13 18h8\"/></svg>Painel</a><a class=\"ds-nav\" href=\"#\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M21 8 12 3 3 8v8l9 5 9-5z\"/><path d=\"M3 8l9 5 9-5M12 13v8\"/></svg>Bens</a><a class=\"ds-nav\" href=\"#\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z\"/><path d=\"M8 8h8M8 12h8\"/></svg>Contas</a></nav><div class=\"ds-papel\"></div></div>",
+      "css": ".ds-mesa { font-family: 'Archivo Variable', sans-serif; display: grid; grid-template-columns: 15rem 1fr; height: 15rem; } .ds-lateral { display: flex; flex-direction: column; gap: 0.125rem; padding: 1.25rem 0.75rem; background: oklch(0.75 0.072 72); color: oklch(0.24 0.035 60); } .ds-marca { padding: 0 0.5rem 1rem; font-size: 1.35rem; font-weight: 800; font-stretch: 75%; letter-spacing: 0.12em; text-transform: uppercase; } .ds-nav { display: flex; align-items: center; gap: 0.75rem; height: 2.5rem; padding: 0 0.75rem; border-radius: 0.2rem 0.15rem 0.15rem 0.2rem; color: inherit; text-decoration: none; font-size: 0.95rem; font-weight: 560; transition: background 0.15s; } .ds-nav:hover { background: oklch(0.68 0.08 70); } .ds-nav:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, oklch(0.24 0.035 60) 40%, transparent); } .ds-nav[aria-current='page'] { margin-right: -0.75rem; background: oklch(0.982 0.002 250); color: oklch(0.23 0.025 270); } .ds-papel { background: oklch(0.982 0.002 250); }"
+    },
+    {
+      "name": "Barra inferior com Registrar",
+      "kind": "nav",
+      "refersTo": "registrar-celular",
+      "description": "Barra do celular: quatro seções e a célula violeta Registrar ao centro, com rótulo.",
+      "html": "<nav class=\"ds-barra\"><a href=\"#\" class=\"ds-cel\" aria-current=\"page\">Painel</a><a href=\"#\" class=\"ds-cel\">Bens</a><button class=\"ds-registrar\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M12 5v14M5 12h14\"/></svg>Registrar</button><a href=\"#\" class=\"ds-cel\">Contas</a><a href=\"#\" class=\"ds-cel\">Buscar</a></nav>",
+      "css": ".ds-barra { font-family: 'Archivo Variable', sans-serif; display: grid; grid-template-columns: repeat(5, 1fr); width: 390px; background: oklch(1 0 0); border-top: 1px solid oklch(0.885 0.01 265); } .ds-cel { display: flex; align-items: center; justify-content: center; height: 4rem; font-size: 0.75rem; font-weight: 560; color: oklch(0.48 0.02 265); text-decoration: none; } .ds-cel[aria-current='page'] { color: oklch(0.44 0.17 282); } .ds-cel:focus-visible { outline: none; background: oklch(0.958 0.005 265); } .ds-registrar { font-family: 'Archivo Variable', sans-serif; margin: 0.5rem 0.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.125rem; border: 0; border-radius: 0.2rem; background: oklch(0.44 0.17 282); color: oklch(0.985 0.006 282); font-size: 0.75rem; font-weight: 620; cursor: pointer; } .ds-registrar:active { background: color-mix(in oklch, oklch(0.44 0.17 282) 90%, transparent); } .ds-registrar:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, oklch(0.55 0.15 282) 50%, transparent); }"
+    },
+    {
+      "name": "Rodapé de totais",
+      "kind": "card",
+      "description": "Totais no pé da tabela, como livro-caixa, com fio duplo.",
+      "html": "<table class=\"ds-livro\"><tbody><tr><td>Internet</td><td>R$ 119,90</td></tr><tr><td>Energia</td><td>R$ 287,15</td></tr></tbody><tfoot><tr><td>A pagar (2)</td><td>R$ 407,05</td></tr></tfoot></table>",
+      "css": ".ds-livro { font-family: 'Archivo Variable', sans-serif; width: 22rem; border-collapse: collapse; background: oklch(1 0 0); box-shadow: 0 0 0 1px oklch(0.885 0.01 265); border-radius: 0.2rem; font-variant-numeric: tabular-nums; color: oklch(0.23 0.025 270); } .ds-livro td { padding: 0.75rem 1rem; border-top: 1px solid oklch(0.885 0.01 265); } .ds-livro td:last-child { text-align: right; } .ds-livro tfoot { border-top: 2px double color-mix(in oklch, oklch(0.23 0.025 270) 25%, transparent); } .ds-livro tfoot td { border-top: 0; } .ds-livro tfoot td:first-child { color: oklch(0.48 0.02 265); } .ds-livro tfoot td:last-child { font-weight: 700; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Carimbo e o Envelope Pardo",
+    "overview": "**Creative North Star: \"O Carimbo e o Envelope Pardo\"**\n\nO Gaveta é uma mesa de papéis da casa. A casca (a lateral no desktop, o cabeçalho no celular) é papel pardo de envelope; a área de trabalho é papel ofício quase branco; o texto é tinta azul-preta. Sobre esse papel, cada prazo e cada coisa resolvida ganha um carimbo datado de tinta, em caixa alta condensada, com dupla moldura e falhas de tinta, e quando há, com quem fez. O carimbo é o único gesto expressivo do sistema. Todo o resto é ferramenta de trabalho em modo Operate: navegação, formulários, tabelas e controles do shadcn (Base UI, Tailwind 4), densos e sem enfeite.\n\nO mundo empresta quatro coisas: a fonte (Archivo com eixo de largura, normal no texto e condensada nas datas e no carimbo), a paleta de papéis e tintas, a densidade de livro-caixa e o carimbo. Ele não empresta layout: o desenho das telas segue a lógica de lista e detalhe, e celular e desktop são desenhados cada um para o seu uso, não um esticado do outro.\n\nO sistema recusa o painel de SaaS com cartões de número e selos coloridos arredondados, o visual de app de banco e o de brinquedo. A outra direção considerada no ticket #4, Etiqueta (a régua da etiqueta de eficiência energética), não foi escolhida e não entra neste sistema.",
+    "keyCharacteristics": [
+      "Papel pardo na casca, papel ofício no trabalho, tinta azul-preta no texto.",
+      "Um carimbo de tinta com sentido fixo por cor, que só aparece onde diz algo que a data sozinha não diz.",
+      "A data do prazo é o maior texto da linha, em numerais condensados.",
+      "Raios pequenos (4 px), fios finos, números tabulares, nenhuma sombra.",
+      "Controles padrão do shadcn; o violeta da almofada é a ação primária."
+    ],
+    "rules": [
+      {
+        "name": "The Tinta de Sentido Fixo Rule",
+        "body": "Cada tinta tem um sentido e só um: violeta é em dia, pago ou coberto; ocre é vence logo ou acabando; vermelha é atrasada ou vencida; cinza é sem garantia. Nenhuma tinta vira decoração, categoria ou marca de seção.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pardo Só na Casca Rule",
+        "body": "O papel pardo é a casca do app (lateral e cabeçalho do celular). A área de trabalho é sempre papel ofício e folha.",
+        "section": "colors"
+      },
+      {
+        "name": "The Prazo é o Maior Texto Rule",
+        "body": "Numa linha de Conta ou de Garantia, a data do prazo (o vencimento, o \"coberto até\") é o maior texto da linha, em numerais condensados, e fica à esquerda. O nome do registro vem depois, em 620, e o valor não compete com a data.",
+        "section": "typography"
+      },
+      {
+        "name": "The Meta Embaixo Rule",
+        "body": "O que descreve um título vai embaixo dele, em tinta apagada. Nada de rótulo pequeno em caixa alta acima do título.",
+        "section": "typography"
+      },
+      {
+        "name": "The Papel Sobre Papel Rule",
+        "body": "Uma superfície se separa da outra pelo tom do papel e por um fio, nunca por sombra. Se precisar de mais destaque, o caminho é o fio ou o violeta lavado, não uma elevação.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Nada Rotulado Duas Vezes Rule",
+        "body": "O carimbo só aparece quando diz algo que a data sozinha não diz. Contas em dia e Bens cobertos, nas listas, levam só a data; o carimbo fica para o que pede atenção (ocre, vermelha), para o que foi resolvido (PAGO, com quem e quando) e para a resposta principal de uma tela (o COBERTO ATÉ grande no Bem).",
+        "section": "components"
+      },
+      {
+        "name": "The Carimbo Não é Selo Rule",
+        "body": "O carimbo é tinta em papel: moldura dupla, cantos de 3px, inclinação e falhas. Nunca vira pílula arredondada, fundo colorido sólido, badge com ícone ou etiqueta de status genérica.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** usar a tinta pelo sentido: violeta em dia, pago ou coberto; ocre vence logo ou acabando; vermelha atrasada ou vencida; cinza sem garantia.",
+      "**Do** passar o id do registro ao carimbo, para o desenho das falhas e o giro saírem do registro e se repetirem só nele.",
+      "**Do** pôr a data do prazo à esquerda da linha, como `Dia`, e deixá-la ser o maior texto da linha.",
+      "**Do** colocar a meta embaixo do título, em tinta apagada.",
+      "**Do** levar totais para o pé da lista, num rodapé com fio duplo (desktop) ou numa última linha (celular).",
+      "**Do** manter navegação, formulários e controles no padrão do shadcn com o tema; o mundo entra pela fonte, pela paleta, pela densidade e pelo carimbo.",
+      "**Do** desenhar celular e desktop cada um para o seu uso: no celular, linhas altas, ação inline na primeira Pendência e Registrar ao centro da barra; no desktop, lateral parda, tabela e painel do registro de 23rem.",
+      "**Do** garantir 2.75rem de alvo e 16px nos campos em telas de toque (`--touch-target`)."
+    ],
+    "donts": [
+      "**Don't** pôr carimbo em Conta em dia ou em Bem coberto numa lista; a data já diz.",
+      "**Don't** usar uma tinta de carimbo como decoração, categoria ou cor de seção.",
+      "**Don't** pôr um rótulo pequeno em caixa alta acima de um título.",
+      "**Don't** usar cartões de número ou métrica em destaque no topo da tela.",
+      "**Don't** usar botão redondo flutuante; o Registrar do celular é uma célula com rótulo dentro da barra inferior.",
+      "**Don't** usar sombra para separar superfícies; use o tom do papel e o fio.",
+      "**Don't** levar o papel pardo para a área de trabalho, nem imitar fibra de papel com textura.",
+      "**Don't** fixar a inclinação de um carimbo à mão; ela vem do registro (e, no grande, da base de −2.5°)."
+    ]
+  }
+}

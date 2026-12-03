@@ -7,7 +7,15 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!.claude", "!skills-lock.json", "!**/db/migrations", "!**/routeTree.gen.ts"]
+    "includes": [
+      "**",
+      "!.claude",
+      "!skills-lock.json",
+      "!**/db/migrations",
+      "!**/routeTree.gen.ts",
+      "!**/.impeccable",
+      "!DESIGN.md"
+    ]
   },
   "formatter": {
     "enabled": true,
