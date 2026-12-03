@@ -24,6 +24,22 @@ describe("loadEnv", () => {
     expect(loadEnv({ ...envExample, WEB_DIR: "" }).WEB_DIR).toBeUndefined();
   });
 
+  test("deve recusar um endereço base que não é http nem https", () => {
+    expect(() => loadEnv({ ...envExample, BASE_URL: "ftp://192.168.0.10" })).toThrow(/BASE_URL/);
+  });
+
+  test("deve recusar um segredo do Better Auth com menos de 32 caracteres", () => {
+    expect(() => loadEnv({ ...envExample, BETTER_AUTH_SECRET: "curto" })).toThrow(
+      /BETTER_AUTH_SECRET/,
+    );
+  });
+
+  test("deve recusar um SMTP_URL que não é smtp nem smtps", () => {
+    expect(() => loadEnv({ ...envExample, SMTP_URL: "http://localhost:51025" })).toThrow(
+      /SMTP_URL/,
+    );
+  });
+
   test("deve ter no .env.example todas as variáveis que valida", () => {
     expect(Object.keys(envExample).sort()).toEqual(Object.keys(envSchema.shape).sort());
   });

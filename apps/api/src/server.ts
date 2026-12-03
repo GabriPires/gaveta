@@ -1,16 +1,32 @@
 import { pino } from "pino";
 import { createApp } from "#/app.ts";
 import { closeDb, createDb, pingDb } from "#/db/db.ts";
+import { createEnvioDeEmailSmtp } from "#/email/envio-de-email-smtp.ts";
 import { loadEnvOrExit } from "#/env.ts";
+import { createAuth } from "#/modules/acesso/auth.ts";
+import { createListaDePermitidosDrizzle } from "#/modules/acesso/repository/lista-de-permitidos-drizzle.ts";
+import { makeAutorizarCadastro } from "#/modules/acesso/use-cases/autorizar-cadastro.ts";
 import { relogioDoSistema } from "#/tempo/relogio.ts";
 
 const env = loadEnvOrExit(process.env);
 const logger = pino({ level: env.LOG_LEVEL });
 const db = createDb(env.DATABASE_URL, logger);
+const envioDeEmail = createEnvioDeEmailSmtp({ url: env.SMTP_URL, remetente: env.EMAIL_FROM });
+const auth = createAuth({
+  db,
+  baseUrl: env.BASE_URL,
+  secret: env.BETTER_AUTH_SECRET,
+  envioDeEmail,
+  autorizarCadastro: makeAutorizarCadastro({
+    listaDePermitidos: createListaDePermitidosDrizzle(db),
+  }),
+  logger,
+});
 const app = createApp({
   checkDatabase: () => pingDb(db),
   relogio: relogioDoSistema,
   logger,
+  auth,
   webDir: env.WEB_DIR,
 });
 
