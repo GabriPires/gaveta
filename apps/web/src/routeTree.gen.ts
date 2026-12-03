@@ -10,53 +10,33 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as PrototipoIndexRouteImport } from './routes/prototipo/index'
-import { Route as PrototipoTelaRouteImport } from './routes/prototipo/$tela'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PrototipoIndexRoute = PrototipoIndexRouteImport.update({
-  id: '/prototipo/',
-  path: '/prototipo/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrototipoTelaRoute = PrototipoTelaRouteImport.update({
-  id: '/prototipo/$tela',
-  path: '/prototipo/$tela',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/prototipo/$tela': typeof PrototipoTelaRoute
-  '/prototipo/': typeof PrototipoIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/prototipo/$tela': typeof PrototipoTelaRoute
-  '/prototipo': typeof PrototipoIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/prototipo/$tela': typeof PrototipoTelaRoute
-  '/prototipo/': typeof PrototipoIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/prototipo/$tela' | '/prototipo/'
+  fullPaths: '/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/prototipo/$tela' | '/prototipo'
-  id: '__root__' | '/' | '/prototipo/$tela' | '/prototipo/'
+  to: '/'
+  id: '__root__' | '/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  PrototipoTelaRoute: typeof PrototipoTelaRoute
-  PrototipoIndexRoute: typeof PrototipoIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -68,27 +48,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/prototipo/': {
-      id: '/prototipo/'
-      path: '/prototipo'
-      fullPath: '/prototipo/'
-      preLoaderRoute: typeof PrototipoIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/prototipo/$tela': {
-      id: '/prototipo/$tela'
-      path: '/prototipo/$tela'
-      fullPath: '/prototipo/$tela'
-      preLoaderRoute: typeof PrototipoTelaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  PrototipoTelaRoute: PrototipoTelaRoute,
-  PrototipoIndexRoute: PrototipoIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
