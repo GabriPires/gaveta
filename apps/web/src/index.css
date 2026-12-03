@@ -8,6 +8,28 @@
 
 /* Tema Carimbo (DESIGN.md): papel pardo na lateral, papel ofício na área de trabalho,
    tinta azul-preta no texto e três tintas de carimbo com sentido fixo. */
+/* A escala de texto do DESIGN.md: text-display, text-headline, text-title, text-label,
+   text-meta e text-date (o dia de um prazo, junto de font-stretch-condensed). */
+@theme {
+  --text-display: 2rem;
+  --text-display--line-height: 1.25;
+  --text-display--font-weight: 720;
+  --text-headline: 1.5rem;
+  --text-headline--line-height: 1.25;
+  --text-headline--font-weight: 720;
+  --text-title: 1.05rem;
+  --text-title--line-height: 1.4;
+  --text-title--font-weight: 680;
+  --text-label: 0.8rem;
+  --text-label--line-height: 1.3;
+  --text-label--font-weight: 560;
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.4;
+  --text-date: 1.45rem;
+  --text-date--line-height: 1;
+  --text-date--font-weight: 760;
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: "Archivo Variable", sans-serif;
@@ -15,7 +37,7 @@
   --color-tinta-ocre: var(--tinta-ocre);
   --color-tinta-vermelha: var(--tinta-vermelha);
   --color-tinta-cinza: var(--tinta-cinza);
-  --spacing-toque: var(--touch-target);
+  --spacing-touch-target: var(--touch-target);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -65,7 +87,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.23 0.025 270);
   /* A ação primária é a tinta violeta da almofada de carimbo. */
-  --primary: oklch(0.44 0.17 282);
+  --primary: var(--tinta-violeta);
   --primary-foreground: oklch(0.985 0.006 282);
   --secondary: oklch(0.95 0.008 270);
   --secondary-foreground: oklch(0.23 0.025 270);
@@ -73,20 +95,21 @@
   --muted-foreground: oklch(0.48 0.02 265);
   --accent: oklch(0.95 0.025 282);
   --accent-foreground: oklch(0.36 0.15 282);
-  --destructive: oklch(0.52 0.19 27);
+  --destructive: var(--tinta-vermelha);
   --border: oklch(0.885 0.01 265);
   --input: oklch(0.84 0.012 265);
   --ring: oklch(0.55 0.15 282);
-  --chart-1: oklch(0.44 0.17 282);
-  --chart-2: oklch(0.62 0.13 65);
-  --chart-3: oklch(0.52 0.19 27);
-  --chart-4: oklch(0.6 0.07 70);
-  --chart-5: oklch(0.55 0.015 265);
+  /* Gráficos usam tinta azul-preta, pardo e ardósia; as tintas do carimbo têm sentido fixo. */
+  --chart-1: oklch(0.38 0.03 265);
+  --chart-2: oklch(0.62 0.07 72);
+  --chart-3: oklch(0.55 0.04 230);
+  --chart-4: oklch(0.75 0.04 75);
+  --chart-5: oklch(0.7 0.012 265);
   --radius: 0.25rem;
   /* A casca (lateral no desktop, cabeçalho no celular) é papel pardo de envelope. */
   --sidebar: oklch(0.75 0.072 72);
   --sidebar-foreground: oklch(0.24 0.035 60);
-  --sidebar-primary: oklch(0.44 0.17 282);
+  --sidebar-primary: var(--tinta-violeta);
   --sidebar-primary-foreground: oklch(0.985 0.006 282);
   --sidebar-accent: oklch(0.68 0.08 70);
   --sidebar-accent-foreground: oklch(0.24 0.035 60);
@@ -108,7 +131,7 @@
   --card-foreground: oklch(0.95 0.006 85);
   --popover: oklch(0.23 0.022 270);
   --popover-foreground: oklch(0.95 0.006 85);
-  --primary: oklch(0.74 0.12 285);
+  --primary: var(--tinta-violeta);
   --primary-foreground: oklch(0.2 0.04 282);
   --secondary: oklch(0.28 0.02 270);
   --secondary-foreground: oklch(0.95 0.006 85);
@@ -116,18 +139,18 @@
   --muted-foreground: oklch(0.72 0.015 265);
   --accent: oklch(0.3 0.06 282);
   --accent-foreground: oklch(0.9 0.04 285);
-  --destructive: oklch(0.7 0.17 25);
+  --destructive: var(--tinta-vermelha);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 18%);
   --ring: oklch(0.66 0.12 285);
-  --chart-1: oklch(0.74 0.12 285);
-  --chart-2: oklch(0.76 0.12 70);
-  --chart-3: oklch(0.7 0.17 25);
-  --chart-4: oklch(0.7 0.07 72);
-  --chart-5: oklch(0.65 0.015 265);
+  --chart-1: oklch(0.85 0.02 265);
+  --chart-2: oklch(0.72 0.07 72);
+  --chart-3: oklch(0.68 0.04 230);
+  --chart-4: oklch(0.55 0.05 70);
+  --chart-5: oklch(0.5 0.012 265);
   --sidebar: oklch(0.33 0.04 65);
   --sidebar-foreground: oklch(0.9 0.035 78);
-  --sidebar-primary: oklch(0.74 0.12 285);
+  --sidebar-primary: var(--tinta-violeta);
   --sidebar-primary-foreground: oklch(0.2 0.04 282);
   --sidebar-accent: oklch(0.39 0.045 65);
   --sidebar-accent-foreground: oklch(0.95 0.03 78);
@@ -140,8 +163,8 @@
 }
 
 /* O carimbo (DESIGN.md): dupla moldura, caixa alta condensada e tinta que falha mais na
-   moldura do que nas letras. O componente deriva --carimbo-x, --carimbo-y e --carimbo-giro
-   do registro, para dois carimbos nunca saírem iguais. */
+   moldura do que nas letras. O componente deriva --carimbo-offset-x, --carimbo-offset-y e
+   --carimbo-rotate do registro, para dois carimbos nunca saírem iguais. */
 @utility carimbo {
   display: inline-flex;
   flex-direction: column;
@@ -150,7 +173,7 @@
   padding: 0.3em 0.6em 0.25em;
   border: 3px double currentColor;
   border-radius: 3px;
-  color: var(--carimbo-tinta, var(--tinta-violeta));
+  color: var(--carimbo-color, var(--tinta-violeta));
   font-stretch: 72%;
   font-weight: 760;
   letter-spacing: 0.05em;
@@ -158,20 +181,20 @@
   text-transform: uppercase;
   white-space: nowrap;
   mix-blend-mode: multiply;
-  rotate: calc(var(--carimbo-base, 0deg) + var(--carimbo-giro, 0deg));
+  rotate: calc(var(--carimbo-base-rotate, 0deg) + var(--carimbo-rotate, 0deg));
   /* Três camadas: um salpico fino em tudo, por cima da união entre as falhas grandes e o
      miolo quase cheio. Assim as falhas aparecem na moldura e as letras ficam legíveis. */
   mask-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4 3.4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.11' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -9 5.9'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E"),
-    linear-gradient(rgb(0 0 0 / 0.82) 0 0);
+    linear-gradient(rgb(0 0 0 / 0.9) 0 0);
   mask-size:
     160px 160px,
     220px 220px,
     100% 100%;
   mask-position:
-    var(--carimbo-y, 0) var(--carimbo-x, 0),
-    var(--carimbo-x, 0) var(--carimbo-y, 0),
+    var(--carimbo-offset-y, 0) var(--carimbo-offset-x, 0),
+    var(--carimbo-offset-x, 0) var(--carimbo-offset-y, 0),
     0 0;
   mask-repeat: repeat, repeat, no-repeat;
   mask-origin: border-box, border-box, padding-box;
@@ -179,22 +202,22 @@
   mask-composite: intersect, add, add;
 
   &[data-tinta="ocre"] {
-    --carimbo-tinta: var(--tinta-ocre);
+    --carimbo-color: var(--tinta-ocre);
   }
   &[data-tinta="vermelha"] {
-    --carimbo-tinta: var(--tinta-vermelha);
+    --carimbo-color: var(--tinta-vermelha);
   }
   &[data-tinta="cinza"] {
-    --carimbo-tinta: var(--tinta-cinza);
+    --carimbo-color: var(--tinta-cinza);
   }
   /* Nas linhas das listas e tabelas. */
-  &[data-tamanho="pequeno"] {
+  &[data-size="sm"] {
     padding: 0.22em 0.5em 0.18em;
     font-size: 0.86rem;
   }
   /* A resposta principal de uma tela, como o "coberto até" do Bem. */
-  &[data-tamanho="grande"] {
-    --carimbo-base: -2.5deg;
+  &[data-size="lg"] {
+    --carimbo-base-rotate: -2.5deg;
     border-width: 5px;
     padding: 0.35em 0.75em 0.3em;
     /* Falhas maiores e mais raras, na escala do carimbo, para a moldura não virar tracejado. */
@@ -225,26 +248,28 @@
   ::selection {
     background: color-mix(in oklch, var(--primary) 22%, transparent);
   }
+}
 
-  /* Em telas de toque, todo controle tem pelo menos 44 px, sem mudar o desenho no mouse. */
-  @media (pointer: coarse) {
-    :where(
-        [data-slot="button"],
-        [data-slot="toggle"],
-        [data-slot="toggle-group-item"],
-        [data-slot="input"],
-        [data-slot="native-select"],
-        [data-slot="select-trigger"],
-        [data-slot="tabs-list"]
-      ) {
-      min-height: var(--touch-target);
-    }
-    :where([data-slot="button"], [data-slot="toggle"], [data-slot="toggle-group-item"]) {
-      min-width: var(--touch-target);
-    }
-    /* Com 16 px, o navegador do celular não amplia a tela ao focar o campo. */
-    :where([data-slot="input"], [data-slot="native-select"], [data-slot="textarea"]) {
-      font-size: 1rem;
-    }
+/* Em telas de toque, botões, campos, alternâncias e abas têm pelo menos 44 px, sem mudar o
+   desenho no mouse. Fica fora das camadas de propósito: assim vence o text-sm dos componentes
+   do shadcn, que está na camada de utilitários. */
+@media (pointer: coarse) {
+  :where(
+    [data-slot="button"],
+    [data-slot="toggle"],
+    [data-slot="toggle-group-item"],
+    [data-slot="input"],
+    [data-slot="native-select"],
+    [data-slot="select-trigger"],
+    [data-slot="tabs-list"]
+  ) {
+    min-height: var(--touch-target);
+  }
+  :where([data-slot="button"], [data-slot="toggle"], [data-slot="toggle-group-item"]) {
+    min-width: var(--touch-target);
+  }
+  /* Com 16 px, o navegador do celular não amplia a tela ao focar o campo. */
+  :where([data-slot="input"], [data-slot="native-select"], [data-slot="textarea"]) {
+    font-size: 1rem;
   }
 }

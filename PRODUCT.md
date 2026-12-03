@@ -8,14 +8,14 @@ web
 
 ## Users
 
-Pessoas que dividem uma Casa, moradoras ou responsáveis pelo imóvel, todas à vontade com apps no dia a dia. Usam o Gaveta em dois momentos diferentes:
+Os Membros de uma Casa, quem mora nela ou responde pelo imóvel, todos à vontade com apps no dia a dia. Usam o Gaveta em dois momentos diferentes:
 
-- **No celular**, na hora em que o papel aparece: a nota fiscal no balcão da loja, o boleto que chegou, a Conta que acabou de ser paga. Uma mão, pouco tempo, às vezes em pé.
+- **No celular**, na hora em que o papel aparece: a nota fiscal no balcão da loja, a Conta que chegou, a Conta que acabou de ser paga. Uma mão, pouco tempo, às vezes em pé.
 - **No desktop**, quando sentam para organizar: cadastrar uma Compra com vários Bens, conferir as Garantias, fechar as Contas do mês, rever o que pede atenção.
 
 ## Product Purpose
 
-Reunir num só lugar os registros que uma casa acumula espalhados (nota fiscal numa gaveta, termo de garantia em outra, boleto no e-mail, comprovante no app do banco), com o quadro inteiro visível para todos os Membros da Casa.
+Reunir num só lugar os registros que uma casa acumula espalhados (nota fiscal numa gaveta, termo de garantia em outra, Conta no e-mail, comprovante no app do banco), com o quadro inteiro visível para todos os Membros da Casa.
 
 Sucesso: quando um Bem quebra, qualquer Membro descobre em segundos se ele ainda está na Garantia e onde está a nota. Quando uma Conta vence, todos sabem se ela já foi paga, e por quem.
 

@@ -180,7 +180,7 @@ O sistema recusa o painel de SaaS com cartões de número e selos coloridos arre
 Uma paleta de papéis e tintas: neutros frios de papel ofício, um pardo quente de envelope e quatro tintas de carimbo, cada uma com um sentido que não muda.
 
 ### Primary
-- **Violeta Almofada** (`violeta-almofada`, o `--primary` do tema): a tinta da almofada de carimbo. Ação primária (Marcar como paga, Nova Compra, Salvar Compra, a célula Registrar do celular), links de ação ("Todas as Contas de dezembro", "Abrir Compra") e a seção ativa da barra inferior. É o mesmo valor da tinta violeta do carimbo, de propósito: a ação e o registro de que ela aconteceu falam a mesma cor.
+- **Violeta Almofada** (`violeta-almofada`, o `--primary` do tema): a tinta da almofada de carimbo. Ação primária (Marcar como paga, Nova Compra, Salvar Compra, a célula Registrar do celular), links de ação ("Todas as Contas de dezembro", "Abrir Compra") e a seção ativa da barra inferior. No tema, o `--primary` aponta para a `--tinta-violeta`, de propósito: a ação e o registro de que ela aconteceu falam a mesma cor.
 - **Violeta Lavado** (`violeta-lavado`, `--accent`): fundo da linha selecionada numa tabela ou lista e do botão pressionado num grupo de alternância.
 - **Violeta Escuro** (`violeta-escuro`, `--accent-foreground`): texto sobre o violeta lavado.
 - **Violeta de Foco** (`violeta-foco`, `--ring`): anel de foco dos controles, a 50% de opacidade e 3 px.
@@ -190,12 +190,12 @@ Uma paleta de papéis e tintas: neutros frios de papel ofício, um pardo quente 
 - **Dobra do Pardo** (`papel-pardo-dobra`, `--sidebar-accent`): hover dos itens de navegação na lateral e do botão de contorno sobre o pardo.
 - **Vinco do Pardo** (`papel-pardo-vinco`, `--sidebar-border`): fios sobre o pardo.
 - **Tinta do Pardo** (`tinta-do-pardo`, `--sidebar-foreground`): texto e ícones sobre o pardo; também o fundo do avatar da inicial do Membro.
-- **Pardo Apagado** (`pardo-apagado`, `--sidebar-ring`): ícones secundários sobre o pardo (Preferências).
+- **Pardo Apagado** (`pardo-apagado`, `--sidebar-ring`): anel de foco sobre o pardo. Ícones secundários sobre o pardo (Preferências) usam a tinta do pardo a 70%.
 
 ### Tertiary: as tintas do carimbo
 - **Tinta Violeta** (`tinta-violeta`): em dia, pago, coberto. "Pago", "Coberto até", "Confere", e o datador de hoje.
-- **Tinta Ocre** (`tinta-ocre`): vence logo ou a cobertura está acabando. "Vence hoje", "Em N dias", "Acaba em".
-- **Tinta Vermelha** (`tinta-vermelha`): passou do prazo. "Atrasada", "Vencida". Tem o mesmo valor do `--destructive`.
+- **Tinta Ocre** (`tinta-ocre`): vence logo ou a Garantia está acabando. "Vence hoje", "Em N dias", "Acaba em".
+- **Tinta Vermelha** (`tinta-vermelha`): passou do prazo. "Atrasada", "Vencida". O `--destructive` do tema aponta para ela.
 - **Tinta Cinza** (`tinta-cinza`): sem prazo. "Sem garantia".
 
 ### Neutral
@@ -203,13 +203,16 @@ Uma paleta de papéis e tintas: neutros frios de papel ofício, um pardo quente 
 - **Folha** (`folha`, `--card`): tabelas, listas, painel do registro à direita e campos. Um tom mais branco que o papel ofício, para a folha se separar da mesa sem sombra.
 - **Tinta Azul-Preta** (`tinta-azul-preta`, `--foreground`): todo o texto principal.
 - **Tinta Apagada** (`tinta-apagada`, `--muted-foreground`): meta embaixo dos títulos, cabeçalhos de tabela, mês do `Dia`, linhas de Contas já pagas na tabela do desktop.
-- **Papel Sombreado** (`papel-sombreado`, `--muted`): hover de linha e caixas de nota (a Garantia legal no Bem).
+- **Papel Sombreado** (`papel-sombreado`, `--muted`): hover de linha e caixas de aviso (a Garantia legal no Bem).
 - **Papel Secundário** (`papel-secundario`, `--secondary`): botão secundário do shadcn.
 - **Fio** (`fio`, `--border`): fios de tabela, divisórias de lista, contorno das folhas (`ring-1`).
 - **Fio de Campo** (`fio-de-campo`, `--input`): contorno dos campos e o tracejado das áreas de anexar.
 
 ### Modo escuro
 O tema já define todos os tokens em `.dark` (mesa azul-preta, pardo queimado na casca, tintas clareadas para manter o contraste), e o carimbo troca o `multiply` por `normal` no escuro. Nenhuma tela foi desenhada no escuro ainda: a primeira tela que oferecer o modo escuro confere o carimbo sobre esse fundo antes de dar o modo por pronto.
+
+### Gráficos
+A versão 1 não tem gráficos. Se aparecerem, as cores `--chart-*` do shadcn usam tinta azul-preta, pardo e ardósia, nunca as tintas do carimbo.
 
 ### Named Rules
 **The Tinta de Sentido Fixo Rule.** Cada tinta tem um sentido e só um: violeta é em dia, pago ou coberto; ocre é vence logo ou acabando; vermelha é atrasada ou vencida; cinza é sem garantia. Nenhuma tinta vira decoração, categoria ou marca de seção.
@@ -223,6 +226,8 @@ O tema já define todos os tokens em `.dark` (mesa azul-preta, pardo queimado na
 **Character:** uma grotesca de trabalho, larga o bastante para ler bem a 100% e condensada a 72–75% onde o mundo pede tinta de carimbo e datador: no carimbo, nos numerais das datas e na marca. Todos os números são tabulares (`font-variant-numeric: tabular-nums` no `html`), para valores e datas alinharem em coluna.
 
 ### Hierarchy
+Os tamanhos estão no tema como utilitários do Tailwind, com altura de linha e peso: `text-display`, `text-headline`, `text-title`, `text-label`, `text-meta` e `text-date` (este com `font-stretch-condensed`).
+
 - **Display** (720, 2rem no desktop e 1.75rem no celular, altura 1.25): o título da tela (Pendências, Contas, Nova Compra). O título de um Bem vai a 1.9rem no desktop e 1.6rem no celular, com `text-balance`.
 - **Headline** (720, 1.5rem, altura 1.25): o título do painel do registro à direita ("Internet · novembro") e o título da lista de Bens.
 - **Title** (680, 1.05rem): o título de seção dentro da tela (Contas, Garantias acabando, Anexos). O título "Marcar como paga" de um formulário usa 680 no tamanho do corpo.
@@ -289,7 +294,7 @@ Controles do shadcn sem customização de forma, pesando pela cor.
 ### Inputs / Fields
 - **Style:** fio de campo de 1px, fundo transparente sobre a folha, cantos de 4px, 2.25–2.5rem de altura no desktop. Valores em reais alinham à direita, com a moeda no rótulo ("Valor pago (R$)").
 - **Focus:** borda no violeta de foco e anel de 3px a 50%.
-- **Toque:** em `(pointer: coarse)`, campos, selects e área de texto vão a 16px (o navegador do celular não amplia ao focar) e todo controle tem no mínimo 2.75rem (`--touch-target`).
+- **Toque:** em `(pointer: coarse)`, campos, selects e área de texto vão a 16px (o navegador do celular não amplia ao focar), e botões, campos, alternâncias e a barra de abas têm no mínimo 2.75rem (`--touch-target`; num controle próprio, `min-h-touch-target`). Caixas de seleção, rádios e chaves ganham o alvo pelo rótulo, que também é clicável. A regra fica fora das camadas do CSS, para vencer o `text-sm` dos componentes do shadcn.
 - **Anexar:** área de 5rem de altura com contorno tracejado no fio de campo, ícone de clipe e "Anexar foto ou PDF"; no hover, o contorno e o texto ficam violeta.
 - **Alternância:** grupos de alternância de contorno, colados (sem espaço), com o pressionado em violeta lavado.
 
@@ -303,17 +308,18 @@ O carimbo datado. Marca o que tem prazo e o que foi resolvido, com a data e, qua
 **Receita** (a utilidade `carimbo` em `apps/web/src/index.css` é a fonte; o componente React nasce no ticket da primeira tela real que o usa, o Painel, a partir desta receita):
 - **Forma:** `inline-flex` em coluna, linhas centradas, 0.05em entre elas; respiro de 0.3em 0.6em 0.25em; **moldura dupla de 3px** na cor da tinta (`border: 3px double currentColor`) com **raio de 3px**; sem quebra de linha.
 - **Letra:** Archivo a **72% de largura**, **peso 760**, **caixa alta**, **0.05em** de espaçamento, altura de linha 1.05. A primeira linha a 1em; as seguintes a 0.84em e peso 660.
-- **Tinta:** a cor vem de `--carimbo-tinta`, que o atributo `data-tinta` (`violeta`, o padrão; `ocre`; `vermelha`; `cinza`) aponta para a tinta do tema. **`mix-blend-mode: multiply`** no claro, para a tinta se misturar ao papel; **`normal`** no escuro, onde a multiplicação apagaria a tinta.
+- **Tinta:** a cor vem de `--carimbo-color`, que o atributo `data-tinta` (`violeta`, o padrão; `ocre`; `vermelha`; `cinza`) aponta para a tinta do tema. **`mix-blend-mode: multiply`** no claro, para a tinta se misturar ao papel; **`normal`** no escuro, onde a multiplicação apagaria a tinta.
 - **Falhas de tinta**, em três camadas de máscara, para a tinta falhar mais na moldura que nas letras:
   1. um **salpico fino** em tudo: ruído fractal (`feTurbulence` com frequência 0.9, 2 oitavas) num ladrilho de 160px, repetido, na caixa da borda;
   2. **falhas agrupadas**: ruído fractal (frequência 0.11, 3 oitavas) num ladrilho de **220px**, repetido, na caixa da borda; no carimbo grande, o ladrilho sobe para **560px**, para as falhas ficarem maiores e mais raras e a moldura não virar tracejado;
-  3. o **miolo quase cheio**: um preenchimento a **82% de opacidade** só na caixa interna (`padding-box`), que protege as letras.
+  3. o **miolo quase cheio**: um preenchimento a **90% de opacidade** só na caixa interna (`padding-box`), que protege as letras: mesmo onde a tinta falha, o texto fica acima de 4.5:1 de contraste.
   As camadas 2 e 3 se somam (`add`), e o salpico **intersecta** essa união (`intersect`). Assim a moldura falha muito, as letras falham pouco, e tudo leva o salpico.
-- **Cada carimbo é único:** o componente passa o id do registro (ou, sem ele, o próprio texto) por um **FNV-1a de 32 bits** (base 2166136261, primo 16777619). Do número `h`: `--carimbo-x` = `h mod 220` px; `--carimbo-y` = `(h >>> 8) mod 220` px; `--carimbo-giro` = `((h >>> 16) mod 31) / 10 − 1.5` graus, ou seja, **±1.5°** em passos de 0.1°. O salpico se desloca por (y, x) e as falhas por (x, y); o carimbo gira por `--carimbo-base + --carimbo-giro`. O mesmo registro sai sempre igual; dois registros nunca saem iguais.
-- **Tamanhos** (`data-tamanho`):
-  - **pequeno**, nas linhas de listas e tabelas e no datador do cabeçalho: 0.86rem, respiro de 0.22em 0.5em 0.18em;
-  - **normal**, no painel do registro e no canto do título do Painel ("HOJE / 03 DEZ 2026");
-  - **grande**, a resposta principal de uma tela (o "coberto até" no Bem, a cerca de 1.35rem): moldura de **5px**, respiro de 0.35em 0.75em 0.3em, inclinação de base de **−2.5°** somada ao giro do registro, e o ladrilho de falhas de 560px.
+- **Cada carimbo é único:** o componente passa o id do registro (ou, sem ele, o próprio texto) por um **FNV-1a de 32 bits** (base 2166136261, primo 16777619). Do número `h`: `--carimbo-offset-x` = `h mod 220` px; `--carimbo-offset-y` = `(h >>> 8) mod 220` px; `--carimbo-rotate` = `((h >>> 16) mod 31) / 10 − 1.5` graus, ou seja, **±1.5°** em passos de 0.1°. O salpico se desloca por (y, x) e as falhas por (x, y); o carimbo gira por `--carimbo-base-rotate + --carimbo-rotate`. O mesmo registro sai sempre igual; dois registros nunca saem iguais.
+- **Nomes:** os do sistema visual (o carimbo, as tintas) ficam em português, como os do domínio; a mecânica fica em inglês, como pede o ADR 0010 (`data-size`, `--carimbo-color`, `--carimbo-rotate`, `--carimbo-offset-x`).
+- **Tamanhos** (`data-size`):
+  - **pequeno** (`sm`), nas linhas de listas e tabelas e no datador do cabeçalho: 0.86rem, respiro de 0.22em 0.5em 0.18em;
+  - **normal** (sem o atributo), no painel do registro e no canto do título do Painel ("HOJE / 03 DEZ 2026");
+  - **grande** (`lg`), a resposta principal de uma tela (o "coberto até" no Bem, a cerca de 1.35rem): moldura de **5px**, respiro de 0.35em 0.75em 0.3em, inclinação de base de **−2.5°** somada ao giro do registro, e o ladrilho de falhas de 560px.
 
 **Textos por situação** (o primeiro termo é a primeira linha; o segundo, a segunda):
 
