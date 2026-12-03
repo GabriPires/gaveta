@@ -7,7 +7,12 @@ import { relogioDoSistema } from "#/tempo/relogio.ts";
 const env = loadEnvOrExit(process.env);
 const logger = pino({ level: env.LOG_LEVEL });
 const db = createDb(env.DATABASE_URL, logger);
-const app = createApp({ checkDatabase: () => pingDb(db), relogio: relogioDoSistema, logger });
+const app = createApp({
+  checkDatabase: () => pingDb(db),
+  relogio: relogioDoSistema,
+  logger,
+  webDir: env.WEB_DIR,
+});
 
 async function shutdown(signal: NodeJS.Signals) {
   logger.info({ signal }, "encerrando");

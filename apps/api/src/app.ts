@@ -1,6 +1,7 @@
 import Fastify, { type FastifyBaseLogger } from "fastify";
 import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import { saudeRoutes } from "#/http/saude-routes.ts";
+import { spaRoutes } from "#/http/spa-routes.ts";
 import type { Relogio } from "#/tempo/relogio.ts";
 
 /**
@@ -13,6 +14,11 @@ export interface Deps {
   checkDatabase: () => Promise<void>;
   relogio: Relogio;
   logger: FastifyBaseLogger;
+  /**
+   * O web compilado, servido em `/`. Sem ele, a API serve só `/api`: no
+   * desenvolvimento, quem serve o web é o Vite.
+   */
+  webDir?: string;
 }
 
 export function createApp(deps: Deps) {
@@ -23,6 +29,7 @@ export function createApp(deps: Deps) {
   app.setSerializerCompiler(serializerCompiler);
 
   app.register(saudeRoutes(deps), { prefix: "/api" });
+  if (deps.webDir) app.register(spaRoutes({ webDir: deps.webDir }));
 
   return app;
 }
