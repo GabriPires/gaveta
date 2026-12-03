@@ -1,0 +1,31 @@
+# Serviços de desenvolvimento. As portas fogem das padrão (5432, 1025, 8025)
+# para não colidir com o Coolify da mesma máquina, e só escutam em localhost.
+name: gaveta
+
+services:
+  postgres:
+    # A mesma versão dos testes (apps/api/src/test/global-setup.ts).
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: gaveta
+      POSTGRES_PASSWORD: gaveta
+      POSTGRES_DB: gaveta
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gaveta -d gaveta"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  # Captura os e-mails do desenvolvimento: SMTP na 51025, caixa de entrada em http://localhost:58025.
+  mailpit:
+    image: axllent/mailpit:v1.34
+    ports:
+      - "127.0.0.1:51025:1025"
+      - "127.0.0.1:58025:8025"
+
+volumes:
+  postgres:

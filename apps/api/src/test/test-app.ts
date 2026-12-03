@@ -1,0 +1,29 @@
+import { pino } from "pino";
+import { createApp } from "#/app.ts";
+import type { Db } from "#/db/db.ts";
+import { createRelogioFixo, type RelogioFixo } from "#/tempo/relogio-fixo.ts";
+import { createTestDatabase } from "#/test/test-database.ts";
+
+export interface TestAppOptions {
+  /** Por padrão, um banco novo do Testcontainers. O app de teste fecha o banco que recebe. */
+  db?: Db;
+  /** Por padrão, parado em 2026-03-10T12:00:00Z. */
+  relogio?: RelogioFixo;
+}
+
+/**
+ * O app montado por `createApp`, como em produção, com os adaptadores de teste.
+ * Use com `await using`, ou chame `close()` no fim.
+ */
+export async function createTestApp(options: TestAppOptions = {}) {
+  const db = options.db ?? (await createTestDatabase());
+  const relogio = options.relogio ?? createRelogioFixo("2026-03-10T12:00:00Z");
+  const app = createApp({ db, relogio, logger: pino({ level: "silent" }) });
+  await app.ready();
+
+  const close = async () => {
+    await app.close();
+    await db.$client.end();
+  };
+  return { app, db, relogio, close, [Symbol.asyncDispose]: close };
+}
