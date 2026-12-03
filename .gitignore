@@ -9,3 +9,17 @@ coverage/
 .env.*
 !.env.example
 .claude/settings.local.json
+
+# Impeccable: o skill, os agentes e o PRODUCT.md/DESIGN.md são do projeto.
+# O motor (scripts/bin/), o cache do hook, o estado local e as sessões do modo
+# live ficam fora do git, assim como o .impeccable de qualquer app.
+**/skills/impeccable/scripts/bin/
+**/skills/impeccable/scripts/config.json
+**/.impeccable/config.local.json
+**/.impeccable/hook.cache.json
+**/.impeccable/hook.pending.json
+**/.impeccable/history/
+**/.impeccable/critique/*
+!**/.impeccable/critique/ignore.md
+**/.impeccable/live/*
+!**/.impeccable/live/config.json
