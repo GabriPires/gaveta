@@ -1,0 +1,20 @@
+# Só entra na imagem o que ela usa. O resto fica de fora, a começar pelo .env.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!apps/api/package.json
+!apps/api/src
+!apps/web/package.json
+!apps/web/index.html
+!apps/web/tsconfig.json
+!apps/web/vite.config.ts
+!apps/web/src
+!packages/shared/package.json
+!packages/shared/src
+
+# Os testes não vão para a imagem.
+**/*.test.ts
+**/*.test.tsx
+**/src/test

@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!.claude", "!skills-lock.json", "!**/db/migrations"]
+    "includes": ["**", "!.claude", "!skills-lock.json", "!**/db/migrations", "!**/routeTree.gen.ts"]
   },
   "formatter": {
     "enabled": true,
@@ -19,6 +19,11 @@
     "enabled": true,
     "rules": {
       "preset": "recommended"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
     }
   },
   "javascript": {

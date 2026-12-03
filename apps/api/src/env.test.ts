@@ -20,6 +20,10 @@ describe("loadEnv", () => {
     expect(loadEnv(envExample).DATABASE_URL).toBe(envExample.DATABASE_URL);
   });
 
+  test("deve tratar o WEB_DIR em branco como ausente", () => {
+    expect(loadEnv({ ...envExample, WEB_DIR: "" }).WEB_DIR).toBeUndefined();
+  });
+
   test("deve ter no .env.example todas as variáveis que valida", () => {
     expect(Object.keys(envExample).sort()).toEqual(Object.keys(envSchema.shape).sort());
   });

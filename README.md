@@ -2,13 +2,14 @@
 
 Um lugar para reunir documentos, contas, notas fiscais, garantias e afins, com acesso compartilhado.
 
-> Em construção: a API está no esqueleto, e o web ainda vai nascer dos próximos tickets.
+> Em construção: a API e o web estão no esqueleto, ainda sem as funcionalidades do domínio.
 
 ## Stack
 
 - Monorepo com pnpm workspaces: `apps/api`, `apps/web` e `packages/shared`
 - API: Node 26 rodando o TypeScript direto (sem build), Fastify, Drizzle e PostgreSQL
-- Web: React, Vite e shadcn/ui
+- Web: SPA com React, Vite, TanStack Router e Query, e shadcn/ui (Base UI e Tailwind 4)
+- Produção: um único container, com a API servindo `/api` e o web compilado em `/`
 - TypeScript 7, Biome e Vitest
 
 ## Requisitos
@@ -24,20 +25,30 @@ pnpm install
 cp .env.example .env
 docker compose up -d   # Postgres em localhost:55432, Mailpit em http://localhost:58025
 pnpm db:migrate
-pnpm dev               # API em http://localhost:3000/api/saude
+pnpm dev               # web em http://localhost:5173, API em http://localhost:3000/api/saude
 ```
 
 ## Comandos
 
-| Comando            | O que faz                                                      |
-| ------------------ | -------------------------------------------------------------- |
-| `pnpm dev`         | Sobe a API com `node --watch`                                  |
-| `pnpm lint`        | Biome (lint e formatação) no monorepo inteiro                  |
-| `pnpm format`      | Aplica as correções do Biome                                   |
-| `pnpm typecheck`   | TypeScript em todos os pacotes                                 |
-| `pnpm test`        | Vitest em todos os pacotes; os testes da API sobem um Postgres |
-| `pnpm db:generate` | Gera a migration `.sql` a partir do schema do Drizzle          |
-| `pnpm db:migrate`  | Aplica as migrations pendentes no banco do `DATABASE_URL`      |
+| Comando                           | O que faz                                                      |
+| --------------------------------- | -------------------------------------------------------------- |
+| `pnpm dev`                        | Sobe a API (`node --watch`) e o Vite, com proxy de `/api`      |
+| `pnpm lint`                       | Biome (lint e formatação) no monorepo inteiro                  |
+| `pnpm format`                     | Aplica as correções do Biome                                   |
+| `pnpm typecheck`                  | TypeScript em todos os pacotes                                 |
+| `pnpm test`                       | Vitest em todos os pacotes; os testes da API sobem um Postgres |
+| `pnpm --filter @gaveta/web build` | Compila o web em `apps/web/dist`                               |
+| `pnpm db:generate`                | Gera a migration `.sql` a partir do schema do Drizzle          |
+| `pnpm db:migrate`                 | Aplica as migrations pendentes no banco do `DATABASE_URL`      |
+
+## Imagem de produção
+
+O `Dockerfile` compila o web e roda a API, que serve o web em `/` e a API em `/api`. Quando o navegador abre uma tela do web (um GET que pede HTML) num endereço que não existe como arquivo, a API entrega o `index.html`, e o roteador do web resolve a tela. Um arquivo que falta, como um script de um build antigo, recebe 404, assim como uma rota da API que não existe.
+
+```sh
+docker build -t gaveta .
+docker run --rm -p 3000:3000 -e DATABASE_URL=postgres://... gaveta
+```
 
 ## Contribuindo
 

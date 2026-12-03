@@ -9,6 +9,8 @@ export interface TestAppOptions {
   db?: Db;
   /** Por padrão, parado em 2026-03-10T12:00:00Z. */
   relogio?: RelogioFixo;
+  /** O web compilado, servido em `/`. Por padrão, nenhum. */
+  webDir?: string;
 }
 
 /**
@@ -22,12 +24,18 @@ export async function createTestApp(options: TestAppOptions = {}) {
     checkDatabase: () => pingDb(db),
     relogio,
     logger: pino({ level: "silent" }),
+    webDir: options.webDir,
   });
-  await app.ready();
-
   const close = async () => {
     await app.close();
     await closeDb(db);
   };
+  try {
+    await app.ready();
+  } catch (error) {
+    await close();
+    throw error;
+  }
+
   return { app, db, relogio, close, [Symbol.asyncDispose]: close };
 }
