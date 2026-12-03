@@ -1,0 +1,76 @@
+/* PROTÓTIPO (ticket #4): os temas das duas direções, presos a [data-direcao]. */
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow-condensed/500.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+
+/* A. Carimbo: a direção A já vem do tema em src/index.css; aqui só os nomes do protótipo. */
+[data-direcao="carimbo"] {
+  --kraft: var(--sidebar);
+  --kraft-escuro: var(--sidebar-accent);
+  --kraft-tinta: var(--sidebar-foreground);
+  --kraft-apagado: var(--sidebar-ring);
+}
+
+/* B. Etiqueta: a etiqueta de eficiência colada em todo eletrodoméstico. */
+[data-direcao="etiqueta"] {
+  --background: oklch(0.968 0 0);
+  --foreground: oklch(0.17 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.17 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.17 0 0);
+  --primary: oklch(0.18 0 0);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.93 0 0);
+  --secondary-foreground: oklch(0.17 0 0);
+  --muted: oklch(0.945 0 0);
+  --muted-foreground: oklch(0.44 0 0);
+  --accent: oklch(0.93 0 0);
+  --accent-foreground: oklch(0.17 0 0);
+  --destructive: oklch(0.55 0.21 28);
+  --border: oklch(0.84 0 0);
+  --input: oklch(0.62 0 0);
+  --ring: oklch(0.17 0 0);
+  --radius: 0.125rem;
+
+  --faixa: oklch(0.17 0 0);
+  --nota-a: oklch(0.5 0.13 152);
+  --nota-b: oklch(0.64 0.17 142);
+  --nota-c: oklch(0.82 0.18 120);
+  --nota-d: oklch(0.88 0.17 96);
+  --nota-e: oklch(0.76 0.16 62);
+  --nota-f: oklch(0.58 0.21 29);
+  --nota-cinza: oklch(0.8 0 0);
+
+  font-family: "Barlow", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-direcao="etiqueta"] ::selection {
+  background: oklch(0.88 0.17 96);
+}
+
+[data-direcao="etiqueta"] .cond {
+  font-family: "Barlow Condensed", "Barlow", sans-serif;
+  letter-spacing: 0.01em;
+}
+
+/* Alvos de toque: no celular, todo controle tem pelo menos 44 px. */
+@media (max-width: 63.99rem), (pointer: coarse) {
+  [data-direcao]
+    :where(
+      [data-slot="button"],
+      [data-slot="input"],
+      [data-slot="native-select"],
+      [data-slot="toggle-group-item"],
+      [data-slot="tabs-list"]
+    ) {
+    min-height: 2.75rem;
+  }
+  [data-direcao] :where([data-slot="input"], [data-slot="native-select"]) {
+    font-size: 1rem;
+  }
+}
