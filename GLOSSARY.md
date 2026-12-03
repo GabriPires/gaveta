@@ -7,7 +7,7 @@ Reúne os registros de uma casa (bens, contas, documentos, manutenções e prest
 ### Casa e pessoas
 
 **Casa**:
-O espaço compartilhado onde ficam os registros de um imóvel. Os registros pertencem à Casa, não a quem os cadastrou.
+O espaço compartilhado onde ficam os registros de um imóvel. Os registros pertencem à Casa, não a quem os cadastrou. O fuso horário da Casa define o "hoje" das suas **Pendências**.
 _Evite_: Lar, residência, imóvel, grupo, workspace
 
 **Usuário**:

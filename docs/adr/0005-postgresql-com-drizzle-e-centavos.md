@@ -1,0 +1,3 @@
+# PostgreSQL com Drizzle, migrations versionadas e dinheiro em centavos
+
+Os dados são relacionais (Casa, Bem, Compra, Garantia, Conta), e o banco é o PostgreSQL. O acesso é pelo Drizzle, que tipa as consultas a partir do schema e continua perto do SQL. As migrations são geradas pelo drizzle-kit (`generate`), commitadas como `.sql` e aplicadas com `migrate`. O `drizzle-kit push` é proibido, porque altera o banco sem deixar migration, e cada ambiente (desenvolvimento, a instância da rede de casa e depois a VPS) precisa chegar ao mesmo schema pelo git. O Drizzle fica restrito aos adaptadores de persistência. Todo valor em dinheiro é guardado e trafega em centavos inteiros, e só vira reais na exibição, porque números com ponto flutuante acumulam erros de arredondamento.

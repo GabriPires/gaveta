@@ -1,0 +1,3 @@
+# Anexos no disco, atrás de uma interface, entregues só pela API
+
+Os arquivos dos Anexos ficam no disco do servidor, num volume do Docker, atrás de uma interface de armazenamento. Trocar por um armazenamento S3 depois vira só trocar o adaptador. Nenhum Anexo tem endereço público: o arquivo só sai pela API, depois de confirmar que quem pede é Membro da Casa dona do registro, porque notas fiscais e documentos trazem dados pessoais. Um S3 hospedado no Coolify ou um S3 externo foram descartados nesta fase. O primeiro é mais uma peça a manter, e o segundo traz limite no plano gratuito e dependência de terceiro. O backup fora da máquina (ADR 0004) cobre o risco de guardar tudo num disco só.
