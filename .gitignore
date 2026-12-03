@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Segredos e configuração local: só o .env.example entra no git.
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
