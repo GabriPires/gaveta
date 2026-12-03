@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { createDb } from "#/db/db.ts";
+import { closeDb, createDb } from "#/db/db.ts";
 import { loadEnvOrExit } from "#/env.ts";
 
 const migrationsFolder = fileURLToPath(new URL("./migrations", import.meta.url));
@@ -11,7 +11,7 @@ export async function applyMigrations(url: string): Promise<void> {
   try {
     await migrate(db, { migrationsFolder });
   } finally {
-    await db.$client.end();
+    await closeDb(db);
   }
 }
 

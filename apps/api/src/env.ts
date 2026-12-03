@@ -15,12 +15,12 @@ export function loadEnv(source: Record<string, string | undefined>): Env {
   const result = envSchema.safeParse(source);
   if (result.success) return result.data;
 
-  const problemas = result.error.issues.map((issue) => {
-    const nome = issue.path.join(".");
-    const motivo = source[nome] === undefined ? "não definida" : issue.message;
-    return `  - ${nome}: ${motivo}`;
+  const problems = result.error.issues.map((issue) => {
+    const name = issue.path.join(".");
+    const reason = source[name] === undefined ? "não definida" : issue.message;
+    return `  - ${name}: ${reason}`;
   });
-  throw new Error(`Variáveis de ambiente inválidas:\n${problemas.join("\n")}`);
+  throw new Error(`Variáveis de ambiente inválidas:\n${problems.join("\n")}`);
 }
 
 /** Para os pontos de entrada: com o ambiente inválido, diz o porquê e encerra o processo. */

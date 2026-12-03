@@ -1,6 +1,6 @@
 import { pino } from "pino";
 import { createApp } from "#/app.ts";
-import type { Db } from "#/db/db.ts";
+import { closeDb, type Db, pingDb } from "#/db/db.ts";
 import { createRelogioFixo, type RelogioFixo } from "#/tempo/relogio-fixo.ts";
 import { createTestDatabase } from "#/test/test-database.ts";
 
@@ -18,12 +18,16 @@ export interface TestAppOptions {
 export async function createTestApp(options: TestAppOptions = {}) {
   const db = options.db ?? (await createTestDatabase());
   const relogio = options.relogio ?? createRelogioFixo("2026-03-10T12:00:00Z");
-  const app = createApp({ db, relogio, logger: pino({ level: "silent" }) });
+  const app = createApp({
+    checkDatabase: () => pingDb(db),
+    relogio,
+    logger: pino({ level: "silent" }),
+  });
   await app.ready();
 
   const close = async () => {
     await app.close();
-    await db.$client.end();
+    await closeDb(db);
   };
   return { app, db, relogio, close, [Symbol.asyncDispose]: close };
 }

@@ -5,26 +5,26 @@ import { createDb, type Db } from "#/db/db.ts";
 
 /**
  * Um banco novo, já migrado, no Postgres do Testcontainers: uma cópia do banco
- * modelo que o global setup prepara. Quem chama fecha o pool com `db.$client.end()`.
+ * modelo que o global setup prepara. Quem chama fecha com `closeDb`.
  */
 export async function createTestDatabase(): Promise<Db> {
   const templateUrl = inject("postgresTemplateUrl");
   const template = new URL(templateUrl).pathname.slice(1);
-  const nome = `teste_${randomUUID().replaceAll("-", "")}`;
+  const name = `teste_${randomUUID().replaceAll("-", "")}`;
 
-  const admin = new pg.Client({ connectionString: comBanco(templateUrl, "postgres") });
+  const admin = new pg.Client({ connectionString: withDatabase(templateUrl, "postgres") });
   await admin.connect();
   try {
-    await admin.query(`create database "${nome}" template "${template}"`);
+    await admin.query(`create database "${name}" template "${template}"`);
   } finally {
     await admin.end();
   }
 
-  return createDb(comBanco(templateUrl, nome));
+  return createDb(withDatabase(templateUrl, name));
 }
 
-function comBanco(url: string, banco: string): string {
-  const resultado = new URL(url);
-  resultado.pathname = `/${banco}`;
-  return resultado.toString();
+function withDatabase(url: string, database: string): string {
+  const result = new URL(url);
+  result.pathname = `/${database}`;
+  return result.toString();
 }

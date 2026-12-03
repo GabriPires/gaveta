@@ -1,12 +1,16 @@
 import Fastify, { type FastifyBaseLogger } from "fastify";
 import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
-import type { Db } from "#/db/db.ts";
-import { saudeRoutes } from "#/modules/saude/http/saude-routes.ts";
+import { saudeRoutes } from "#/http/saude-routes.ts";
 import type { Relogio } from "#/tempo/relogio.ts";
 
-/** Tudo o que a API recebe de fora. Produção e testes montam o app por aqui, com adaptadores diferentes. */
+/**
+ * Tudo o que a API recebe de fora. Produção e testes montam o app por aqui, com
+ * adaptadores diferentes. O Drizzle não entra: ele fica nos adaptadores de
+ * persistência (ADR 0005), e quem monta o app entrega o que é feito com ele.
+ */
 export interface Deps {
-  db: Db;
+  /** Falha se o banco não responder. */
+  checkDatabase: () => Promise<void>;
   relogio: Relogio;
   logger: FastifyBaseLogger;
 }
