@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { renderRoute } from "@/test/render-route";
 import { server } from "@/test/server";
 
-describe("SaudePage", () => {
+describe("tela de saúde, em /", () => {
   test("deve mostrar que a API e o banco estão no ar", async () => {
     server.use(http.get("/api/saude", () => HttpResponse.json<RespostaSaude>({ banco: "ok" })));
 

@@ -43,7 +43,7 @@ pnpm dev               # web em http://localhost:5173, API em http://localhost:3
 
 ## Imagem de produção
 
-O `Dockerfile` compila o web e roda a API, que serve o web em `/` e a API em `/api`. Os endereços do web que não existem como arquivo caem no `index.html`, e o roteador do web resolve a tela.
+O `Dockerfile` compila o web e roda a API, que serve o web em `/` e a API em `/api`. Quando o navegador abre uma tela do web (um GET que pede HTML) num endereço que não existe como arquivo, a API entrega o `index.html`, e o roteador do web resolve a tela. Um arquivo que falta, como um script de um build antigo, recebe 404, assim como uma rota da API que não existe.
 
 ```sh
 docker build -t gaveta .

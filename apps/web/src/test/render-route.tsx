@@ -18,5 +18,5 @@ export function renderRoute(path: string) {
   });
   const user = userEvent.setup();
   const view = render(<App router={router} queryClient={queryClient} />);
-  return { ...view, router, queryClient, user };
+  return { ...view, user };
 }

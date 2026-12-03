@@ -21,6 +21,9 @@ export interface Deps {
   webDir?: string;
 }
 
+/** A API fica em /api, e o web em / (ADR 0006). */
+const apiPrefix = "/api";
+
 export function createApp(deps: Deps) {
   const app = Fastify({ loggerInstance: deps.logger });
 
@@ -28,8 +31,8 @@ export function createApp(deps: Deps) {
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
-  app.register(saudeRoutes(deps), { prefix: "/api" });
-  if (deps.webDir) app.register(spaRoutes({ webDir: deps.webDir }));
+  app.register(saudeRoutes(deps), { prefix: apiPrefix });
+  if (deps.webDir) app.register(spaRoutes({ webDir: deps.webDir, apiPrefix }));
 
   return app;
 }

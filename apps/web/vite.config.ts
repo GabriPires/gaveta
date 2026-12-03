@@ -13,7 +13,12 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       // Gera o src/routeTree.gen.ts a partir de src/routes/. Vem antes do plugin do React.
-      tanstackRouter({ target: "react", autoCodeSplitting: true }),
+      tanstackRouter({
+        target: "react",
+        autoCodeSplitting: true,
+        // Os testes ficam ao lado das rotas, sem virar rota.
+        routeFileIgnorePattern: "\\.test\\.tsx?$",
+      }),
       react(),
       tailwindcss(),
     ],
