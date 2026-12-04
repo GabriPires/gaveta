@@ -3,12 +3,9 @@ import { normalizarEmail } from "#/modules/acesso/normalizar-email.ts";
 import type { ListaDePermitidosRepository } from "#/modules/acesso/repository/lista-de-permitidos-repository.ts";
 
 export class EmailInvalidoError extends Error {
-  readonly email: string;
-
   constructor(email: string) {
     super(`“${email}” não é um e-mail válido.`);
     this.name = "EmailInvalidoError";
-    this.email = email;
   }
 }
 

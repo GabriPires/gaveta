@@ -75,7 +75,7 @@ export function CadastroPage() {
         <div className="flex flex-col gap-1">
           <AcessoTitulo>Criar acesso</AcessoTitulo>
           <p className="text-meta text-muted-foreground">
-            O cadastro é só por convite. Use o e-mail em que você recebeu o Convite.
+            O cadastro é só por convite: use o e-mail que foi convidado para o Gaveta.
           </p>
         </div>
         <FieldGroup>

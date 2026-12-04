@@ -23,3 +23,6 @@ coverage/
 !**/.impeccable/critique/ignore.md
 **/.impeccable/live/*
 !**/.impeccable/live/config.json
+
+# Temporários do gerador de rotas do TanStack Router.
+.tanstack/

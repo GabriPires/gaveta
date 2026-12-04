@@ -260,6 +260,8 @@ Os tamanhos estão no tema como utilitários do Tailwind, com altura de linha e 
 - Bem: uma lista de 19rem à esquerda (busca, alternância Todos/Acabando/Vencida, filtro de Cômodo e os Bens), e o detalhe ao lado em duas colunas.
 - Margem da área de trabalho de 2.5rem (2rem em telas de duas colunas), 2rem entre seções, 0.75rem entre o título de seção e o conteúdo.
 
+**Acesso (fora da sessão).** Entrar, cadastro e confirmação do e-mail seguem o "Envelope aberto", escolhido entre três variantes prototipadas no ticket #5. No desktop, o papel pardo ocupa a metade esquerda da tela (`minmax(22rem, 5fr)` contra `7fr`), com a marca no topo, uma frase sobre o Gaveta em headline e o datador no pé; o formulário fica no papel ofício, numa coluna de 24rem centrada. No celular, o pardo vira o cabeçalho de 3.5rem do app, com a marca e o datador, e o formulário vem embaixo, com o botão de largura cheia no fluxo. O título da tela é display; campos e botão principal com 2.5rem; o link para a outra tela ("Criar acesso", "Entrar") fica embaixo do botão, em meta.
+
 **Totais.** Totais ficam no pé da lista, como num livro-caixa: no desktop, um rodapé da tabela com fio duplo de 2px em tinta a 25%, rótulo em tinta apagada e valor em 700 alinhado à coluna; no celular, a última linha da lista ("Total a pagar"). Nunca em cartões de número no topo da tela.
 
 ## Elevation & Depth
@@ -305,7 +307,7 @@ Controles do shadcn sem customização de forma, pesando pela cor.
 ### Carimbo (componente-assinatura)
 O carimbo datado. Marca o que tem prazo e o que foi resolvido, com a data e, quando há, quem fez. É o único lugar onde o mundo aparece com força; ele vale porque é raro.
 
-**Receita** (a utilidade `carimbo` em `apps/web/src/index.css` é a fonte; o componente React nasce no ticket da primeira tela real que o usa, o Painel, a partir desta receita):
+**Receita** (a utilidade `carimbo` em `apps/web/src/index.css` é a fonte; o componente React, `Carimbo` em `apps/web/src/components/carimbo.tsx`, segue esta receita e nasceu nas telas de acesso, com o datador e o "E-mail confirmado"):
 - **Forma:** `inline-flex` em coluna, linhas centradas, 0.05em entre elas; respiro de 0.3em 0.6em 0.25em; **moldura dupla de 3px** na cor da tinta (`border: 3px double currentColor`) com **raio de 3px**; sem quebra de linha.
 - **Letra:** Archivo a **72% de largura**, **peso 760**, **caixa alta**, **0.05em** de espaçamento, altura de linha 1.05. A primeira linha a 1em; as seguintes a 0.84em e peso 660.
 - **Tinta:** a cor vem de `--carimbo-color`, que o atributo `data-tinta` (`violeta`, o padrão; `ocre`; `vermelha`; `cinza`) aponta para a tinta do tema. **`mix-blend-mode: multiply`** no claro, para a tinta se misturar ao papel; **`normal`** no escuro, onde a multiplicação apagaria a tinta.
@@ -336,6 +338,7 @@ O carimbo datado. Marca o que tem prazo e o que foi resolvido, com a data e, qua
 | Garantia do Bem | sem garantia | cinza | SEM GARANTIA |
 | Compra | soma dos Bens confere com o total | violeta | CONFERE |
 | Hoje | datador | violeta | 03 DEZ 2026 (celular) ou HOJE / 03 DEZ 2026 (desktop) |
+| E-mail | confirmado pelo link do cadastro | violeta | E-MAIL CONFIRMADO / 03 DEZ 2026 (grande, na tela de confirmação) |
 
 As datas do carimbo seguem o datador: dia com dois dígitos, mês em três letras maiúsculas, ano com quatro dígitos ("03 DEZ 2026"); a forma curta omite o ano ("30 NOV"). "1 dia" no singular, "N dias" no plural.
 

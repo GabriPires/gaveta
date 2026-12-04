@@ -1,24 +1,11 @@
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { confirmarEmail } from "@/api/acesso";
 import { Carimbo } from "@/components/carimbo";
 import { dataDoCarimbo } from "@/components/datador";
 import { Button } from "@/components/ui/button";
 import { AcessoLayout, AcessoTitulo } from "@/modules/acesso/components/acesso-layout";
+import { useConfirmacaoDeEmail } from "@/modules/acesso/hooks/use-confirmacao-de-email";
 import { sessaoQueryOptions } from "@/modules/acesso/hooks/use-sessao";
-
-/** Uma vez por token: o link abre a sessão só no primeiro uso. */
-export const confirmacaoQueryOptions = (token: string) =>
-  queryOptions({
-    queryKey: ["confirmacao-de-email", token],
-    queryFn: async () => {
-      await confirmarEmail(token);
-      return true;
-    },
-    staleTime: Number.POSITIVE_INFINITY,
-    gcTime: Number.POSITIVE_INFINITY,
-    retry: false,
-  });
 
 function LinkInvalido() {
   return (
@@ -37,7 +24,7 @@ function LinkInvalido() {
 }
 
 function Confirmando({ token }: { token: string }) {
-  const confirmacao = useQuery(confirmacaoQueryOptions(token));
+  const confirmacao = useConfirmacaoDeEmail(token);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 

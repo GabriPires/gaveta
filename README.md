@@ -54,6 +54,8 @@ docker build -t gaveta .
 docker run --rm -p 3000:3000 --env-file .env.producao gaveta
 ```
 
+A API espera um proxy na frente dela, como o do Coolify: o limite de tentativas de entrar conta por IP, e o IP do cliente é o último que o proxy acrescenta ao `X-Forwarded-For`. Sem proxy, quem acessa a porta direto pode escrever esse cabeçalho e escapar do limite.
+
 O arquivo de ambiente traz todas as variáveis do `.env.example`, com o `BASE_URL` no endereço em que o Gaveta é aberto e um `BETTER_AUTH_SECRET` novo. Dentro do container, a Lista de permitidos é gerida pelo mesmo comando, sem o pnpm:
 
 ```sh
