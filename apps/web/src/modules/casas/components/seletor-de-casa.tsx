@@ -35,7 +35,7 @@ export function SeletorDeCasa({
         <span className="truncate">{casa.nome}</span>
         <ChevronsUpDownIcon className="size-4 shrink-0 opacity-70" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-64 rounded-md">
+      <DropdownMenuContent className="w-64">
         <DropdownMenuRadioGroup
           aria-label="Suas Casas"
           value={casa.id}

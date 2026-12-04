@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-export const papelSchema = z.enum(["administrador", "membro"]);
+/** Os papéis, na ordem do enum do banco. */
+export const papeis = ["administrador", "membro"] as const;
+
+export const papelSchema = z.enum(papeis);
 
 /** O papel de um Membro na Casa: o Administrador também convida, remove, renomeia e exclui. */
 export type Papel = z.infer<typeof papelSchema>;
@@ -12,6 +15,9 @@ export const codigosDasCasas = {
 } as const;
 
 export const tamanhoDoNomeDaCasa = { max: 80 } as const;
+
+/** Os parâmetros das rotas de uma Casa, sob /api/casas/:casaId. */
+export const paramsDaCasaSchema = z.object({ casaId: z.uuid() });
 
 /** O corpo de POST /api/casas. */
 export const novaCasaSchema = z.object({

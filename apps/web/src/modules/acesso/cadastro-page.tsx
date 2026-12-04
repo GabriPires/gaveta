@@ -2,7 +2,7 @@ import { type Cadastro, cadastroSchema, codigosDoAcesso } from "@gaveta/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
-import { motivoDaRecusa } from "@/api/acesso";
+import { motivoDaRecusa } from "@/api/client";
 import { EnvelopeAberto, linkDoEnvelope, TituloDoEnvelope } from "@/components/envelope-aberto";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";

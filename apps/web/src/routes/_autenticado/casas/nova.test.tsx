@@ -1,7 +1,8 @@
+import type { RespostaSessao } from "@gaveta/shared";
 import { screen } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { describe, expect, test } from "vitest";
-import { apartamento, apiDeCasas, casaDaPraia } from "@/test/casas";
+import { apartamento, apiDeCasas, casaDaPraia, sessaoDaAna } from "@/test/casas";
 import { renderRoute } from "@/test/render-route";
 import { server } from "@/test/server";
 
@@ -40,6 +41,25 @@ describe("criar Casa, em /casas/nova", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Não foi possível criar a Casa. Tente de novo.",
     );
+  });
+
+  test("deve deixar quem ainda não tem Casa sair, para entrar com outro e-mail", async () => {
+    apiDeCasas({ casas: [] });
+    let sessao: RespostaSessao = sessaoDaAna;
+    server.use(
+      http.get("/api/auth/get-session", () => HttpResponse.json(sessao)),
+      http.post("/api/auth/sign-out", () => {
+        sessao = null;
+        return HttpResponse.json({ success: true });
+      }),
+    );
+    const { user } = renderRoute("/casas/nova");
+
+    expect(await screen.findByText(/Abra o link do Convite no seu e-mail/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Sair" }));
+
+    expect(await screen.findByRole("heading", { name: "Entrar" })).toBeInTheDocument();
+    expect(sessao).toBeNull();
   });
 
   test("deve deixar quem já tem Casa voltar para a última que usou", async () => {

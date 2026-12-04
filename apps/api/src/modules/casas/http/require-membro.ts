@@ -1,6 +1,5 @@
-import { codigosDasCasas } from "@gaveta/shared";
+import { codigosDasCasas, paramsDaCasaSchema } from "@gaveta/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import { z } from "zod";
 import type { CasaDoMembro, CasasRepository } from "#/modules/casas/repository/casas-repository.ts";
 
 declare module "fastify" {
@@ -9,8 +8,6 @@ declare module "fastify" {
     casa: CasaDoMembro;
   }
 }
-
-const casaId = z.object({ casaId: z.uuid() });
 
 /**
  * Confere, antes de qualquer caso de uso, que o Usuário da sessão é Membro da
@@ -28,7 +25,7 @@ export function requireMembro(app: FastifyInstance, casas: CasasRepository) {
     },
   });
   app.addHook("onRequest", async (request, reply) => {
-    const params = casaId.safeParse(request.params);
+    const params = paramsDaCasaSchema.safeParse(request.params);
     const casa = params.success
       ? await casas.forCasa(params.data.casaId).doMembro(request.usuario.id)
       : null;

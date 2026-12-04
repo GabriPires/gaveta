@@ -6,9 +6,7 @@ import {
   type RespostaCasas,
   respostaCasasSchema,
 } from "@gaveta/shared";
-import axios from "axios";
-import { z } from "zod";
-import { api } from "@/api/client";
+import { api, motivoDaRecusa } from "@/api/client";
 
 /** As Casas do Usuário da sessão, pelo nome, e a última que ele usou. */
 export async function getCasas(): Promise<RespostaCasas> {
@@ -32,13 +30,7 @@ export async function usarCasa(casaId: string): Promise<void> {
   await api.put(`/casas/${encodeURIComponent(casaId)}/uso`);
 }
 
-const erroSchema = z.object({ code: z.string() });
-
 /** A Casa não existe, ou o Usuário não é Membro dela: a API não diferencia. */
 export function isCasaNaoEncontrada(error: unknown): boolean {
-  return (
-    axios.isAxiosError(error) &&
-    error.response?.status === 404 &&
-    erroSchema.safeParse(error.response.data).data?.code === codigosDasCasas.casaNaoEncontrada
-  );
+  return motivoDaRecusa(error) === codigosDasCasas.casaNaoEncontrada;
 }

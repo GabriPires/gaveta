@@ -1,3 +1,4 @@
+import { papeis } from "@gaveta/shared";
 import {
   foreignKey,
   index,
@@ -10,7 +11,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { user } from "#/modules/acesso/repository/schema.ts";
 
-export const papel = pgEnum("papel", ["administrador", "membro"]);
+export const papel = pgEnum("papel", papeis);
 
 export const casa = pgTable("casa", {
   id: uuid("id").primaryKey().defaultRandom(),

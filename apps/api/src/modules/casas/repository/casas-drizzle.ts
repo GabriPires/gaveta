@@ -33,29 +33,33 @@ export function createCasasDrizzle(db: Db): CasasRepository {
       ]);
       return { casas, ultimaCasaId: ultima?.casaId ?? null };
     },
-    forCasa: (casaId) => ({
-      doMembro: async (usuarioId) => {
-        const [encontrada] = await db
-          .select(casaDoMembro)
-          .from(membro)
-          .innerJoin(casa, eq(casa.id, membro.casaId))
-          .where(and(eq(membro.casaId, casaId), eq(membro.usuarioId, usuarioId)));
-        return encontrada ?? null;
-      },
-      usar: async (usuarioId) => {
-        // Só grava a partir da participação: quem não é Membro não gera linha nenhuma.
-        const gravadas = await db
-          .insert(ultimaCasa)
-          .select(
-            db
-              .select({ usuarioId: membro.usuarioId, casaId: membro.casaId })
-              .from(membro)
-              .where(and(eq(membro.casaId, casaId), eq(membro.usuarioId, usuarioId))),
-          )
-          .onConflictDoUpdate({ target: ultimaCasa.usuarioId, set: { casaId } })
-          .returning();
-        return gravadas.length > 0;
-      },
-    }),
+    forCasa: (casaId) => {
+      const participacao = (usuarioId: string) =>
+        and(eq(membro.casaId, casaId), eq(membro.usuarioId, usuarioId));
+      return {
+        doMembro: async (usuarioId) => {
+          const [encontrada] = await db
+            .select(casaDoMembro)
+            .from(membro)
+            .innerJoin(casa, eq(casa.id, membro.casaId))
+            .where(participacao(usuarioId));
+          return encontrada ?? null;
+        },
+        usar: async (usuarioId) => {
+          // Só grava a partir da participação: quem não é Membro não gera linha nenhuma.
+          const gravadas = await db
+            .insert(ultimaCasa)
+            .select(
+              db
+                .select({ usuarioId: membro.usuarioId, casaId: membro.casaId })
+                .from(membro)
+                .where(participacao(usuarioId)),
+            )
+            .onConflictDoUpdate({ target: ultimaCasa.usuarioId, set: { casaId } })
+            .returning();
+          return gravadas.length > 0;
+        },
+      };
+    },
   };
 }

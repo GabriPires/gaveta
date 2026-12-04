@@ -2,7 +2,7 @@ import { type CasaDaLista, type NovaCasa, novaCasaSchema } from "@gaveta/shared"
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
-import { motivoDaRecusa } from "@/api/acesso";
+import { motivoDaRecusa } from "@/api/client";
 import { EnvelopeAberto, linkDoEnvelope, TituloDoEnvelope } from "@/components/envelope-aberto";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -76,14 +76,12 @@ export function CriarCasaPage({ voltarPara }: { voltarPara?: CasaDaLista }) {
           </p>
         ) : (
           <p className="text-meta text-muted-foreground">
-            Entrou com o e-mail errado?{" "}
+            Alguém convidou você para uma Casa? Abra o link do Convite no seu e-mail.{" "}
             <button
               type="button"
               className={linkDoEnvelope}
               disabled={sair.isPending}
-              onClick={() =>
-                sair.mutate(undefined, { onSuccess: () => navigate({ to: "/entrar" }) })
-              }
+              onClick={() => sair.mutate()}
             >
               Sair
             </button>

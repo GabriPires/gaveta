@@ -1,17 +1,20 @@
 import type { Casa, CasaDaLista, Sessao } from "@gaveta/shared";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { LayoutListIcon, LogOutIcon } from "lucide-react";
+import { useEffect } from "react";
 import { Datador } from "@/components/datador";
 import { Marca } from "@/components/marca";
 import { Button } from "@/components/ui/button";
 import { useSair } from "@/modules/acesso/hooks/use-sair";
 import { SeletorDeCasa } from "@/modules/casas/components/seletor-de-casa";
+import { useUsarCasa } from "@/modules/casas/hooks/use-usar-casa";
 
 /**
  * A casca das telas de uma Casa (DESIGN.md): no desktop, a lateral parda com a
  * marca, o seletor de Casa, as seções e o Usuário no pé; no celular, o
  * cabeçalho pardo com o seletor e o datador com o "hoje" da Casa. As outras
- * seções e a barra inferior do celular chegam com as suas telas.
+ * seções e a barra inferior do celular chegam com as suas telas. A Casa aberta
+ * vira a última usada, onde o Gaveta abre da próxima vez.
  */
 export function CasaLayout({
   casa,
@@ -25,8 +28,9 @@ export function CasaLayout({
   children: React.ReactNode;
 }) {
   const sair = useSair();
-  const navigate = useNavigate();
-  const onSair = () => sair.mutate(undefined, { onSuccess: () => navigate({ to: "/entrar" }) });
+  const onSair = () => sair.mutate();
+  const { mutate: usar } = useUsarCasa();
+  useEffect(() => usar(casa.id), [usar, casa.id]);
 
   return (
     <div className="min-h-svh lg:grid lg:grid-cols-[15rem_1fr]">

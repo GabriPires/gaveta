@@ -2,7 +2,7 @@ import { type Entrada, entradaSchema } from "@gaveta/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
-import { motivoDaRecusa } from "@/api/acesso";
+import { motivoDaRecusa } from "@/api/client";
 import { EnvelopeAberto, linkDoEnvelope, TituloDoEnvelope } from "@/components/envelope-aberto";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";

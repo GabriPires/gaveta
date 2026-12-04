@@ -2,13 +2,9 @@ import type { RespostaSessao } from "@gaveta/shared";
 import { screen } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { describe, expect, test } from "vitest";
-import { apiDeCasas } from "@/test/casas";
+import { apiDeCasas, sessaoDaAna } from "@/test/casas";
 import { renderRoute } from "@/test/render-route";
 import { server } from "@/test/server";
-
-const sessaoDaAna: RespostaSessao = {
-  user: { id: "usuario-1", name: "Ana Teste", email: "ana@exemplo.com" },
-};
 
 /** A API com a sessão que existe enquanto a Ana está dentro, e as Casas dela. */
 function apiComEntrada({ senha = "senha-de-teste-123" } = {}) {
