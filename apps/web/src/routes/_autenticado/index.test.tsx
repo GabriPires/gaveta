@@ -2,6 +2,7 @@ import type { RespostaSessao } from "@gaveta/shared";
 import { screen } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { describe, expect, test } from "vitest";
+import { apartamento, apiDeCasas, casaDaPraia } from "@/test/casas";
 import { renderRoute } from "@/test/render-route";
 import { server } from "@/test/server";
 
@@ -13,25 +14,21 @@ describe("início, em /", () => {
 
     expect(await screen.findByRole("heading", { name: "Entrar" })).toBeInTheDocument();
   });
-});
 
-describe("sair, em /", () => {
-  test("deve encerrar a sessão e voltar para a tela de entrada", async () => {
-    let sessao: RespostaSessao = {
-      user: { id: "usuario-1", name: "Ana Teste", email: "ana@exemplo.com" },
-    };
-    server.use(
-      http.get("/api/auth/get-session", () => HttpResponse.json(sessao)),
-      http.post("/api/auth/sign-out", () => {
-        sessao = null;
-        return HttpResponse.json({ success: true });
-      }),
-    );
-    const { user } = renderRoute("/");
+  test("deve levar quem ainda não tem Casa a criar a primeira", async () => {
+    apiDeCasas({ casas: [] });
 
-    await user.click(await screen.findByRole("button", { name: "Sair" }));
+    renderRoute("/");
 
-    expect(await screen.findByRole("heading", { name: "Entrar" })).toBeInTheDocument();
-    expect(sessao).toBeNull();
+    expect(await screen.findByRole("heading", { name: "Crie a sua Casa" })).toBeInTheDocument();
+  });
+
+  test("deve abrir na última Casa usada", async () => {
+    apiDeCasas({ casas: [casaDaPraia, apartamento], ultimaCasaId: apartamento.id });
+
+    renderRoute("/");
+
+    expect(await screen.findByRole("heading", { name: "Painel" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Apartamento Centro/ })).toBeInTheDocument();
   });
 });

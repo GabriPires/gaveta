@@ -6,6 +6,7 @@ import { loadEnvOrExit } from "#/env.ts";
 import { createAuth } from "#/modules/acesso/auth.ts";
 import { createListaDePermitidosDrizzle } from "#/modules/acesso/repository/lista-de-permitidos-drizzle.ts";
 import { makeAutorizarCadastro } from "#/modules/acesso/use-cases/autorizar-cadastro.ts";
+import { createCasasDrizzle } from "#/modules/casas/repository/casas-drizzle.ts";
 import { relogioDoSistema } from "#/tempo/relogio.ts";
 
 const env = loadEnvOrExit(process.env);
@@ -27,6 +28,7 @@ const app = createApp({
   relogio: relogioDoSistema,
   logger,
   auth,
+  casas: createCasasDrizzle(db),
   webDir: env.WEB_DIR,
 });
 

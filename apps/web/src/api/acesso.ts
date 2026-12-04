@@ -1,6 +1,4 @@
 import { type Cadastro, type Entrada, respostaSessaoSchema, type Sessao } from "@gaveta/shared";
-import axios from "axios";
-import { z } from "zod";
 import { api } from "@/api/client";
 
 // As rotas do Better Auth (ADR 0008), com os nomes dele no corpo.
@@ -26,19 +24,4 @@ export async function confirmarEmail(token: string): Promise<void> {
 
 export async function sair(): Promise<void> {
   await api.post("/auth/sign-out");
-}
-
-const erroSchema = z.object({ code: z.string() });
-
-/**
- * Por que a API de acesso recusou: o código do Better Auth (ou o nosso, como
- * `CADASTRO_SO_POR_CONVITE`), `MUITAS_TENTATIVAS` no limite de tentativas e
- * `SEM_CONEXAO` quando a API não respondeu.
- */
-export function motivoDaRecusa(error: unknown): string {
-  if (!axios.isAxiosError(error)) return "DESCONHECIDO";
-  if (!error.response) return "SEM_CONEXAO";
-  if (error.response.status === 429) return "MUITAS_TENTATIVAS";
-  const corpo = erroSchema.safeParse(error.response.data);
-  return corpo.success ? corpo.data.code : "DESCONHECIDO";
 }

@@ -2,15 +2,13 @@ import type { RespostaSessao } from "@gaveta/shared";
 import { screen } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { describe, expect, test } from "vitest";
+import { apiDeCasas, sessaoDaAna } from "@/test/casas";
 import { renderRoute } from "@/test/render-route";
 import { server } from "@/test/server";
 
-const sessaoDaAna: RespostaSessao = {
-  user: { id: "usuario-1", name: "Ana Teste", email: "ana@exemplo.com" },
-};
-
-/** A API com a sessão que existe enquanto a Ana está dentro. */
+/** A API com a sessão que existe enquanto a Ana está dentro, e as Casas dela. */
 function apiComEntrada({ senha = "senha-de-teste-123" } = {}) {
+  apiDeCasas();
   let sessao: RespostaSessao = null;
   const pedidos: unknown[] = [];
   server.use(
@@ -41,7 +39,8 @@ describe("tela de entrada, em /entrar", () => {
     await user.type(screen.getByLabelText("Senha"), "senha-de-teste-123");
     await user.click(screen.getByRole("button", { name: "Entrar" }));
 
-    expect(await screen.findByRole("heading", { name: "Olá, Ana Teste" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Painel" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Casa da Praia/ })).toBeInTheDocument();
     expect(pedidos).toEqual([{ email: "ana@exemplo.com", password: "senha-de-teste-123" }]);
   });
 
