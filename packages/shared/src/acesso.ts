@@ -1,0 +1,52 @@
+import { z } from "zod";
+
+/** Os códigos de erro do acesso que a API devolve além dos do Better Auth. */
+export const codigosDoAcesso = {
+  /** O e-mail não tem Convite pendente nem está na Lista de permitidos. */
+  cadastroSoPorConvite: "CADASTRO_SO_POR_CONVITE",
+} as const;
+
+/** O tamanho da senha, o mesmo no formulário e no Better Auth. */
+export const tamanhoDaSenha = { min: 8, max: 128 } as const;
+
+const email = z
+  .string()
+  .trim()
+  .min(1, "Informe o seu e-mail.")
+  .pipe(z.email("Informe um e-mail válido."));
+
+export const entradaSchema = z.object({
+  email,
+  senha: z.string().min(1, "Informe a sua senha."),
+});
+
+export type Entrada = z.output<typeof entradaSchema>;
+
+export const cadastroSchema = z.object({
+  nome: z.string().trim().min(1, "Informe o seu nome."),
+  email,
+  senha: z
+    .string()
+    .min(tamanhoDaSenha.min, `A senha precisa ter ${tamanhoDaSenha.min} caracteres ou mais.`)
+    .max(tamanhoDaSenha.max, `A senha pode ter até ${tamanhoDaSenha.max} caracteres.`),
+});
+
+export type Cadastro = z.output<typeof cadastroSchema>;
+
+/**
+ * A resposta de GET /api/auth/get-session, no formato do Better Auth (ADR 0008):
+ * `null` sem sessão. Sai com os nomes do domínio.
+ */
+export const respostaSessaoSchema = z
+  .object({
+    user: z.object({ id: z.string(), name: z.string(), email: z.string() }),
+  })
+  .nullable()
+  .transform((resposta) =>
+    resposta === null
+      ? null
+      : { usuario: { id: resposta.user.id, nome: resposta.user.name, email: resposta.user.email } },
+  );
+
+export type RespostaSessao = z.input<typeof respostaSessaoSchema>;
+export type Sessao = NonNullable<z.output<typeof respostaSessaoSchema>>;

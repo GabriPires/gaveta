@@ -5,11 +5,11 @@ import { describe, expect, test } from "vitest";
 import { renderRoute } from "@/test/render-route";
 import { server } from "@/test/server";
 
-describe("tela de saúde, em /", () => {
+describe("tela de saúde, em /saude", () => {
   test("deve mostrar que a API e o banco estão no ar", async () => {
     server.use(http.get("/api/saude", () => HttpResponse.json<RespostaSaude>({ banco: "ok" })));
 
-    renderRoute("/");
+    renderRoute("/saude");
 
     expect(await screen.findByText("API no ar")).toBeInTheDocument();
     expect(screen.getByText("Banco de dados no ar")).toBeInTheDocument();
@@ -22,7 +22,7 @@ describe("tela de saúde, em /", () => {
       ),
     );
 
-    renderRoute("/");
+    renderRoute("/saude");
 
     expect(await screen.findByText("Banco de dados fora do ar")).toBeInTheDocument();
     expect(screen.getByText("API no ar")).toBeInTheDocument();
@@ -31,7 +31,7 @@ describe("tela de saúde, em /", () => {
   test("deve mostrar que a API está fora do ar quando ela não responde", async () => {
     server.use(http.get("/api/saude", () => HttpResponse.error()));
 
-    renderRoute("/");
+    renderRoute("/saude");
 
     expect(await screen.findByText("API fora do ar")).toBeInTheDocument();
     expect(screen.getByText("Banco de dados sem informação")).toBeInTheDocument();

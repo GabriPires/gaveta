@@ -6,6 +6,18 @@ export const envSchema = z.object({
   HOST: z.string().min(1).default("0.0.0.0"),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
+  /**
+   * O endereço que se abre no navegador, sem barra no fim. Os links dos e-mails
+   * apontam para ele, e o cookie de sessão só leva a marca Secure quando ele é
+   * https (ADR 0004).
+   */
+  BASE_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, "")),
+  /** Assina as sessões e os links de confirmação do Better Auth (ADR 0008). */
+  BETTER_AUTH_SECRET: z.string().min(32),
+  /** O servidor de envio de e-mail: o Mailpit no desenvolvimento, o Gmail na instância de uso. */
+  SMTP_URL: z.url({ protocol: /^smtps?$/ }),
+  /** O remetente dos e-mails do Gaveta. */
+  EMAIL_FROM: z.string().min(1),
   /** Em branco, a API não serve o web (no desenvolvimento, quem serve é o Vite). */
   WEB_DIR: z
     .string()

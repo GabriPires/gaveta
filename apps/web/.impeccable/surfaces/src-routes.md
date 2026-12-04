@@ -24,7 +24,7 @@ As telas de trabalho do Gaveta: Painel de Pendências, Bens e detalhe do Bem, no
 ## Decisões em aberto
 
 - Modo escuro: o tema tem tokens `.dark`, mas nenhuma tela foi desenhada no escuro; a primeira tela que oferecer o modo escuro confere o carimbo sobre fundo escuro.
-- O componente do carimbo nasce no ticket da primeira tela que o usa (o Painel), a partir da receita do DESIGN.md.
+- O componente do carimbo (`components/carimbo.tsx`) nasceu nas telas de acesso (ticket #5), a partir da receita do DESIGN.md; o Painel o reutiliza.
 
 ## Direction contract
 

@@ -2,6 +2,8 @@ import Fastify, { type FastifyBaseLogger } from "fastify";
 import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import { saudeRoutes } from "#/http/saude-routes.ts";
 import { spaRoutes } from "#/http/spa-routes.ts";
+import type { Auth } from "#/modules/acesso/auth.ts";
+import { authRoutes } from "#/modules/acesso/http/auth-routes.ts";
 import type { Relogio } from "#/tempo/relogio.ts";
 
 /**
@@ -14,6 +16,8 @@ export interface Deps {
   checkDatabase: () => Promise<void>;
   relogio: Relogio;
   logger: FastifyBaseLogger;
+  /** O Better Auth (ADR 0008), já montado sobre o banco e o Envio de e-mail. */
+  auth: Auth;
   /**
    * O web compilado, servido em `/`. Sem ele, a API serve só `/api`: no
    * desenvolvimento, quem serve o web é o Vite.
@@ -25,13 +29,19 @@ export interface Deps {
 const apiPrefix = "/api";
 
 export function createApp(deps: Deps) {
-  const app = Fastify({ loggerInstance: deps.logger });
+  const app = Fastify({
+    loggerInstance: deps.logger,
+    // Na instância de uso, o proxy do Coolify fica na frente da API: confia só
+    // nele (um salto), e o IP do cliente é o último que ele põe no X-Forwarded-For.
+    trustProxy: (_address, hop) => hop < 1,
+  });
 
   // Entrada e saída das rotas validadas pelos schemas Zod de @gaveta/shared (ADR 0006).
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
   app.register(saudeRoutes(deps), { prefix: apiPrefix });
+  app.register(authRoutes(deps), { prefix: apiPrefix });
   if (deps.webDir) app.register(spaRoutes({ webDir: deps.webDir, apiPrefix }));
 
   return app;

@@ -12,7 +12,7 @@ const saudeQueryOptions = queryOptions({
   retry: false,
 });
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/saude")({
   // Começa a buscar junto com o código da tela, sem esperar a resposta:
   // enquanto ela não chega, a tela mostra "Verificando…".
   loader: ({ context }) => {

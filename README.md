@@ -25,8 +25,11 @@ pnpm install
 cp .env.example .env
 docker compose up -d   # Postgres em localhost:55432, Mailpit em http://localhost:58025
 pnpm db:migrate
+pnpm permitidos adicionar voce@exemplo.com   # o cadastro é só por convite ou pela Lista de permitidos
 pnpm dev               # web em http://localhost:5173, API em http://localhost:3000/api/saude
 ```
+
+Os e-mails do desenvolvimento (o link de confirmação do cadastro, por exemplo) chegam ao Mailpit, em http://localhost:58025.
 
 ## Comandos
 
@@ -40,6 +43,7 @@ pnpm dev               # web em http://localhost:5173, API em http://localhost:3
 | `pnpm --filter @gaveta/web build` | Compila o web em `apps/web/dist`                               |
 | `pnpm db:generate`                | Gera a migration `.sql` a partir do schema do Drizzle          |
 | `pnpm db:migrate`                 | Aplica as migrations pendentes no banco do `DATABASE_URL`      |
+| `pnpm permitidos <comando>`       | Gere a Lista de permitidos: `adicionar`, `remover` e `listar`  |
 
 ## Imagem de produção
 
@@ -47,7 +51,15 @@ O `Dockerfile` compila o web e roda a API, que serve o web em `/` e a API em `/a
 
 ```sh
 docker build -t gaveta .
-docker run --rm -p 3000:3000 -e DATABASE_URL=postgres://... gaveta
+docker run --rm -p 3000:3000 --env-file .env.producao gaveta
+```
+
+A API espera um proxy na frente dela, como o do Coolify: o limite de tentativas de entrar conta por IP, e o IP do cliente é o último que o proxy acrescenta ao `X-Forwarded-For`. Sem proxy, quem acessa a porta direto pode escrever esse cabeçalho e escapar do limite.
+
+O arquivo de ambiente traz todas as variáveis do `.env.example`, com o `BASE_URL` no endereço em que o Gaveta é aberto e um `BETTER_AUTH_SECRET` novo. Dentro do container, a Lista de permitidos é gerida pelo mesmo comando, sem o pnpm:
+
+```sh
+node apps/api/src/modules/acesso/cli/lista-de-permitidos.ts adicionar voce@exemplo.com
 ```
 
 ## Contribuindo
