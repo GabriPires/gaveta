@@ -4,6 +4,8 @@ import { z } from "zod";
 export const codigosDoAcesso = {
   /** O e-mail não tem Convite pendente nem está na Lista de permitidos. */
   cadastroSoPorConvite: "CADASTRO_SO_POR_CONVITE",
+  /** A rota exige sessão, e a requisição não tem uma válida. */
+  semSessao: "SEM_SESSAO",
 } as const;
 
 /** O tamanho da senha, o mesmo no formulário e no Better Auth. */

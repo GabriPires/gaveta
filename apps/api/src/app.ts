@@ -4,6 +4,10 @@ import { saudeRoutes } from "#/http/saude-routes.ts";
 import { spaRoutes } from "#/http/spa-routes.ts";
 import type { Auth } from "#/modules/acesso/auth.ts";
 import { authRoutes } from "#/modules/acesso/http/auth-routes.ts";
+import { requireUsuario } from "#/modules/acesso/http/require-usuario.ts";
+import { casaRoutes, casasRoutes } from "#/modules/casas/http/casas-routes.ts";
+import { requireMembro } from "#/modules/casas/http/require-membro.ts";
+import type { CasasRepository } from "#/modules/casas/repository/casas-repository.ts";
 import type { Relogio } from "#/tempo/relogio.ts";
 
 /**
@@ -18,6 +22,7 @@ export interface Deps {
   logger: FastifyBaseLogger;
   /** O Better Auth (ADR 0008), já montado sobre o banco e o Envio de e-mail. */
   auth: Auth;
+  casas: CasasRepository;
   /**
    * O web compilado, servido em `/`. Sem ele, a API serve só `/api`: no
    * desenvolvimento, quem serve o web é o Vite.
@@ -42,6 +47,23 @@ export function createApp(deps: Deps) {
 
   app.register(saudeRoutes(deps), { prefix: apiPrefix });
   app.register(authRoutes(deps), { prefix: apiPrefix });
+  // Daqui para baixo, tudo exige sessão.
+  app.register(
+    async (api) => {
+      requireUsuario(api, deps.auth);
+      api.register(casasRoutes(deps));
+      // O que é de uma Casa fica sob /casas/:casaId, só para os Membros dela (ADR 0007).
+      // As rotas dos registros de cada módulo entram aqui.
+      api.register(
+        async (casa) => {
+          requireMembro(casa, deps.casas);
+          casa.register(casaRoutes(deps));
+        },
+        { prefix: "/casas/:casaId" },
+      );
+    },
+    { prefix: apiPrefix },
+  );
   if (deps.webDir) app.register(spaRoutes({ webDir: deps.webDir, apiPrefix }));
 
   return app;
