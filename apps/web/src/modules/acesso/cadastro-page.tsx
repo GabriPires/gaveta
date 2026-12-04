@@ -3,14 +3,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { motivoDaRecusa } from "@/api/acesso";
+import { EnvelopeAberto, linkDoEnvelope, TituloDoEnvelope } from "@/components/envelope-aberto";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  AcessoLayout,
-  AcessoTitulo,
-  linkDoAcesso,
-} from "@/modules/acesso/components/acesso-layout";
 import { useCadastrar } from "@/modules/acesso/hooks/use-cadastrar";
 
 const soPorConvite =
@@ -31,14 +27,14 @@ function mensagemDaRecusa(motivo: string): string {
 function LinkEnviado({ email }: { email: string }) {
   return (
     <div className="flex flex-col gap-4">
-      <AcessoTitulo>Confirme o seu e-mail</AcessoTitulo>
+      <TituloDoEnvelope>Confirme o seu e-mail</TituloDoEnvelope>
       <p>
         Enviamos um link para <strong className="font-semibold">{email}</strong>. Abra o e-mail e
         toque no link para terminar o cadastro.
       </p>
       <p className="text-meta text-muted-foreground">
         O link vale por 24 horas. Não chegou? Veja a caixa de spam, ou{" "}
-        <Link to="/entrar" className={linkDoAcesso}>
+        <Link to="/entrar" className={linkDoEnvelope}>
           entre com o seu e-mail e a sua senha
         </Link>{" "}
         para receber outro.
@@ -63,17 +59,17 @@ export function CadastroPage() {
 
   if (cadastrar.isSuccess) {
     return (
-      <AcessoLayout>
+      <EnvelopeAberto>
         <LinkEnviado email={cadastrar.variables.email} />
-      </AcessoLayout>
+      </EnvelopeAberto>
     );
   }
 
   return (
-    <AcessoLayout>
+    <EnvelopeAberto>
       <form className="flex flex-col gap-6" onSubmit={onSubmit} noValidate>
         <div className="flex flex-col gap-1">
-          <AcessoTitulo>Criar acesso</AcessoTitulo>
+          <TituloDoEnvelope>Criar acesso</TituloDoEnvelope>
           <p className="text-meta text-muted-foreground">
             O cadastro é só por convite: use o e-mail que foi convidado para o Gaveta.
           </p>
@@ -129,11 +125,11 @@ export function CadastroPage() {
         </Button>
         <p className="text-meta text-muted-foreground">
           Já tem acesso?{" "}
-          <Link to="/entrar" className={linkDoAcesso}>
+          <Link to="/entrar" className={linkDoEnvelope}>
             Entrar
           </Link>
         </p>
       </form>
-    </AcessoLayout>
+    </EnvelopeAberto>
   );
 }

@@ -3,14 +3,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { motivoDaRecusa } from "@/api/acesso";
+import { EnvelopeAberto, linkDoEnvelope, TituloDoEnvelope } from "@/components/envelope-aberto";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  AcessoLayout,
-  AcessoTitulo,
-  linkDoAcesso,
-} from "@/modules/acesso/components/acesso-layout";
 import { useEntrar } from "@/modules/acesso/hooks/use-entrar";
 
 function mensagemDaRecusa(motivo: string): string {
@@ -42,9 +38,9 @@ export function EntradaPage({ redirect }: { redirect?: string }) {
   const motivo = entrar.isError ? motivoDaRecusa(entrar.error) : undefined;
 
   return (
-    <AcessoLayout>
+    <EnvelopeAberto>
       <form className="flex flex-col gap-6" onSubmit={onSubmit} noValidate>
-        <AcessoTitulo>Entrar</AcessoTitulo>
+        <TituloDoEnvelope>Entrar</TituloDoEnvelope>
         <FieldGroup>
           <Field data-invalid={errors.email ? true : undefined}>
             <FieldLabel htmlFor="entrada-email">E-mail</FieldLabel>
@@ -88,11 +84,11 @@ export function EntradaPage({ redirect }: { redirect?: string }) {
         </Button>
         <p className="text-meta text-muted-foreground">
           Ainda não tem acesso?{" "}
-          <Link to="/cadastro" className={linkDoAcesso}>
+          <Link to="/cadastro" className={linkDoEnvelope}>
             Criar acesso
           </Link>
         </p>
       </form>
-    </AcessoLayout>
+    </EnvelopeAberto>
   );
 }

@@ -260,13 +260,13 @@ Os tamanhos estão no tema como utilitários do Tailwind, com altura de linha e 
 - Bem: uma lista de 19rem à esquerda (busca, alternância Todos/Acabando/Vencida, filtro de Cômodo e os Bens), e o detalhe ao lado em duas colunas.
 - Margem da área de trabalho de 2.5rem (2rem em telas de duas colunas), 2rem entre seções, 0.75rem entre o título de seção e o conteúdo.
 
-**Acesso (fora da sessão).** Entrar, cadastro e confirmação do e-mail seguem o "Envelope aberto", escolhido entre três variantes prototipadas no ticket #5. No desktop, o papel pardo ocupa a metade esquerda da tela (`minmax(22rem, 5fr)` contra `7fr`), com a marca no topo, uma frase sobre o Gaveta em headline e o datador no pé; o formulário fica no papel ofício, numa coluna de 24rem centrada. No celular, o pardo vira o cabeçalho de 3.5rem do app, com a marca e o datador, e o formulário vem embaixo, com o botão de largura cheia no fluxo. O título da tela é display; campos e botão principal com 2.5rem; o link para a outra tela ("Criar acesso", "Entrar") fica embaixo do botão, em meta.
+**Fora de uma Casa.** Entrar, cadastro, confirmação do e-mail e criar Casa seguem o "Envelope aberto" (`EnvelopeAberto`, em `apps/web/src/components/envelope-aberto.tsx`), escolhido entre três variantes prototipadas no ticket #5. No desktop, o papel pardo ocupa a metade esquerda da tela (`minmax(22rem, 5fr)` contra `7fr`), com a marca no topo, uma frase sobre o Gaveta em headline e o datador no pé; o formulário fica no papel ofício, numa coluna de 24rem centrada. No celular, o pardo vira o cabeçalho de 3.5rem do app, com a marca e o datador, e o formulário vem embaixo, com o botão de largura cheia no fluxo. O título da tela é display; campos e botão principal com 2.5rem; o link para a outra tela ("Criar acesso", "Entrar") fica embaixo do botão, em meta. Criar Casa pede só o nome: o título é "Crie a sua Casa" para quem ainda não tem nenhuma, com "Sair" no pé, e "Nova Casa" para as seguintes, com "Voltar para" a última Casa usada.
 
 **Totais.** Totais ficam no pé da lista, como num livro-caixa: no desktop, um rodapé da tabela com fio duplo de 2px em tinta a 25%, rótulo em tinta apagada e valor em 700 alinhado à coluna; no celular, a última linha da lista ("Total a pagar"). Nunca em cartões de número no topo da tela.
 
 ## Elevation & Depth
 
-O sistema é plano. Não há sombras próprias. A profundidade vem do papel: a folha branca (`folha`) sobre o papel ofício, contornada por um fio de 1px; o pardo da casca ao lado do papel; e a tinta do carimbo, que se mistura ao papel por `multiply` em vez de flutuar sobre ele. Os únicos traços de sombra são os que os componentes do shadcn trazem por padrão (a aba ativa do `Tabs`).
+O sistema é plano. Não há sombras próprias. A profundidade vem do papel: a folha branca (`folha`) sobre o papel ofício, contornada por um fio de 1px; o pardo da casca ao lado do papel; e a tinta do carimbo, que se mistura ao papel por `multiply` em vez de flutuar sobre ele. Os únicos traços de sombra são os que os componentes do shadcn trazem por padrão (a aba ativa do `Tabs` e os menus suspensos, como o do seletor de Casa).
 
 ### Named Rules
 **The Papel Sobre Papel Rule.** Uma superfície se separa da outra pelo tom do papel e por um fio, nunca por sombra. Se precisar de mais destaque, o caminho é o fio ou o violeta lavado, não uma elevação.
@@ -303,6 +303,7 @@ Controles do shadcn sem customização de forma, pesando pela cor.
 ### Navigation
 - **Desktop:** a lateral parda descrita em Layout. Itens de 2.5rem, ícone de 1.1rem e nome em 560 a 0.95rem; hover na dobra do pardo; o ativo salta para o papel.
 - **Celular:** o cabeçalho pardo e a barra inferior com Registrar ao centro, descritos em Layout.
+- **Seletor de Casa** (a variante "Menu da casca", escolhida no ticket #7): o nome da Casa aberta com o ícone de abrir, na lateral e no cabeçalho do celular, com hover na dobra do pardo. Abre um menu em folha, ancorado nele, com as Casas do Usuário em ordem alfabética (o nome em 620 e o papel, Administrador ou Membro, como meta embaixo) e o visto na aberta; depois de um fio, "Nova Casa" em violeta e "Sair". Trocar de Casa troca o endereço, e a Casa escolhida vira a última usada, onde o Gaveta abre da próxima vez.
 
 ### Carimbo (componente-assinatura)
 O carimbo datado. Marca o que tem prazo e o que foi resolvido, com a data e, quando há, quem fez. É o único lugar onde o mundo aparece com força; ele vale porque é raro.

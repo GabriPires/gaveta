@@ -1,16 +1,16 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Carimbo } from "@/components/carimbo";
-import { dataDoCarimbo } from "@/components/datador";
+import { dataDoCarimbo, hojeDeQuemVe } from "@/components/datador";
+import { EnvelopeAberto, TituloDoEnvelope } from "@/components/envelope-aberto";
 import { Button } from "@/components/ui/button";
-import { AcessoLayout, AcessoTitulo } from "@/modules/acesso/components/acesso-layout";
 import { useConfirmacaoDeEmail } from "@/modules/acesso/hooks/use-confirmacao-de-email";
 import { sessaoQueryOptions } from "@/modules/acesso/hooks/use-sessao";
 
 function LinkInvalido() {
   return (
     <div className="flex flex-col gap-4">
-      <AcessoTitulo>Este link não vale mais</AcessoTitulo>
+      <TituloDoEnvelope>Este link não vale mais</TituloDoEnvelope>
       <p>Ele venceu ou já foi usado.</p>
       <p className="text-meta text-muted-foreground">
         Entre com o seu e-mail e a sua senha: se o e-mail ainda não estiver confirmado, o Gaveta
@@ -39,13 +39,13 @@ function Confirmando({ token }: { token: string }) {
   return (
     <div className="flex flex-col items-start gap-6">
       <Carimbo
-        linhas={["E-mail confirmado", dataDoCarimbo(new Date())]}
+        linhas={["E-mail confirmado", dataDoCarimbo(hojeDeQuemVe())]}
         size="lg"
         semente={token}
         className="text-[1.35rem]"
       />
       <div className="flex flex-col gap-2">
-        <AcessoTitulo>Tudo certo</AcessoTitulo>
+        <TituloDoEnvelope>Tudo certo</TituloDoEnvelope>
         <p className="text-muted-foreground">O seu acesso ao Gaveta está pronto.</p>
       </div>
       <Button size="lg" className="h-10 w-full" onClick={abrir}>
@@ -57,5 +57,7 @@ function Confirmando({ token }: { token: string }) {
 
 /** Onde o link do e-mail de confirmação abre. */
 export function ConfirmacaoPage({ token }: { token?: string }) {
-  return <AcessoLayout>{token ? <Confirmando token={token} /> : <LinkInvalido />}</AcessoLayout>;
+  return (
+    <EnvelopeAberto>{token ? <Confirmando token={token} /> : <LinkInvalido />}</EnvelopeAberto>
+  );
 }
