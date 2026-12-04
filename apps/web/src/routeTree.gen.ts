@@ -15,6 +15,7 @@ import { Route as ConfirmarEmailRouteImport } from './routes/confirmar-email'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as SaudeRouteImport } from './routes/saude'
 import { Route as AutenticadoIndexRouteImport } from './routes/_autenticado/index'
+import { Route as PrototipoCasasRouteImport } from './routes/prototipo/casas'
 
 const AutenticadoRoute = AutenticadoRouteImport.update({
   id: '/_autenticado',
@@ -45,6 +46,11 @@ const AutenticadoIndexRoute = AutenticadoIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AutenticadoRoute,
 } as any)
+const PrototipoCasasRoute = PrototipoCasasRouteImport.update({
+  id: '/prototipo/casas',
+  path: '/prototipo/casas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AutenticadoIndexRoute
@@ -52,12 +58,14 @@ export interface FileRoutesByFullPath {
   '/confirmar-email': typeof ConfirmarEmailRoute
   '/entrar': typeof EntrarRoute
   '/saude': typeof SaudeRoute
+  '/prototipo/casas': typeof PrototipoCasasRoute
 }
 export interface FileRoutesByTo {
   '/cadastro': typeof CadastroRoute
   '/confirmar-email': typeof ConfirmarEmailRoute
   '/entrar': typeof EntrarRoute
   '/saude': typeof SaudeRoute
+  '/prototipo/casas': typeof PrototipoCasasRoute
   '/': typeof AutenticadoIndexRoute
 }
 export interface FileRoutesById {
@@ -67,13 +75,26 @@ export interface FileRoutesById {
   '/confirmar-email': typeof ConfirmarEmailRoute
   '/entrar': typeof EntrarRoute
   '/saude': typeof SaudeRoute
+  '/prototipo/casas': typeof PrototipoCasasRoute
   '/_autenticado/': typeof AutenticadoIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cadastro' | '/confirmar-email' | '/entrar' | '/saude'
+  fullPaths:
+    | '/'
+    | '/cadastro'
+    | '/confirmar-email'
+    | '/entrar'
+    | '/saude'
+    | '/prototipo/casas'
   fileRoutesByTo: FileRoutesByTo
-  to: '/cadastro' | '/confirmar-email' | '/entrar' | '/saude' | '/'
+  to:
+    | '/cadastro'
+    | '/confirmar-email'
+    | '/entrar'
+    | '/saude'
+    | '/prototipo/casas'
+    | '/'
   id:
     | '__root__'
     | '/_autenticado'
@@ -81,6 +102,7 @@ export interface FileRouteTypes {
     | '/confirmar-email'
     | '/entrar'
     | '/saude'
+    | '/prototipo/casas'
     | '/_autenticado/'
   fileRoutesById: FileRoutesById
 }
@@ -90,6 +112,7 @@ export interface RootRouteChildren {
   ConfirmarEmailRoute: typeof ConfirmarEmailRoute
   EntrarRoute: typeof EntrarRoute
   SaudeRoute: typeof SaudeRoute
+  PrototipoCasasRoute: typeof PrototipoCasasRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -136,6 +159,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AutenticadoIndexRouteImport
       parentRoute: typeof AutenticadoRoute
     }
+    '/prototipo/casas': {
+      id: '/prototipo/casas'
+      path: '/prototipo/casas'
+      fullPath: '/prototipo/casas'
+      preLoaderRoute: typeof PrototipoCasasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -157,6 +187,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfirmarEmailRoute: ConfirmarEmailRoute,
   EntrarRoute: EntrarRoute,
   SaudeRoute: SaudeRoute,
+  PrototipoCasasRoute: PrototipoCasasRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
