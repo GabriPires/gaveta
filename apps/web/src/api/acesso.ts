@@ -13,8 +13,12 @@ export async function entrar({ email, senha }: Entrada): Promise<void> {
   await api.post("/auth/sign-in/email", { email, password: senha });
 }
 
-export async function cadastrar({ nome, email, senha }: Cadastro): Promise<void> {
-  await api.post("/auth/sign-up/email", { name: nome, email, password: senha });
+/**
+ * Cria o acesso. Com o token de um Convite pendente para o mesmo e-mail, a API
+ * aceita o cadastro fora da Lista de permitidos e já dá o e-mail por confirmado.
+ */
+export async function cadastrar({ nome, email, senha }: Cadastro, convite?: string): Promise<void> {
+  await api.post("/auth/sign-up/email", { name: nome, email, password: senha, convite });
 }
 
 /** Confirma o e-mail pelo token do link. Na primeira vez, a API já abre a sessão. */

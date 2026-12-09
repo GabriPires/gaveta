@@ -193,10 +193,10 @@ Uma paleta de papéis e tintas: neutros frios de papel ofício, um pardo quente 
 - **Pardo Apagado** (`pardo-apagado`, `--sidebar-ring`): anel de foco sobre o pardo. Ícones secundários sobre o pardo (Preferências) usam a tinta do pardo a 70%.
 
 ### Tertiary: as tintas do carimbo
-- **Tinta Violeta** (`tinta-violeta`): em dia, pago, coberto. "Pago", "Coberto até", "Confere", e o datador de hoje.
+- **Tinta Violeta** (`tinta-violeta`): em dia, pago, coberto. "Pago", "Coberto até", "Confere", o datador de hoje e o Convite que vale ("Vale até") ou foi aceito.
 - **Tinta Ocre** (`tinta-ocre`): vence logo ou a Garantia está acabando. "Vence hoje", "Em N dias", "Acaba em".
-- **Tinta Vermelha** (`tinta-vermelha`): passou do prazo. "Atrasada", "Vencida". O `--destructive` do tema aponta para ela.
-- **Tinta Cinza** (`tinta-cinza`): sem prazo. "Sem garantia".
+- **Tinta Vermelha** (`tinta-vermelha`): passou do prazo. "Atrasada", "Vencida", o Convite que "Expirou". O `--destructive` do tema aponta para ela.
+- **Tinta Cinza** (`tinta-cinza`): sem prazo. "Sem garantia", o Convite "Cancelado".
 
 ### Neutral
 - **Papel Ofício** (`papel-oficio`, `--background`): o fundo da área de trabalho e a aba ativa que salta da lateral.
@@ -248,19 +248,21 @@ Os tamanhos estão no tema como utilitários do Tailwind, com altura de linha e 
 **Pontos de quebra.** O celular vai até 64rem (o `lg` do Tailwind); a partir dele, o desktop. As duas versões são desenhadas separadas, não uma esticada da outra.
 
 **Celular.**
-- Cabeçalho pardo fixo, 3.5rem de altura: o seletor de Casa (nome em 650 com o ícone de abrir) à esquerda e o datador de hoje (carimbo violeta pequeno, "03 DEZ 2026") à direita. Em telas de detalhe ou de cadastro, o cabeçalho troca para voltar ou cancelar, o título e uma ação, com alvos de 2.75rem.
+- Cabeçalho pardo fixo, 3.5rem de altura: o seletor de Casa (nome em 650 com o ícone de abrir) à esquerda e o datador de hoje (carimbo violeta pequeno, "03 DEZ 2026") à direita. Em telas de detalhe ou de cadastro, o cabeçalho troca para voltar ou cancelar, o título e uma ação, com alvos de 2.75rem: a tela põe o dela com `CabecalhoDoCelular` (em `casa-layout.tsx`), que esconde o seletor e o datador. Uma seção sem lugar na barra inferior, como os Convites, abre pelo menu do seletor de Casa e troca o cabeçalho para voltar ao Painel.
 - Listas de borda a borda: folha com fio em cima e embaixo, linhas altas (0.875rem por 1rem de respiro) separadas por fio. Em cada linha: o `Dia` à esquerda, nome e meta no meio, o carimbo (e o valor, em Contas) à direita.
 - A primeira Pendência que pede ação já traz a ação na linha: "Marcar como paga" em violeta, logo abaixo da linha da Conta atrasada, sem abrir outra tela.
 - Barra inferior fixa de cinco células em folha com fio no topo: Painel, Bens, **Registrar** ao centro, Contas, Buscar. As seções têm ícone de 1.25rem sobre o nome em 0.75rem; a ativa fica violeta. Registrar é uma célula violeta com rótulo, cantos de 0.2rem e margem por dentro da barra, não um botão redondo flutuante. Telas de cadastro escondem a barra e fixam no rodapé um único botão de salvar de largura cheia.
 - Margem lateral de 1rem; 1.75rem entre seções.
 
 **Desktop.**
-- Lateral parda de 15rem, fixa na altura da tela: marca, seletor de Casa, navegação (itens de 2.5rem), Nova Compra (violeta) e Nova Conta (contorno), e o Membro com Preferências no pé. O item ativo salta da lateral para o papel: fundo papel ofício, cantos arredondados só à esquerda, e avança 0.75rem por cima da borda da área de trabalho.
-- Telas de lista: o conteúdo em tabelas e, à direita, um painel de 23rem em folha com fio à esquerda e fixo na altura da tela, com o registro escolhido e o formulário da ação ("Marcar como paga"). A linha escolhida na tabela fica em violeta lavado.
+- Lateral parda de 15rem, fixa na altura da tela: marca, seletor de Casa, navegação (itens de 2.5rem; Convites só para o Administrador), Nova Compra (violeta) e Nova Conta (contorno), e o Membro com Preferências no pé. O item ativo salta da lateral para o papel: fundo papel ofício, cantos arredondados só à esquerda, e avança 0.75rem por cima da borda da área de trabalho.
+- Telas de lista: o conteúdo em tabelas e, à direita, um painel de 23rem em folha com fio à esquerda e fixo na altura da tela, com o registro escolhido e o formulário da ação ("Marcar como paga"). A linha escolhida na tabela fica em violeta lavado. Os Convites (a variante B do ticket #8, "Lista e painel") seguem esse desenho: o prazo de cada Convite como `Dia` à esquerda, e o painel com o Convite escolhido (Reenviar o link, Cancelar o Convite) ou o formulário de convidar. No celular, o Convite e o formulário abrem como telas próprias, e a ação principal fica fixa no pé, de largura cheia. O registro escolhido e o formulário aberto ficam no endereço (`?convite=`, `?convidar=true`), para o voltar do navegador funcionar.
 - Bem: uma lista de 19rem à esquerda (busca, alternância Todos/Acabando/Vencida, filtro de Cômodo e os Bens), e o detalhe ao lado em duas colunas.
 - Margem da área de trabalho de 2.5rem (2rem em telas de duas colunas), 2rem entre seções, 0.75rem entre o título de seção e o conteúdo.
 
 **Fora de uma Casa.** Entrar, cadastro, confirmação do e-mail e criar Casa seguem o "Envelope aberto" (`EnvelopeAberto`, em `apps/web/src/components/envelope-aberto.tsx`), escolhido entre três variantes prototipadas no ticket #5. No desktop, o papel pardo ocupa a metade esquerda da tela (`minmax(22rem, 5fr)` contra `7fr`), com a marca no topo, uma frase sobre o Gaveta em headline e o datador no pé; o formulário fica no papel ofício, numa coluna de 24rem centrada. No celular, o pardo vira o cabeçalho de 3.5rem do app, com a marca e o datador, e o formulário vem embaixo, com o botão de largura cheia no fluxo. O título da tela é display; campos e botão principal com 2.5rem; o link para a outra tela ("Criar acesso", "Entrar") fica embaixo do botão, em meta. Criar Casa pede só o nome: o título é "Crie a sua Casa" para quem ainda não tem nenhuma, com "Sair" no pé, e "Nova Casa" para as seguintes, com "Voltar para" a última Casa usada.
+
+**O link do Convite** (a variante B do ticket #8, "A carta no pardo") usa o mesmo envelope, com a `carta` no lugar da frase sobre o Gaveta: quem convidou e a Casa ("Ana Teste convidou você para a Casa “Casa da Praia” no Gaveta.", em headline no desktop e a 1.2rem no celular), uma frase sobre a Casa (só no desktop) e o carimbo do Convite. No celular, o cabeçalho pardo cresce para levar a carta. O papel ofício fica só com o que falta para aceitar: criar o acesso, entrar, aceitar com a sessão aberta ou sair da sessão de outro e-mail; o e-mail do Convite aparece fixo, só para leitura. O Convite que não vale mais troca o formulário pelo motivo e pelo que fazer.
 
 **Totais.** Totais ficam no pé da lista, como num livro-caixa: no desktop, um rodapé da tabela com fio duplo de 2px em tinta a 25%, rótulo em tinta apagada e valor em 700 alinhado à coluna; no celular, a última linha da lista ("Total a pagar"). Nunca em cartões de número no topo da tela.
 
@@ -303,7 +305,7 @@ Controles do shadcn sem customização de forma, pesando pela cor.
 ### Navigation
 - **Desktop:** a lateral parda descrita em Layout. Itens de 2.5rem, ícone de 1.1rem e nome em 560 a 0.95rem; hover na dobra do pardo; o ativo salta para o papel.
 - **Celular:** o cabeçalho pardo e a barra inferior com Registrar ao centro, descritos em Layout.
-- **Seletor de Casa** (a variante "Menu da casca", escolhida no ticket #7): o nome da Casa aberta com o ícone de abrir, na lateral e no cabeçalho do celular, com hover na dobra do pardo. Abre um menu em folha, ancorado nele, com as Casas do Usuário em ordem alfabética (o nome em 620 e o papel, Administrador ou Membro, como meta embaixo) e o visto na aberta; depois de um fio, "Nova Casa" em violeta e "Sair". Trocar de Casa troca o endereço, e a Casa escolhida vira a última usada, onde o Gaveta abre da próxima vez.
+- **Seletor de Casa** (a variante "Menu da casca", escolhida no ticket #7): o nome da Casa aberta com o ícone de abrir, na lateral e no cabeçalho do celular, com hover na dobra do pardo. Abre um menu em folha, ancorado nele, com as Casas do Usuário em ordem alfabética (o nome em 620 e o papel, Administrador ou Membro, como meta embaixo) e o visto na aberta; depois de um fio, "Convites" (só para o Administrador, e o caminho até eles no celular), "Nova Casa" em violeta e "Sair". Trocar de Casa troca o endereço, e a Casa escolhida vira a última usada, onde o Gaveta abre da próxima vez.
 
 ### Carimbo (componente-assinatura)
 O carimbo datado. Marca o que tem prazo e o que foi resolvido, com a data e, quando há, quem fez. É o único lugar onde o mundo aparece com força; ele vale porque é raro.
@@ -340,11 +342,16 @@ O carimbo datado. Marca o que tem prazo e o que foi resolvido, com a data e, qua
 | Compra | soma dos Bens confere com o total | violeta | CONFERE |
 | Hoje | datador | violeta | 03 DEZ 2026 (celular) ou HOJE / 03 DEZ 2026 (desktop) |
 | E-mail | confirmado pelo link do cadastro | violeta | E-MAIL CONFIRMADO / 03 DEZ 2026 (grande, na tela de confirmação) |
+| Convite | expirado, na lista do Administrador | vermelha | EXPIROU (pequeno; no painel, EXPIROU / 08 MAR 2026) |
+| Convite | pendente, na carta do link | violeta | VALE ATÉ / 18 MAR 2026 |
+| Convite | expirado, na carta do link | vermelha | EXPIROU / 18 MAR 2026 |
+| Convite | cancelado, na carta do link | cinza | CANCELADO |
+| Convite | aceito, na carta do link | violeta | ACEITO |
 
 As datas do carimbo seguem o datador: dia com dois dígitos, mês em três letras maiúsculas, ano com quatro dígitos ("03 DEZ 2026"); a forma curta omite o ano ("30 NOV"). "1 dia" no singular, "N dias" no plural.
 
 ### Dia (a data do prazo)
-O vencimento de uma Conta e o fim de uma Garantia, como o maior texto da linha: o dia em numerais condensados (1.45rem, 760, 75% de largura), e embaixo o mês em três letras minúsculas mostradas em caixa alta (0.72rem, 650, 0.06em, tinta apagada), com o ano junto quando o prazo pode estar longe. Coluna centrada de 2.5rem (3.5rem com o ano), à esquerda da linha.
+O componente `Dia` (em `apps/web/src/components/dia.tsx`). O vencimento de uma Conta, o fim de uma Garantia e o prazo de um Convite, como o maior texto da linha: o dia em numerais condensados (1.45rem, 760, 75% de largura), e embaixo o mês em três letras minúsculas mostradas em caixa alta (0.72rem, 650, 0.06em, tinta apagada), com o ano junto quando o prazo pode estar longe. Coluna centrada de 2.5rem (3.5rem com o ano), à esquerda da linha.
 
 Na lista de Bens do desktop, um Bem coberto não leva carimbo: mostra "coberto até" em meta (0.72rem, tinta apagada) sobre a data no formato do datador, condensada, em 720 a 1.15rem, alinhada à direita. Um Bem sem garantia mostra só "sem garantia" em meta.
 

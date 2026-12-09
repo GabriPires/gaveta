@@ -8,11 +8,31 @@ export function dataDoCarimbo(data: string): string {
   return `${dia} ${meses[Number(mes) - 1]} ${ano}`;
 }
 
+/** "30 NOV", a forma curta do datador, sem o ano. */
+export function dataCurtaDoCarimbo(data: string): string {
+  return dataDoCarimbo(data).slice(0, 6);
+}
+
+const doisDigitos = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * O dia de um instante (em ISO 8601) no relógio de quem vê, como data do
+ * calendário (AAAA-MM-DD). Instantes aparecem no fuso de quem vê (ADR 0013).
+ */
+export function dataDeQuemVe(instante: string | Date): string {
+  const data = new Date(instante);
+  return `${data.getFullYear()}-${doisDigitos(data.getMonth() + 1)}-${doisDigitos(data.getDate())}`;
+}
+
+/** A hora de um instante (em ISO 8601) no relógio de quem vê: "14:05". */
+export function horaDeQuemVe(instante: string): string {
+  const data = new Date(instante);
+  return `${doisDigitos(data.getHours())}:${doisDigitos(data.getMinutes())}`;
+}
+
 /** O dia de hoje no relógio de quem vê, como data do calendário (AAAA-MM-DD). */
 export function hojeDeQuemVe(): string {
-  const agora = new Date();
-  const doisDigitos = (n: number) => String(n).padStart(2, "0");
-  return `${agora.getFullYear()}-${doisDigitos(agora.getMonth() + 1)}-${doisDigitos(agora.getDate())}`;
+  return dataDeQuemVe(new Date());
 }
 
 /**
