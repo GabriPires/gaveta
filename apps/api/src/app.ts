@@ -1,13 +1,20 @@
-import Fastify, { type FastifyBaseLogger } from "fastify";
+import Fastify, { type FastifyBaseLogger, type FastifyRequest } from "fastify";
 import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
+import type { EnvioDeEmail } from "#/email/envio-de-email.ts";
 import { saudeRoutes } from "#/http/saude-routes.ts";
 import { spaRoutes } from "#/http/spa-routes.ts";
 import type { Auth } from "#/modules/acesso/auth.ts";
 import { authRoutes } from "#/modules/acesso/http/auth-routes.ts";
 import { requireUsuario } from "#/modules/acesso/http/require-usuario.ts";
 import { casaRoutes, casasRoutes } from "#/modules/casas/http/casas-routes.ts";
+import { convitesRoutes } from "#/modules/casas/http/convites-routes.ts";
+import {
+  aceiteDoConviteRoutes,
+  linkDoConviteRoutes,
+} from "#/modules/casas/http/link-do-convite-routes.ts";
 import { requireMembro } from "#/modules/casas/http/require-membro.ts";
 import type { CasasRepository } from "#/modules/casas/repository/casas-repository.ts";
+import type { ConvitesRepository } from "#/modules/casas/repository/convites-repository.ts";
 import type { Relogio } from "#/tempo/relogio.ts";
 
 /**
@@ -20,9 +27,13 @@ export interface Deps {
   checkDatabase: () => Promise<void>;
   relogio: Relogio;
   logger: FastifyBaseLogger;
+  envioDeEmail: EnvioDeEmail;
+  /** O endereço que se abre no navegador (BASE_URL), de onde saem os links dos e-mails. */
+  baseUrl: string;
   /** O Better Auth (ADR 0008), já montado sobre o banco e o Envio de e-mail. */
   auth: Auth;
   casas: CasasRepository;
+  convites: ConvitesRepository;
   /**
    * O web compilado, servido em `/`. Sem ele, a API serve só `/api`: no
    * desenvolvimento, quem serve o web é o Vite.
@@ -33,12 +44,31 @@ export interface Deps {
 /** A API fica em /api, e o web em / (ADR 0006). */
 const apiPrefix = "/api";
 
+/**
+ * A requisição nos logs, sem a query: ela leva os tokens dos links dos e-mails
+ * (o da confirmação, o do Convite), que valem uma entrada no Gaveta.
+ */
+function requisicaoSemQuery(request: FastifyRequest) {
+  return {
+    method: request.method,
+    url: request.url.split("?")[0],
+    host: request.host,
+    remoteAddress: request.ip,
+  };
+}
+
 export function createApp(deps: Deps) {
   const app = Fastify({
     loggerInstance: deps.logger,
     // Na instância de uso, o proxy do Coolify fica na frente da API: confia só
     // nele (um salto), e o IP do cliente é o último que ele põe no X-Forwarded-For.
     trustProxy: (_address, hop) => hop < 1,
+    // Vale para toda requisição, até as telas do SPA; uma rota pode trocar o serializador.
+    childLoggerFactory: (logger, bindings, options) =>
+      logger.child(bindings, {
+        ...options,
+        serializers: { req: requisicaoSemQuery, ...options.serializers },
+      }),
   });
 
   // Entrada e saída das rotas validadas pelos schemas Zod de @gaveta/shared (ADR 0006).
@@ -47,17 +77,21 @@ export function createApp(deps: Deps) {
 
   app.register(saudeRoutes(deps), { prefix: apiPrefix });
   app.register(authRoutes(deps), { prefix: apiPrefix });
+  // O link do Convite abre sem sessão: quem ainda não tem acesso o vê antes de criar um.
+  app.register(linkDoConviteRoutes(deps), { prefix: apiPrefix });
   // Daqui para baixo, tudo exige sessão.
   app.register(
     async (api) => {
       requireUsuario(api, deps.auth);
       api.register(casasRoutes(deps));
+      api.register(aceiteDoConviteRoutes(deps));
       // O que é de uma Casa fica sob /casas/:casaId, só para os Membros dela (ADR 0007).
       // As rotas dos registros de cada módulo entram aqui.
       api.register(
         async (casa) => {
           requireMembro(casa, deps.casas);
           casa.register(casaRoutes(deps));
+          casa.register(convitesRoutes(deps));
         },
         { prefix: "/casas/:casaId" },
       );

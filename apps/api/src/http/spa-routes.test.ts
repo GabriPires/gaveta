@@ -1,6 +1,8 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Writable } from "node:stream";
+import { pino } from "pino";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createTestApp } from "#/test/test-app.ts";
 
@@ -94,5 +96,30 @@ describe("SPA em /", () => {
     } finally {
       await rm(emptyDir, { recursive: true, force: true });
     }
+  });
+
+  test("deve deixar fora dos logs a query das telas, que leva o token dos links dos e-mails", async () => {
+    const linhas: string[] = [];
+    const destino = new Writable({
+      write(chunk, _encoding, done) {
+        linhas.push(String(chunk));
+        done();
+      },
+    });
+    await using testApp = await createTestApp({
+      webDir,
+      logger: pino({ level: "info" }, destino),
+    });
+
+    const response = await testApp.app.inject({
+      method: "GET",
+      url: "/convite?token=token-secreto-do-link",
+      headers: { accept: "text/html" },
+    });
+
+    expect(response.statusCode).toBe(200);
+    const logs = linhas.join("");
+    expect(logs).toContain('"url":"/convite"');
+    expect(logs).not.toContain("token-secreto-do-link");
   });
 });

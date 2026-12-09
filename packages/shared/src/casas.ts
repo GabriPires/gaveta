@@ -12,6 +12,8 @@ export type Papel = z.infer<typeof papelSchema>;
 export const codigosDasCasas = {
   /** A Casa não existe, ou quem pede não é Membro dela: a resposta é a mesma (ADR 0007). */
   casaNaoEncontrada: "CASA_NAO_ENCONTRADA",
+  /** O Membro pediu o que só o Administrador faz, como convidar. */
+  soAdministrador: "SO_ADMINISTRADOR",
 } as const;
 
 export const tamanhoDoNomeDaCasa = { max: 80 } as const;

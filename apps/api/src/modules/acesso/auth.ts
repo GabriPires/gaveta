@@ -13,8 +13,22 @@ import {
   user,
   verification,
 } from "#/modules/acesso/repository/schema.ts";
+import type {
+  Autorizacao,
+  PedidoDeCadastro,
+} from "#/modules/acesso/use-cases/autorizar-cadastro.ts";
 
 const segundosPorDia = 24 * 60 * 60;
+
+/**
+ * O token do Convite que o cadastro pelo link manda junto, no corpo do
+ * sign-up. O Better Auth ignora o campo ao criar o Usuário, e o gancho de
+ * entrada o lê.
+ */
+function conviteDoCadastro(corpo: unknown): string | undefined {
+  if (typeof corpo !== "object" || corpo === null || !("convite" in corpo)) return undefined;
+  return typeof corpo.convite === "string" ? corpo.convite : undefined;
+}
 
 /** Onde o Better Auth responde, dentro do /api (ADR 0006). */
 export const authBasePath = "/api/auth";
@@ -25,8 +39,8 @@ export interface AuthDeps {
   baseUrl: string;
   secret: string;
   envioDeEmail: EnvioDeEmail;
-  /** A regra de entrada: se o e-mail pode criar um Usuário. */
-  autorizarCadastro: (email: string) => Promise<boolean>;
+  /** A regra de entrada: se o e-mail pode criar um Usuário, e se ele já sai confirmado. */
+  autorizarCadastro: (pedido: PedidoDeCadastro) => Promise<Autorizacao>;
   logger: Logger;
 }
 
@@ -62,6 +76,8 @@ export function createAuth({
       expiresIn: segundosPorDia,
       // O link abre a tela de confirmação do web, que chama a API com o token.
       sendVerificationEmail: async ({ user: novo, token }) => {
+        // Quem se cadastrou pelo link do Convite já confirmou o e-mail.
+        if (novo.emailVerified) return;
         const link = `${baseUrl}/confirmar-email?token=${encodeURIComponent(token)}`;
         await envioDeEmail.enviar(emailDeConfirmacao({ para: novo.email, nome: novo.name, link }));
       },
@@ -83,13 +99,19 @@ export function createAuth({
     databaseHooks: {
       user: {
         create: {
-          before: async (novo) => {
-            if (await autorizarCadastro(novo.email)) return;
-            // Não é 403: o Better Auth troca um 403 daqui por uma resposta de sucesso genérica.
-            throw new APIError("BAD_REQUEST", {
-              code: codigosDoAcesso.cadastroSoPorConvite,
-              message: "O cadastro no Gaveta é só por convite.",
+          before: async (novo, contexto) => {
+            const { autorizado, emailConfirmado } = await autorizarCadastro({
+              email: novo.email,
+              convite: conviteDoCadastro(contexto?.body),
             });
+            if (!autorizado) {
+              // Não é 403: o Better Auth troca um 403 daqui por uma resposta de sucesso genérica.
+              throw new APIError("BAD_REQUEST", {
+                code: codigosDoAcesso.cadastroSoPorConvite,
+                message: "O cadastro no Gaveta é só por convite.",
+              });
+            }
+            if (emailConfirmado) return { data: { ...novo, emailVerified: true } };
           },
         },
       },
