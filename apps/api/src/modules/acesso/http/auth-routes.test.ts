@@ -12,6 +12,7 @@ import {
   senhaDeTeste,
   usuarioDaSessao,
 } from "#/test/acesso.ts";
+import { anaConvidaOBruno, bruno, cadastrarPeloConvite } from "#/test/convites.ts";
 import { createTestApp, type TestApp } from "#/test/test-app.ts";
 
 const trintaDiasEmSegundos = 30 * 24 * 60 * 60;
@@ -68,6 +69,41 @@ describe("POST /api/auth/sign-up/email", () => {
     const link = linkDeConfirmacao(testApp, "ana@exemplo.com");
     expect(link.origin + link.pathname).toBe("http://gaveta.test/confirmar-email");
     expect(link.searchParams.get("token")).toBeTruthy();
+  });
+});
+
+describe("POST /api/auth/sign-up/email, com Convite", () => {
+  test("deve liberar o cadastro de quem tem Convite pendente, mesmo fora da Lista de permitidos", async () => {
+    await using testApp = await createTestApp();
+    await anaConvidaOBruno(testApp);
+
+    const response = await cadastrar(testApp, bruno);
+
+    expect(response.statusCode).toBe(200);
+    expect(linkDeConfirmacao(testApp, bruno.email).pathname).toBe("/confirmar-email");
+  });
+
+  test("deve criar o acesso pelo link já com o e-mail confirmado, sem mandar a confirmação", async () => {
+    await using testApp = await createTestApp();
+    const { token } = await anaConvidaOBruno(testApp);
+    const enviadosAntes = testApp.envioDeEmail.enviados.length;
+
+    const response = await cadastrarPeloConvite(testApp, token, bruno);
+
+    expect(response.statusCode).toBe(200);
+    expect(testApp.envioDeEmail.enviados).toHaveLength(enviadosAntes);
+    expect((await entrar(testApp, bruno.email)).statusCode).toBe(200);
+  });
+
+  test("deve recusar o cadastro pelo link de um Convite expirado", async () => {
+    await using testApp = await createTestApp();
+    const { token } = await anaConvidaOBruno(testApp);
+    testApp.relogio.avancar({ hours: 7 * 24 });
+
+    const response = await cadastrarPeloConvite(testApp, token, bruno);
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: "CADASTRO_SO_POR_CONVITE" });
   });
 });
 

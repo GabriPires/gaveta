@@ -26,12 +26,13 @@ export function createConvitesEmMemoria(banco: BancoEmMemoria): ConvitesReposito
         banco.convites.find((c) => c.id === conviteId && c.casaId === casaId && aberto(c));
       return {
         criar: async (email, { tokenHash, convidadoPorId, enviadoEm, expiraEm }) => {
-          const daCasa = banco.convites.filter((c) => c.casaId === casaId);
-          if (daCasa.some((c) => c.email === email && aberto(c))) return "convite-aberto";
+          // Na mesma ordem do adaptador do Drizzle: ser Membro vem antes do Convite aberto.
           const membros = banco.membros.filter((membro) => membro.casaId === casaId);
           if (membros.some((membro) => banco.usuarios.get(membro.usuarioId)?.email === email)) {
             return "ja-e-membro";
           }
+          const daCasa = banco.convites.filter((c) => c.casaId === casaId);
+          if (daCasa.some((c) => c.email === email && aberto(c))) return "convite-aberto";
           const convite: ConviteEmMemoria = {
             id: randomUUID(),
             casaId,

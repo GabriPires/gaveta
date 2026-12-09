@@ -9,8 +9,12 @@ import {
 } from "@gaveta/shared";
 import type { FastifyReply } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
+import { conviteNaoEncontrado } from "#/modules/casas/http/convite-nao-encontrado.ts";
 import { requireAdministrador } from "#/modules/casas/http/require-administrador.ts";
-import type { Convite as ConviteGuardado } from "#/modules/casas/repository/convites-repository.ts";
+import type {
+  Convite as ConviteGuardado,
+  RecusaAoConvidar,
+} from "#/modules/casas/repository/convites-repository.ts";
 import { situacaoDoConvite } from "#/modules/casas/situacao-do-convite.ts";
 import { type ConvidarDeps, makeConvidar } from "#/modules/casas/use-cases/convidar.ts";
 import { makeReenviarConvite } from "#/modules/casas/use-cases/reenviar-convite.ts";
@@ -31,7 +35,7 @@ function conviteParaResposta(convite: ConviteGuardado, relogio: Relogio): Convit
   };
 }
 
-const recusas = {
+const recusas: Record<RecusaAoConvidar, { status: 409; code: string; message: string }> = {
   "convite-aberto": {
     status: 409,
     code: codigosDosConvites.conviteAberto,
@@ -42,18 +46,15 @@ const recusas = {
     code: codigosDosConvites.jaEMembro,
     message: "Esta pessoa já é Membro da Casa.",
   },
-} as const;
+};
 
-function recusar(reply: FastifyReply, motivo: keyof typeof recusas) {
+function recusar(reply: FastifyReply, motivo: RecusaAoConvidar) {
   const { status, code, message } = recusas[motivo];
   return reply.code(status).send({ code, message });
 }
 
-function conviteNaoEncontrado(reply: FastifyReply) {
-  return reply.code(404).send({
-    code: codigosDosConvites.conviteNaoEncontrado,
-    message: "Convite não encontrado.",
-  });
+function naoEncontrado(reply: FastifyReply) {
+  return reply.code(404).send(conviteNaoEncontrado);
 }
 
 /** O id do Convite da rota, ou `null` quando ele nem é um UUID: nenhum Convite o teria. */
@@ -113,7 +114,7 @@ export function convitesRoutes(deps: ConvidarDeps): FastifyPluginAsyncZod {
             administrador: request.usuario,
             conviteId,
           }));
-        if (!convite) return conviteNaoEncontrado(reply);
+        if (!convite) return naoEncontrado(reply);
         return conviteParaResposta(convite, deps.relogio);
       },
     );
@@ -124,7 +125,7 @@ export function convitesRoutes(deps: ConvidarDeps): FastifyPluginAsyncZod {
       const cancelado =
         conviteId !== null &&
         (await deps.convites.forCasa(request.casa.id).cancelar(conviteId, deps.relogio.agora()));
-      if (!cancelado) return conviteNaoEncontrado(reply);
+      if (!cancelado) return naoEncontrado(reply);
       return reply.code(204).send();
     });
   };

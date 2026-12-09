@@ -7,6 +7,8 @@ import {
 } from "@gaveta/shared";
 import type { FastifyRequest } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
+import { requisicaoNosLogs } from "#/http/requisicao-nos-logs.ts";
+import { conviteNaoEncontrado } from "#/modules/casas/http/convite-nao-encontrado.ts";
 import type { ConvitesRepository } from "#/modules/casas/repository/convites-repository.ts";
 import {
   makeAceitarConvite,
@@ -25,18 +27,8 @@ interface LinkDoConviteDeps {
  * padrão da rota (`/api/convites/:token`), e não o endereço pedido.
  */
 export const semTokenNosLogs = {
-  req: (request: FastifyRequest) => ({
-    method: request.method,
-    url: request.routeOptions.url,
-    host: request.host,
-    remoteAddress: request.ip,
-  }),
+  req: (request: FastifyRequest) => requisicaoNosLogs(request, request.routeOptions.url),
 };
-
-const conviteNaoEncontrado = {
-  code: codigosDosConvites.conviteNaoEncontrado,
-  message: "Convite não encontrado.",
-} as const;
 
 const recusasDoAceite = {
   "nao-encontrado": { status: 404, ...conviteNaoEncontrado },

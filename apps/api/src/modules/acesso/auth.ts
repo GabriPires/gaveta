@@ -25,9 +25,11 @@ const segundosPorDia = 24 * 60 * 60;
  * sign-up. O Better Auth ignora o campo ao criar o Usuário, e o gancho de
  * entrada o lê.
  */
-function conviteDoCadastro(corpo: unknown): string | undefined {
-  if (typeof corpo !== "object" || corpo === null || !("convite" in corpo)) return undefined;
-  return typeof corpo.convite === "string" ? corpo.convite : undefined;
+function tokenDoConviteNoCadastro(corpo: unknown): string | undefined {
+  if (typeof corpo !== "object" || corpo === null || !("tokenDoConvite" in corpo)) {
+    return undefined;
+  }
+  return typeof corpo.tokenDoConvite === "string" ? corpo.tokenDoConvite : undefined;
 }
 
 /** Onde o Better Auth responde, dentro do /api (ADR 0006). */
@@ -102,7 +104,7 @@ export function createAuth({
           before: async (novo, contexto) => {
             const { autorizado, emailConfirmado } = await autorizarCadastro({
               email: novo.email,
-              convite: conviteDoCadastro(contexto?.body),
+              tokenDoConvite: tokenDoConviteNoCadastro(contexto?.body),
             });
             if (!autorizado) {
               // Não é 403: o Better Auth troca um 403 daqui por uma resposta de sucesso genérica.

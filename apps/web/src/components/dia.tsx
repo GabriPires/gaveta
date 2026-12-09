@@ -1,6 +1,5 @@
 import { cn } from "cn";
-
-const meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+import { meses } from "@/lib/datas";
 
 /**
  * A data de um prazo, o maior texto da linha (DESIGN.md, Dia): o dia em
@@ -12,7 +11,7 @@ export function Dia({ data, className }: { data: string; className?: string }) {
     <time dateTime={data} className={cn("flex w-10 flex-col items-center gap-0.5", className)}>
       <span className="text-date font-stretch-condensed">{dia}</span>
       <span className="text-[0.72rem] leading-none font-[650] tracking-[0.06em] text-muted-foreground uppercase">
-        {meses[Number(mes) - 1]}
+        {meses[Number(mes) - 1]?.toLowerCase()}
       </span>
     </time>
   );

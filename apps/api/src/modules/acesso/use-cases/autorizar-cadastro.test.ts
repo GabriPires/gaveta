@@ -83,7 +83,7 @@ describe("autorizarCadastro", () => {
     await convidar("bruno@exemplo.com", "token-do-bruno");
 
     expect(
-      await autorizarCadastro({ email: "bruno@exemplo.com", convite: "token-do-bruno" }),
+      await autorizarCadastro({ email: "bruno@exemplo.com", tokenDoConvite: "token-do-bruno" }),
     ).toEqual(confirmado);
   });
 
@@ -93,10 +93,10 @@ describe("autorizarCadastro", () => {
     await listaDePermitidos.adicionar("carla@exemplo.com");
 
     expect(
-      await autorizarCadastro({ email: "carla@exemplo.com", convite: "token-do-bruno" }),
+      await autorizarCadastro({ email: "carla@exemplo.com", tokenDoConvite: "token-do-bruno" }),
     ).toEqual(autorizado);
     expect(
-      await autorizarCadastro({ email: "davi@exemplo.com", convite: "token-do-bruno" }),
+      await autorizarCadastro({ email: "davi@exemplo.com", tokenDoConvite: "token-do-bruno" }),
     ).toEqual(recusado);
   });
 
@@ -106,7 +106,7 @@ describe("autorizarCadastro", () => {
     relogio.avancar({ hours: 7 * 24 });
 
     expect(
-      await autorizarCadastro({ email: "bruno@exemplo.com", convite: "token-do-bruno" }),
+      await autorizarCadastro({ email: "bruno@exemplo.com", tokenDoConvite: "token-do-bruno" }),
     ).toEqual(recusado);
   });
 });

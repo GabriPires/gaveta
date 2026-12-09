@@ -1,6 +1,7 @@
 import Fastify, { type FastifyBaseLogger, type FastifyRequest } from "fastify";
 import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import type { EnvioDeEmail } from "#/email/envio-de-email.ts";
+import { requisicaoNosLogs } from "#/http/requisicao-nos-logs.ts";
 import { saudeRoutes } from "#/http/saude-routes.ts";
 import { spaRoutes } from "#/http/spa-routes.ts";
 import type { Auth } from "#/modules/acesso/auth.ts";
@@ -44,17 +45,9 @@ export interface Deps {
 /** A API fica em /api, e o web em / (ADR 0006). */
 const apiPrefix = "/api";
 
-/**
- * A requisição nos logs, sem a query: ela leva os tokens dos links dos e-mails
- * (o da confirmação, o do Convite), que valem uma entrada no Gaveta.
- */
+/** A requisição nos logs, sem a query, que leva os tokens dos links dos e-mails. */
 function requisicaoSemQuery(request: FastifyRequest) {
-  return {
-    method: request.method,
-    url: request.url.split("?")[0],
-    host: request.host,
-    remoteAddress: request.ip,
-  };
+  return requisicaoNosLogs(request, request.url.split("?")[0]);
 }
 
 export function createApp(deps: Deps) {

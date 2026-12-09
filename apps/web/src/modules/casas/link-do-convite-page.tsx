@@ -4,6 +4,7 @@ import {
   cadastroPeloConviteSchema,
   codigosDoAcesso,
   codigosDosConvites,
+  diasDeValidadeDoConvite,
   entradaSchema,
   type Sessao,
 } from "@gaveta/shared";
@@ -14,11 +15,11 @@ import { cn } from "cn";
 import { useForm } from "react-hook-form";
 import { motivoDaRecusa } from "@/api/client";
 import { Carimbo, type CarimboProps } from "@/components/carimbo";
-import { dataDeQuemVe, dataDoCarimbo } from "@/components/datador";
 import { EnvelopeAberto, linkDoEnvelope, TituloDoEnvelope } from "@/components/envelope-aberto";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { dataDeQuemVe, dataDoCarimbo } from "@/lib/datas";
 import { sessaoQueryOptions } from "@/modules/acesso/hooks/use-sessao";
 import {
   conviteDoLinkQueryOptions,
@@ -119,7 +120,8 @@ function CartaDoConvite({ convite }: { convite: ConviteDoLink }) {
         Na Casa, quem mora junto reúne as notas fiscais, as Garantias e as Contas, com quem
         cadastrou e quando.
       </p>
-      <Carimbo {...carimboDaCarta(convite)} semente={`${convite.email} ${convite.situacao}`} />
+      {/* O Convite do link não tem id na resposta: o carimbo sai do próprio texto. */}
+      <Carimbo {...carimboDaCarta(convite)} />
     </div>
   );
 }
@@ -275,7 +277,7 @@ function Entrar({
   );
 }
 
-function ConviteAberto({ token, convite }: { token: string; convite: ConviteDoLink }) {
+function ConviteEncontrado({ token, convite }: { token: string; convite: ConviteDoLink }) {
   const { data: sessao } = useSuspenseQuery(sessaoQueryOptions);
   const aceitar = useAceitarPeloLink(token, convite.email);
   const sairDoLink = useSairDoLink();
@@ -296,8 +298,8 @@ function ConviteAberto({ token, convite }: { token: string; convite: ConviteDoLi
     return (
       <EnvelopeAberto carta={carta}>
         <FimDoConvite titulo="Este Convite expirou">
-          Os Convites valem 7 dias. Peça a {quemConvidou} para reenviar: o link novo chega no seu
-          e-mail.
+          Os Convites valem {diasDeValidadeDoConvite} dias. Peça a {quemConvidou} para reenviar: o
+          link novo chega no seu e-mail.
         </FimDoConvite>
       </EnvelopeAberto>
     );
@@ -387,7 +389,7 @@ function ConviteAberto({ token, convite }: { token: string; convite: ConviteDoLi
 
 function ConviteDoToken({ token }: { token: string }) {
   const { data: convite } = useSuspenseQuery(conviteDoLinkQueryOptions(token));
-  return convite ? <ConviteAberto token={token} convite={convite} /> : <LinkInvalido />;
+  return convite ? <ConviteEncontrado token={token} convite={convite} /> : <LinkInvalido />;
 }
 
 /**

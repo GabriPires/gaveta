@@ -45,13 +45,16 @@ export interface ConvitesRepository {
   temPendente(email: string, agora: Temporal.Instant): Promise<boolean>;
 }
 
+/** Por que um Convite não foi criado: o e-mail já tem um aberto na Casa, ou já é de um Membro dela. */
+export type RecusaAoConvidar = "convite-aberto" | "ja-e-membro";
+
 /** Os Convites de uma Casa, presos a ela. */
 export interface ConvitesDaCasaRepository {
   /**
-   * Cria o Convite. Recusa o e-mail que já tem um Convite aberto (nem aceito,
-   * nem cancelado) nesta Casa, e o de um Usuário que já é Membro dela.
+   * Cria o Convite. Recusa o e-mail de um Usuário que já é Membro desta Casa,
+   * e o que já tem um Convite aberto (nem aceito, nem cancelado) nela.
    */
-  criar(email: string, envio: EnvioDoConvite): Promise<Convite | "convite-aberto" | "ja-e-membro">;
+  criar(email: string, envio: EnvioDoConvite): Promise<Convite | RecusaAoConvidar>;
   /** Os Convites nem aceitos nem cancelados, expirados ou não, do envio mais recente ao mais antigo. */
   abertos(): Promise<Convite[]>;
   /**

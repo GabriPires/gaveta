@@ -1,14 +1,14 @@
 import { normalizarEmail } from "#/modules/acesso/normalizar-email.ts";
 import type { ListaDePermitidosRepository } from "#/modules/acesso/repository/lista-de-permitidos-repository.ts";
 import type { ConvitesRepository } from "#/modules/casas/repository/convites-repository.ts";
-import { situacaoDoConvite } from "#/modules/casas/situacao-do-convite.ts";
+import { impedimentoDoConvite } from "#/modules/casas/situacao-do-convite.ts";
 import { hashDoToken } from "#/modules/casas/token-do-convite.ts";
 import type { Relogio } from "#/tempo/relogio.ts";
 
 export interface PedidoDeCadastro {
   email: string;
   /** O token do link do Convite, quando a pessoa se cadastra por ele. */
-  convite?: string;
+  tokenDoConvite?: string;
 }
 
 export interface Autorizacao {
@@ -31,13 +31,13 @@ export function makeAutorizarCadastro({
   convites: ConvitesRepository;
   relogio: Relogio;
 }) {
-  return async ({ email, convite: token }: PedidoDeCadastro): Promise<Autorizacao> => {
+  return async ({ email, tokenDoConvite }: PedidoDeCadastro): Promise<Autorizacao> => {
     const normalizado = normalizarEmail(email);
     const agora = relogio.agora();
 
-    if (token) {
-      const convite = await convites.porToken(hashDoToken(token));
-      if (convite?.email === normalizado && situacaoDoConvite(convite, agora) === "pendente") {
+    if (tokenDoConvite) {
+      const convite = await convites.porToken(hashDoToken(tokenDoConvite));
+      if (convite && !impedimentoDoConvite(convite, normalizado, agora)) {
         return { autorizado: true, emailConfirmado: true };
       }
     }

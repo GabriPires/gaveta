@@ -35,7 +35,7 @@ describe("link do Convite, em /convite", () => {
         name: "Bruno Teste",
         email: "bruno@exemplo.com",
         password: senhaDoBruno,
-        convite: tokenDoLink,
+        tokenDoConvite: tokenDoLink,
       },
     ]);
     expect(pedidos.aceites).toBe(1);
@@ -51,6 +51,7 @@ describe("link do Convite, em /convite", () => {
     await user.click(screen.getByRole("button", { name: "Entrar e aceitar" }));
 
     expect(await screen.findByRole("heading", { name: "Painel" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Casa da Praia/ })).toBeInTheDocument();
     expect(pedidos.entradas).toEqual(["bruno@exemplo.com"]);
     expect(pedidos.aceites).toBe(1);
   });

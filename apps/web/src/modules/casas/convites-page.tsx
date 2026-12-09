@@ -2,6 +2,7 @@ import {
   type Casa,
   type Convite,
   codigosDosConvites,
+  diasDeValidadeDoConvite,
   type NovoConvite,
   novoConviteSchema,
 } from "@gaveta/shared";
@@ -14,16 +15,11 @@ import { useForm } from "react-hook-form";
 import { motivoDaRecusa } from "@/api/client";
 import { isConviteNaoEncontrado } from "@/api/convites";
 import { Carimbo } from "@/components/carimbo";
-import {
-  dataCurtaDoCarimbo,
-  dataDeQuemVe,
-  dataDoCarimbo,
-  horaDeQuemVe,
-} from "@/components/datador";
 import { Dia } from "@/components/dia";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { dataCurtaDoCarimbo, dataDeQuemVe, dataDoCarimbo, horaDeQuemVe } from "@/lib/datas";
 import { CabecalhoDoCelular } from "@/modules/casas/components/casa-layout";
 import {
   useCancelarConvite,
@@ -130,8 +126,8 @@ function FormularioDeConvite({
           <FieldError errors={[errors.email]}>{recusa}</FieldError>
         ) : (
           <FieldDescription>
-            A pessoa recebe um link que vale 7 dias. Quem ainda não tem acesso ao Gaveta cria o seu
-            por ele.
+            A pessoa recebe um link que vale {diasDeValidadeDoConvite} dias. Quem ainda não tem
+            acesso ao Gaveta cria o seu por ele.
           </FieldDescription>
         )}
       </Field>
@@ -223,7 +219,7 @@ function DetalheDoConvite({
           {reenviar.isPending ? "Reenviando…" : "Reenviar o link"}
         </Button>
         <p className="text-meta text-muted-foreground">
-          Um link novo, que vale mais 7 dias. O anterior deixa de valer.
+          Um link novo, que vale mais {diasDeValidadeDoConvite} dias. O anterior deixa de valer.
         </p>
       </div>
       {falha && (
@@ -264,8 +260,8 @@ export function ConvitesPage({
   convidando: boolean;
 }) {
   const navigate = useNavigate();
-  const aberto = convidando ? undefined : convites.find((convite) => convite.id === conviteId);
-  const vista: Vista = convidando ? "convidar" : (aberto?.id ?? "lista");
+  const escolhido = convidando ? undefined : convites.find((convite) => convite.id === conviteId);
+  const vista: Vista = convidando ? "convidar" : (escolhido?.id ?? "lista");
 
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [vistaDoAviso, setVistaDoAviso] = useState(vista);
@@ -391,7 +387,7 @@ export function ConvitesPage({
               }
             />
           </>
-        ) : aberto ? (
+        ) : escolhido ? (
           <>
             <CabecalhoDoCelular>
               <Link {...lista} aria-label="Voltar para os Convites" className={botaoDoCabecalho}>
@@ -400,9 +396,9 @@ export function ConvitesPage({
               <span className="truncate font-[650]">Convite</span>
             </CabecalhoDoCelular>
             <DetalheDoConvite
-              key={aberto.id}
+              key={escolhido.id}
               casaId={casa.id}
-              convite={aberto}
+              convite={escolhido}
               aviso={avisoDaVista}
               onReenviado={(reenviado) =>
                 setAviso({
@@ -411,7 +407,7 @@ export function ConvitesPage({
                 })
               }
               onCancelado={() =>
-                voltarParaALista({ texto: `Convite de ${aberto.email} cancelado.` })
+                voltarParaALista({ texto: `Convite de ${escolhido.email} cancelado.` })
               }
               onForaDaLista={() =>
                 voltarParaALista({
@@ -424,7 +420,7 @@ export function ConvitesPage({
         ) : (
           <p className="text-meta text-muted-foreground">
             {convites.length === 0
-              ? "Quem você convida recebe um link por e-mail, que vale 7 dias. Ao aceitar, a pessoa vira Membro da Casa."
+              ? `Quem você convida recebe um link por e-mail, que vale ${diasDeValidadeDoConvite} dias. Ao aceitar, a pessoa vira Membro da Casa.`
               : "Escolha um Convite para reenviar ou cancelar."}
           </p>
         )}

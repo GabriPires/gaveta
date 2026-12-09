@@ -1,9 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Carimbo } from "@/components/carimbo";
-import { dataDoCarimbo, hojeDeQuemVe } from "@/components/datador";
 import { EnvelopeAberto, TituloDoEnvelope } from "@/components/envelope-aberto";
 import { Button } from "@/components/ui/button";
+import { dataDoCarimbo, hojeDeQuemVe } from "@/lib/datas";
 import { useConfirmacaoDeEmail } from "@/modules/acesso/hooks/use-confirmacao-de-email";
 import { sessaoQueryOptions } from "@/modules/acesso/hooks/use-sessao";
 
