@@ -15,8 +15,6 @@ import { Route as ConfirmarEmailRouteImport } from './routes/confirmar-email'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as SaudeRouteImport } from './routes/saude'
 import { Route as AutenticadoIndexRouteImport } from './routes/_autenticado/index'
-import { Route as PrototipoConviteRouteImport } from './routes/prototipo/convite'
-import { Route as PrototipoConvitesRouteImport } from './routes/prototipo/convites'
 import { Route as AutenticadoCasasCasaIdRouteImport } from './routes/_autenticado/casas/$casaId'
 import { Route as AutenticadoCasasNovaRouteImport } from './routes/_autenticado/casas/nova'
 import { Route as AutenticadoCasasCasaIdIndexRouteImport } from './routes/_autenticado/casas/$casaId/index'
@@ -50,16 +48,6 @@ const AutenticadoIndexRoute = AutenticadoIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AutenticadoRoute,
 } as any)
-const PrototipoConviteRoute = PrototipoConviteRouteImport.update({
-  id: '/prototipo/convite',
-  path: '/prototipo/convite',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrototipoConvitesRoute = PrototipoConvitesRouteImport.update({
-  id: '/prototipo/convites',
-  path: '/prototipo/convites',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AutenticadoCasasCasaIdRoute = AutenticadoCasasCasaIdRouteImport.update({
   id: '/casas/$casaId',
   path: '/casas/$casaId',
@@ -83,8 +71,6 @@ export interface FileRoutesByFullPath {
   '/confirmar-email': typeof ConfirmarEmailRoute
   '/entrar': typeof EntrarRoute
   '/saude': typeof SaudeRoute
-  '/prototipo/convite': typeof PrototipoConviteRoute
-  '/prototipo/convites': typeof PrototipoConvitesRoute
   '/casas/$casaId': typeof AutenticadoCasasCasaIdRouteWithChildren
   '/casas/nova': typeof AutenticadoCasasNovaRoute
   '/casas/$casaId/': typeof AutenticadoCasasCasaIdIndexRoute
@@ -94,8 +80,6 @@ export interface FileRoutesByTo {
   '/confirmar-email': typeof ConfirmarEmailRoute
   '/entrar': typeof EntrarRoute
   '/saude': typeof SaudeRoute
-  '/prototipo/convite': typeof PrototipoConviteRoute
-  '/prototipo/convites': typeof PrototipoConvitesRoute
   '/': typeof AutenticadoIndexRoute
   '/casas/nova': typeof AutenticadoCasasNovaRoute
   '/casas/$casaId': typeof AutenticadoCasasCasaIdIndexRoute
@@ -107,8 +91,6 @@ export interface FileRoutesById {
   '/confirmar-email': typeof ConfirmarEmailRoute
   '/entrar': typeof EntrarRoute
   '/saude': typeof SaudeRoute
-  '/prototipo/convite': typeof PrototipoConviteRoute
-  '/prototipo/convites': typeof PrototipoConvitesRoute
   '/_autenticado/': typeof AutenticadoIndexRoute
   '/_autenticado/casas/$casaId': typeof AutenticadoCasasCasaIdRouteWithChildren
   '/_autenticado/casas/nova': typeof AutenticadoCasasNovaRoute
@@ -122,8 +104,6 @@ export interface FileRouteTypes {
     | '/confirmar-email'
     | '/entrar'
     | '/saude'
-    | '/prototipo/convite'
-    | '/prototipo/convites'
     | '/casas/$casaId'
     | '/casas/nova'
     | '/casas/$casaId/'
@@ -133,8 +113,6 @@ export interface FileRouteTypes {
     | '/confirmar-email'
     | '/entrar'
     | '/saude'
-    | '/prototipo/convite'
-    | '/prototipo/convites'
     | '/'
     | '/casas/nova'
     | '/casas/$casaId'
@@ -145,8 +123,6 @@ export interface FileRouteTypes {
     | '/confirmar-email'
     | '/entrar'
     | '/saude'
-    | '/prototipo/convite'
-    | '/prototipo/convites'
     | '/_autenticado/'
     | '/_autenticado/casas/$casaId'
     | '/_autenticado/casas/nova'
@@ -159,8 +135,6 @@ export interface RootRouteChildren {
   ConfirmarEmailRoute: typeof ConfirmarEmailRoute
   EntrarRoute: typeof EntrarRoute
   SaudeRoute: typeof SaudeRoute
-  PrototipoConviteRoute: typeof PrototipoConviteRoute
-  PrototipoConvitesRoute: typeof PrototipoConvitesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -206,20 +180,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AutenticadoIndexRouteImport
       parentRoute: typeof AutenticadoRoute
-    }
-    '/prototipo/convite': {
-      id: '/prototipo/convite'
-      path: '/prototipo/convite'
-      fullPath: '/prototipo/convite'
-      preLoaderRoute: typeof PrototipoConviteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/prototipo/convites': {
-      id: '/prototipo/convites'
-      path: '/prototipo/convites'
-      fullPath: '/prototipo/convites'
-      preLoaderRoute: typeof PrototipoConvitesRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/_autenticado/casas/$casaId': {
       id: '/_autenticado/casas/$casaId'
@@ -281,8 +241,6 @@ const rootRouteChildren: RootRouteChildren = {
   ConfirmarEmailRoute: ConfirmarEmailRoute,
   EntrarRoute: EntrarRoute,
   SaudeRoute: SaudeRoute,
-  PrototipoConviteRoute: PrototipoConviteRoute,
-  PrototipoConvitesRoute: PrototipoConvitesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
