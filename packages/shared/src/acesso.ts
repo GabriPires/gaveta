@@ -24,14 +24,14 @@ export const entradaSchema = z.object({
 
 export type Entrada = z.output<typeof entradaSchema>;
 
-export const cadastroSchema = z.object({
-  nome: z.string().trim().min(1, "Informe o seu nome."),
-  email,
-  senha: z
-    .string()
-    .min(tamanhoDaSenha.min, `A senha precisa ter ${tamanhoDaSenha.min} caracteres ou mais.`)
-    .max(tamanhoDaSenha.max, `A senha pode ter até ${tamanhoDaSenha.max} caracteres.`),
-});
+export const nomeSchema = z.string().trim().min(1, "Informe o seu nome.");
+
+export const senhaNovaSchema = z
+  .string()
+  .min(tamanhoDaSenha.min, `A senha precisa ter ${tamanhoDaSenha.min} caracteres ou mais.`)
+  .max(tamanhoDaSenha.max, `A senha pode ter até ${tamanhoDaSenha.max} caracteres.`);
+
+export const cadastroSchema = z.object({ nome: nomeSchema, email, senha: senhaNovaSchema });
 
 export type Cadastro = z.output<typeof cadastroSchema>;
 

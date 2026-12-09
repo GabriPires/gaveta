@@ -29,15 +29,6 @@ export function authRoutes({ auth }: { auth: Auth }): FastifyPluginAsync {
     app.route({
       method: ["GET", "POST"],
       url: "/auth/*",
-      // A query leva tokens que valem uma entrada (o do link de confirmação): fora dos logs.
-      logSerializers: {
-        req: (request: FastifyRequest) => ({
-          method: request.method,
-          url: request.url.split("?")[0],
-          host: request.host,
-          remoteAddress: request.ip,
-        }),
-      },
       handler: async (request, reply) => {
         const response = await auth.handler(toFetchRequest(request));
 

@@ -1,6 +1,6 @@
 import type { Casa, CasaDaLista, Papel } from "@gaveta/shared";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronsUpDownIcon, LogOutIcon, PlusIcon } from "lucide-react";
+import { ChevronsUpDownIcon, LogOutIcon, MailIcon, PlusIcon } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +16,8 @@ const nomeDoPapel: Record<Papel, string> = { administrador: "Administrador", mem
 
 /**
  * O seletor de Casa da casca (a variante A do ticket #7): o nome da Casa aberta,
- * que abre um menu com as Casas do Usuário, "Nova Casa" e "Sair". Trocar de Casa
+ * que abre um menu com as Casas do Usuário, os Convites (para o Administrador),
+ * "Nova Casa" e "Sair". Trocar de Casa
  * é trocar de endereço, e cada tela passa a mostrar só os dados da Casa escolhida.
  */
 export function SeletorDeCasa({
@@ -54,6 +55,16 @@ export function SeletorDeCasa({
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
+          {/* No celular, sem a lateral, os Convites da Casa abrem por aqui. */}
+          {casa.papel === "administrador" && (
+            <DropdownMenuItem
+              render={<Link to="/casas/$casaId/convites" params={{ casaId: casa.id }} />}
+              className="min-h-10 pl-2.5"
+            >
+              <MailIcon />
+              Convites
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem
             render={<Link to="/casas/nova" />}
             className="min-h-10 pl-2.5 font-[560] text-primary"

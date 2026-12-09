@@ -6,6 +6,7 @@ import { createAuth } from "#/modules/acesso/auth.ts";
 import { createListaDePermitidosDrizzle } from "#/modules/acesso/repository/lista-de-permitidos-drizzle.ts";
 import { makeAutorizarCadastro } from "#/modules/acesso/use-cases/autorizar-cadastro.ts";
 import { createCasasDrizzle } from "#/modules/casas/repository/casas-drizzle.ts";
+import { createConvitesDrizzle } from "#/modules/casas/repository/convites-drizzle.ts";
 import { createRelogioFixo, type RelogioFixo } from "#/tempo/relogio-fixo.ts";
 import { createTestDatabase } from "#/test/test-database.ts";
 
@@ -24,7 +25,9 @@ export interface TestAppOptions {
 
 /**
  * O app montado por `createApp`, como em produção, com os adaptadores de teste:
- * o Relógio fixo e os e-mails guardados em memória. Use com `await using`, ou
+ * o Relógio fixo e os e-mails guardados em memória. As regras do Gaveta, como a
+ * validade do Convite, seguem o Relógio; o Better Auth segue a hora do sistema
+ * (ADR 0008). Use com `await using`, ou
  * chame `close()` no fim.
  */
 export async function createTestApp(options: TestAppOptions = {}) {
@@ -34,20 +37,24 @@ export async function createTestApp(options: TestAppOptions = {}) {
   const logger = options.logger ?? pino({ level: "silent" });
   const envioDeEmail = createEnvioDeEmailEmMemoria();
   const listaDePermitidos = createListaDePermitidosDrizzle(db);
+  const convites = createConvitesDrizzle(db);
   const auth = createAuth({
     db,
     baseUrl,
     secret: "segredo-dos-testes-com-32-caracteres-ou-mais",
     envioDeEmail,
-    autorizarCadastro: makeAutorizarCadastro({ listaDePermitidos }),
+    autorizarCadastro: makeAutorizarCadastro({ listaDePermitidos, convites, relogio }),
     logger,
   });
   const app = createApp({
     checkDatabase: () => pingDb(db),
     relogio,
     logger,
+    envioDeEmail,
+    baseUrl,
     auth,
     casas: createCasasDrizzle(db),
+    convites,
     webDir: options.webDir,
   });
   const close = async () => {

@@ -1,4 +1,5 @@
 import { papeis } from "@gaveta/shared";
+import { sql } from "drizzle-orm";
 import {
   foreignKey,
   index,
@@ -7,6 +8,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { user } from "#/modules/acesso/repository/schema.ts";
@@ -36,6 +38,41 @@ export const membro = pgTable(
   (table) => [
     primaryKey({ columns: [table.casaId, table.usuarioId] }),
     index("membro_usuario_id_idx").on(table.usuarioId),
+  ],
+);
+
+const instante = (name: string) => timestamp(name, { withTimezone: true });
+
+/**
+ * O pedido de um Administrador para alguém entrar na Casa. Do token do link,
+ * só o hash fica aqui. Aberto é o Convite nem aceito nem cancelado; um e-mail
+ * tem no máximo um aberto em cada Casa.
+ */
+export const convite = pgTable(
+  "convite",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    casaId: uuid("casa_id")
+      .notNull()
+      .references(() => casa.id, { onDelete: "cascade" }),
+    /** Em minúsculas, como o Better Auth guarda o e-mail do Usuário. */
+    email: text("email").notNull(),
+    /** O Administrador que mandou o link que vale agora. */
+    convidadoPorId: text("convidado_por_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** O SHA-256 do token, em hexadecimal. */
+    tokenHash: text("token_hash").notNull().unique(),
+    enviadoEm: instante("enviado_em").notNull(),
+    expiraEm: instante("expira_em").notNull(),
+    aceitoEm: instante("aceito_em"),
+    canceladoEm: instante("cancelado_em"),
+  },
+  (table) => [
+    uniqueIndex("convite_aberto_por_email_idx")
+      .on(table.casaId, table.email)
+      .where(sql`${table.aceitoEm} is null and ${table.canceladoEm} is null`),
+    index("convite_email_idx").on(table.email),
   ],
 );
 

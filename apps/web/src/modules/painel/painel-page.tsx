@@ -1,6 +1,6 @@
 import type { Casa } from "@gaveta/shared";
 import { Carimbo } from "@/components/carimbo";
-import { dataDoCarimbo } from "@/components/datador";
+import { dataDoCarimbo } from "@/lib/datas";
 
 /**
  * O Painel da Casa. Por enquanto, o título, a Casa e o carimbo do "hoje" dela:
