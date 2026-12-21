@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { autoriaSchema } from "./autoria.ts";
-import { comodoSchema } from "./comodos.ts";
+import { comodoDoBemSchema } from "./comodos.ts";
 import { centavosSchema } from "./dinheiro.ts";
 
 /** Os códigos de erro dos Bens. */
@@ -74,7 +74,7 @@ export const bemSchema = z.object({
   marca: z.string().nullable(),
   modelo: z.string().nullable(),
   numeroDeSerie: z.string().nullable(),
-  comodo: comodoSchema.nullable(),
+  comodo: comodoDoBemSchema.nullable(),
   /** Em centavos. */
   valor: z.int().nullable(),
   autoria: autoriaSchema,

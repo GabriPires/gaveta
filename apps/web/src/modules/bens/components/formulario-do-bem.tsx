@@ -1,6 +1,5 @@
 import { type Bem, type Comodo, centavosSchema, dadosDoBemSchema } from "@gaveta/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { isBemNaoEncontrado } from "@/api/bens";
@@ -12,9 +11,9 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { centavosDoTexto, reaisNoCampo } from "@/lib/dinheiro";
-import { mensagemDaFalha } from "@/modules/bens/falhas";
+import { mensagemDaFalha } from "@/lib/falhas";
 import { useCadastrarBem, useEditarBem } from "@/modules/bens/hooks/use-bens";
-import { comodosQueryOptions } from "@/modules/bens/hooks/use-comodos";
+import { useAtualizarComodos } from "@/modules/bens/hooks/use-comodos";
 
 /**
  * Os campos do formulário são texto: o Cômodo vazio é "Sem Cômodo", e o valor é
@@ -64,7 +63,7 @@ export function FormularioDoBem({
   /** O Bem editado foi excluído por outro caminho enquanto o formulário estava aberto. */
   onForaDaCasa: () => void;
 }) {
-  const queryClient = useQueryClient();
+  const atualizarComodos = useAtualizarComodos(casaId);
   const cadastrar = useCadastrarBem(casaId);
   const editar = useEditarBem(casaId, bem?.id ?? "");
   const salvar = bem ? editar : cadastrar;
@@ -89,7 +88,7 @@ export function FormularioDoBem({
         if (isComodoNaoEncontrado(error)) {
           form.setValue("comodoId", "");
           form.setError("comodoId", { message: comodoAusente });
-          void queryClient.invalidateQueries({ queryKey: comodosQueryOptions(casaId).queryKey });
+          void atualizarComodos();
         }
       },
     }),

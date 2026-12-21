@@ -11,6 +11,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { colunasDeAutoria } from "#/db/colunas-de-autoria.ts";
 import { user } from "#/modules/acesso/repository/schema.ts";
 
 export const papel = pgEnum("papel", papeis);
@@ -106,6 +107,7 @@ export const comodo = pgTable(
       .notNull()
       .references(() => casa.id, { onDelete: "cascade" }),
     nome: text("nome").notNull(),
+    ...colunasDeAutoria(),
   },
   (table) => [uniqueIndex("comodo_nome_por_casa_idx").on(table.casaId, sql`lower(${table.nome})`)],
 );

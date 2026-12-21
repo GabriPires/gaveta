@@ -2,24 +2,14 @@ import { type Bem, type Casa, type Comodo, semComodo } from "@gaveta/shared";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { cn } from "cn";
 import { ArrowLeftIcon, ChevronRightIcon, PencilIcon, XIcon } from "lucide-react";
-import { useState } from "react";
+import { AvisoDaVista, useAvisoDaVista } from "@/components/aviso-da-vista";
 import { botaoDoCabecalho, CabecalhoDoCelular } from "@/components/celular";
 import { buttonVariants } from "@/components/ui/button";
+import { type BuscaDosBens, quantosBens, todosOsBens } from "@/modules/bens/busca-dos-bens";
 import { CabecaDaGaveta } from "@/modules/bens/components/cabeca-da-gaveta";
 import { FormularioDoBem } from "@/modules/bens/components/formulario-do-bem";
 import { NovoComodo } from "@/modules/bens/components/novo-comodo";
-import { AcoesDoBem, marcaEModelo, PainelDoBem } from "@/modules/bens/components/painel-do-bem";
-
-/** A gaveta de todos os Bens da Casa, no endereço (`?comodo=todos`). */
-export const todosOsBens = "todos";
-
-/** O que o endereço diz da tela: a gaveta aberta, o Bem aberto e o formulário. */
-export interface BuscaDosBens {
-  comodo?: string;
-  bem?: string;
-  novo?: boolean;
-  editar?: boolean;
-}
+import { AcoesDoBem, PainelDoBem } from "@/modules/bens/components/painel-do-bem";
 
 interface Gaveta {
   /** `todos`, `nenhum` ou o id de um Cômodo. */
@@ -30,26 +20,6 @@ interface Gaveta {
   comodo?: Comodo;
 }
 
-interface Aviso {
-  /** A vista em que o aviso aparece. Some quando a pessoa sai dela. */
-  vista: string;
-  texto: string;
-  falha?: boolean;
-}
-
-export function AvisoDaVista({ aviso }: { aviso: Aviso | null }) {
-  if (!aviso) return null;
-  return aviso.falha ? (
-    <p role="alert" className="rounded-[0.2rem] bg-muted px-3 py-2.5 text-meta text-destructive">
-      {aviso.texto}
-    </p>
-  ) : (
-    <p role="status" className="rounded-[0.2rem] bg-muted px-3 py-2.5 text-meta">
-      {aviso.texto}
-    </p>
-  );
-}
-
 /** Cada vista tem a sua chave, para o aviso de uma não aparecer na outra. */
 function chaveDe(busca: BuscaDosBens): string {
   if (busca.novo) return "novo";
@@ -57,7 +27,10 @@ function chaveDe(busca: BuscaDosBens): string {
   return `gaveta:${busca.comodo ?? ""}`;
 }
 
-const quantosBens = (n: number) => (n === 1 ? "1 Bem" : `${n} Bens`);
+/** "Frigel FX-480", ou o que houver dos dois. */
+function marcaEModelo(bem: Bem) {
+  return [bem.marca, bem.modelo].filter(Boolean).join(" ");
+}
 
 /** "Fogão 5 bocas, Geladeira duplex e mais 1": o que tem na gaveta, sem abrir. */
 function primeiros(bens: Bem[]) {
@@ -106,20 +79,13 @@ export function BensPage({
   const vista = emCadastro ? "formulario" : aberto ? "bem" : busca.comodo ? "gaveta" : "gavetas";
   const chaveDaVista = chaveDe({ ...busca, bem: aberto?.id });
 
-  const [aviso, setAviso] = useState<Aviso | null>(null);
-  const [vistaDoAviso, setVistaDoAviso] = useState(chaveDaVista);
-  if (vistaDoAviso !== chaveDaVista) {
-    // Saiu da vista: o aviso dela não vale para a próxima.
-    setVistaDoAviso(chaveDaVista);
-    if (aviso && aviso.vista !== chaveDaVista) setAviso(null);
-  }
-  const avisoDaVista = aviso?.vista === chaveDaVista ? aviso : null;
+  const { aviso: avisoDaVista, avisar } = useAvisoDaVista(chaveDaVista);
 
   const aqui = { to: "/casas/$casaId/bens", params: { casaId: casa.id } } as const;
   const daGaveta = { comodo: busca.comodo };
   /** Vai para outra vista dos Bens, com o aviso do que acabou de acontecer. */
   const irPara = (destino: BuscaDosBens, texto: string, falha?: boolean) => {
-    setAviso({ vista: chaveDe(destino), texto, falha });
+    avisar({ chave: chaveDe(destino), texto, falha });
     return navigate({ ...aqui, search: destino });
   };
   const bemForaDaCasa = () =>
@@ -135,7 +101,7 @@ export function BensPage({
           vista !== "gavetas" && "max-lg:hidden",
         )}
       >
-        <h1 className="text-[1.75rem] font-[720] lg:hidden">Bens</h1>
+        <h1 className="text-display text-[1.75rem] lg:hidden">Bens</h1>
         <h2 className="px-2 text-title max-lg:hidden">Cômodos</h2>
         {vista === "gavetas" && (
           <div className="lg:hidden">

@@ -8,7 +8,7 @@ import { isComodoRepetido } from "@/api/comodos";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { mensagemDaFalha } from "@/modules/bens/falhas";
+import { mensagemDaFalha } from "@/lib/falhas";
 import { useCriarComodo } from "@/modules/bens/hooks/use-comodos";
 
 export const nomeRepetido = "A Casa já tem um Cômodo com este nome.";

@@ -1,31 +1,13 @@
-import type { Autoria, Bem } from "@gaveta/shared";
+import type { Bem } from "@gaveta/shared";
 import { CopyIcon } from "lucide-react";
 import { useState } from "react";
 import { isBemNaoEncontrado } from "@/api/bens";
 import { motivoDaRecusa } from "@/api/client";
 import { Button } from "@/components/ui/button";
-import { instanteDeQuemVe } from "@/lib/datas";
+import { frasesDaAutoria } from "@/lib/autoria";
 import { reais } from "@/lib/dinheiro";
-import { mensagemDaFalha } from "@/modules/bens/falhas";
+import { mensagemDaFalha } from "@/lib/falhas";
 import { useExcluirBem } from "@/modules/bens/hooks/use-bens";
-
-/** "Frigel FX-480", ou o que houver dos dois. */
-export function marcaEModelo(bem: Pick<Bem, "marca" | "modelo">): string {
-  return [bem.marca, bem.modelo].filter(Boolean).join(" ");
-}
-
-/** Quem cadastrou e, quando houve alteração, quem alterou por último. No relógio de quem vê. */
-function frasesDaAutoria(autoria: Autoria): string[] {
-  const frases = [
-    `Cadastrado por ${autoria.criadoPor.nome} em ${instanteDeQuemVe(autoria.criadoEm)}.`,
-  ];
-  if (autoria.alteradoEm !== autoria.criadoEm) {
-    frases.push(
-      `Alterado por ${autoria.alteradoPor.nome} em ${instanteDeQuemVe(autoria.alteradoEm)}.`,
-    );
-  }
-  return frases;
-}
 
 function NumeroDeSerie({ valor }: { valor: string }) {
   return (
@@ -34,7 +16,7 @@ function NumeroDeSerie({ valor }: { valor: string }) {
       <button
         type="button"
         aria-label="Copiar o número de série"
-        className="-my-1.5 flex size-8 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-4"
+        className="-my-1.5 flex size-8 shrink-0 items-center justify-center rounded-sm text-muted-foreground pointer-coarse:-my-3 pointer-coarse:size-touch-target outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-4"
         onClick={() => navigator.clipboard?.writeText(valor)}
       >
         <CopyIcon />
@@ -58,11 +40,9 @@ export function PainelDoBem({
 }) {
   const identificacao: [string, React.ReactNode][] = [
     ["Cômodo", bem.comodo?.nome ?? "Sem Cômodo"],
-    ["Marca e modelo", marcaEModelo(bem) || "—"],
-    [
-      "Número de série",
-      bem.numeroDeSerie ? <NumeroDeSerie key="serie" valor={bem.numeroDeSerie} /> : "—",
-    ],
+    ["Marca", bem.marca ?? "—"],
+    ["Modelo", bem.modelo ?? "—"],
+    ["Série", bem.numeroDeSerie ? <NumeroDeSerie key="serie" valor={bem.numeroDeSerie} /> : "—"],
     ["Valor", bem.valor === null ? "—" : reais(bem.valor)],
   ];
   return (
@@ -73,16 +53,17 @@ export function PainelDoBem({
           {bem.nome}
         </h2>
         <div className="flex flex-col text-meta text-muted-foreground">
-          {frasesDaAutoria(bem.autoria).map((frase) => (
+          {frasesDaAutoria(bem.autoria, "Cadastrado").map((frase) => (
             <span key={frase}>{frase}</span>
           ))}
         </div>
       </div>
-      <dl className="flex flex-col divide-y rounded-[0.2rem] bg-background ring-1 ring-border">
+      {/* A lista de detalhe (DESIGN.md): fios entre as linhas, o rótulo numa grade de 6.5rem. */}
+      <dl className="flex flex-col divide-y border-y text-[0.95rem]">
         {identificacao.map(([termo, valor]) => (
-          <div key={termo} className="flex flex-col gap-0.5 px-4 py-2.5">
-            <dt className="text-label text-muted-foreground">{termo}</dt>
-            <dd className="text-[0.95rem]">{valor}</dd>
+          <div key={termo} className="grid grid-cols-[6.5rem_1fr] items-baseline gap-3 py-2.5">
+            <dt className="text-muted-foreground">{termo}</dt>
+            <dd className="min-w-0">{valor}</dd>
           </div>
         ))}
       </dl>

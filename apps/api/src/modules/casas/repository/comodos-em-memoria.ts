@@ -3,9 +3,12 @@ import type {
   BancoEmMemoria,
   ComodoEmMemoria,
 } from "#/modules/casas/repository/banco-em-memoria.ts";
-import type { ComodosRepository } from "#/modules/casas/repository/comodos-repository.ts";
+import type { Comodo, ComodosRepository } from "#/modules/casas/repository/comodos-repository.ts";
 
-const semCasa = ({ casaId: _, ...comodo }: ComodoEmMemoria) => ({ ...comodo });
+const semCasa = ({ casaId: _, ...comodo }: ComodoEmMemoria): Comodo => ({
+  ...comodo,
+  autoria: { ...comodo.autoria },
+});
 
 /** Como o índice único do banco compara os nomes: sem diferenciar maiúsculas. */
 const chaveDoNome = (nome: string) => nome.toLocaleLowerCase("pt-BR");
@@ -21,17 +24,23 @@ export function createComodosEmMemoria(banco: BancoEmMemoria): ComodosRepository
         );
       return {
         todos: async () => daCasa().map(semCasa),
-        criar: async (nome) => {
+        criar: async (nome, { por, em }) => {
           if (repetido(nome)) return "comodo-repetido";
-          const comodo = { id: randomUUID(), casaId, nome };
+          const comodo = {
+            id: randomUUID(),
+            casaId,
+            nome,
+            autoria: { criadoPor: por, criadoEm: em, alteradoPor: por, alteradoEm: em },
+          };
           banco.comodos.push(comodo);
           return semCasa(comodo);
         },
-        renomear: async (comodoId, nome) => {
+        renomear: async (comodoId, nome, { por, em }) => {
           const comodo = daCasa().find((c) => c.id === comodoId);
           if (!comodo) return null;
           if (repetido(nome, comodoId)) return "comodo-repetido";
           comodo.nome = nome;
+          comodo.autoria = { ...comodo.autoria, alteradoPor: por, alteradoEm: em };
           return semCasa(comodo);
         },
         // Os Bens em memória deixam de achar o Cômodo removido, como no banco (on delete set null).

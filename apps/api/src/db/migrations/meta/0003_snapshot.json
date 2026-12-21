@@ -1,5 +1,5 @@
 {
-  "id": "fa0eb008-f9af-4e3f-aca4-e2197965e1ab",
+  "id": "a4913e45-12c6-4a8f-838c-dcc904692995",
   "prevId": "4f56fdf8-d9a9-462c-b099-1a35924ffbb2",
   "version": "7",
   "dialect": "postgresql",
@@ -423,6 +423,188 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.bem": {
+      "name": "bem",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "casa_id": {
+          "name": "casa_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "marca": {
+          "name": "marca",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "modelo": {
+          "name": "modelo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "numero_de_serie": {
+          "name": "numero_de_serie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "comodo_id": {
+          "name": "comodo_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "valor": {
+          "name": "valor",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_por_id": {
+          "name": "criado_por_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_por_nome": {
+          "name": "criado_por_nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alterado_por_id": {
+          "name": "alterado_por_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alterado_por_nome": {
+          "name": "alterado_por_nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alterado_em": {
+          "name": "alterado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "bem_casa_id_idx": {
+          "name": "bem_casa_id_idx",
+          "columns": [
+            {
+              "expression": "casa_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "bem_comodo_id_idx": {
+          "name": "bem_comodo_id_idx",
+          "columns": [
+            {
+              "expression": "comodo_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "bem_casa_id_casa_id_fk": {
+          "name": "bem_casa_id_casa_id_fk",
+          "tableFrom": "bem",
+          "tableTo": "casa",
+          "columnsFrom": [
+            "casa_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "bem_comodo_id_comodo_id_fk": {
+          "name": "bem_comodo_id_comodo_id_fk",
+          "tableFrom": "bem",
+          "tableTo": "comodo",
+          "columnsFrom": [
+            "comodo_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "bem_criado_por_id_user_id_fk": {
+          "name": "bem_criado_por_id_user_id_fk",
+          "tableFrom": "bem",
+          "tableTo": "user",
+          "columnsFrom": [
+            "criado_por_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "bem_alterado_por_id_user_id_fk": {
+          "name": "bem_alterado_por_id_user_id_fk",
+          "tableFrom": "bem",
+          "tableTo": "user",
+          "columnsFrom": [
+            "alterado_por_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.casa": {
       "name": "casa",
       "schema": "",
@@ -483,6 +665,42 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "criado_por_id": {
+          "name": "criado_por_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_por_nome": {
+          "name": "criado_por_nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alterado_por_id": {
+          "name": "alterado_por_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alterado_por_nome": {
+          "name": "alterado_por_nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alterado_em": {
+          "name": "alterado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {
@@ -520,6 +738,32 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "comodo_criado_por_id_user_id_fk": {
+          "name": "comodo_criado_por_id_user_id_fk",
+          "tableFrom": "comodo",
+          "tableTo": "user",
+          "columnsFrom": [
+            "criado_por_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "comodo_alterado_por_id_user_id_fk": {
+          "name": "comodo_alterado_por_id_user_id_fk",
+          "tableFrom": "comodo",
+          "tableTo": "user",
+          "columnsFrom": [
+            "alterado_por_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -785,188 +1029,6 @@
             "usuario_id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.bem": {
-      "name": "bem",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "casa_id": {
-          "name": "casa_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "nome": {
-          "name": "nome",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "marca": {
-          "name": "marca",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "modelo": {
-          "name": "modelo",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "numero_de_serie": {
-          "name": "numero_de_serie",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "comodo_id": {
-          "name": "comodo_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "valor": {
-          "name": "valor",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "criado_por_id": {
-          "name": "criado_por_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "criado_por_nome": {
-          "name": "criado_por_nome",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "criado_em": {
-          "name": "criado_em",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "alterado_por_id": {
-          "name": "alterado_por_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "alterado_por_nome": {
-          "name": "alterado_por_nome",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "alterado_em": {
-          "name": "alterado_em",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "bem_casa_id_idx": {
-          "name": "bem_casa_id_idx",
-          "columns": [
-            {
-              "expression": "casa_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "bem_comodo_id_idx": {
-          "name": "bem_comodo_id_idx",
-          "columns": [
-            {
-              "expression": "comodo_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "bem_casa_id_casa_id_fk": {
-          "name": "bem_casa_id_casa_id_fk",
-          "tableFrom": "bem",
-          "tableTo": "casa",
-          "columnsFrom": [
-            "casa_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "bem_comodo_id_comodo_id_fk": {
-          "name": "bem_comodo_id_comodo_id_fk",
-          "tableFrom": "bem",
-          "tableTo": "comodo",
-          "columnsFrom": [
-            "comodo_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "bem_criado_por_id_user_id_fk": {
-          "name": "bem_criado_por_id_user_id_fk",
-          "tableFrom": "bem",
-          "tableTo": "user",
-          "columnsFrom": [
-            "criado_por_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "bem_alterado_por_id_user_id_fk": {
-          "name": "bem_alterado_por_id_user_id_fk",
-          "tableFrom": "bem",
-          "tableTo": "user",
-          "columnsFrom": [
-            "alterado_por_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },

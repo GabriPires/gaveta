@@ -1,4 +1,5 @@
 import type { DadosDoBem } from "@gaveta/shared";
+import type { Assinante } from "#/autoria/autoria.ts";
 import type {
   Bem,
   BensRepository,
@@ -22,7 +23,7 @@ export function makeCadastrarBem({ bens, relogio }: CadastrarBemDeps) {
     dados,
   }: {
     casaId: string;
-    autor: { id: string; nome: string };
+    autor: Assinante;
     dados: DadosDoBem;
   }): Promise<Bem | RecusaDoBem> =>
     bens.forCasa(casaId).cadastrar(dados, { por: autor, em: relogio.agora() });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { autoriaSchema } from "./autoria.ts";
 
 /** Os códigos de erro dos Cômodos. */
 export const codigosDosComodos = {
@@ -27,10 +28,15 @@ export type NomeDoComodo = z.output<typeof nomeDoComodoSchema>;
 /** Os parâmetros das rotas de um Cômodo, sob /api/casas/:casaId/comodos/:comodoId. */
 export const paramsDoComodoSchema = z.object({ casaId: z.uuid(), comodoId: z.uuid() });
 
-/** Um lugar da Casa, de uma lista que cada Casa monta, onde um Bem fica. */
-export const comodoSchema = z.object({ id: z.uuid(), nome: z.string() });
+/** Um lugar da Casa, de uma lista que cada Casa monta, onde um Bem fica, com a autoria. */
+export const comodoSchema = z.object({ id: z.uuid(), nome: z.string(), autoria: autoriaSchema });
 
 export type Comodo = z.infer<typeof comodoSchema>;
+
+/** O Cômodo como o Bem o mostra: só o lugar, sem a autoria dele. */
+export const comodoDoBemSchema = comodoSchema.pick({ id: true, nome: true });
+
+export type ComodoDoBem = z.infer<typeof comodoDoBemSchema>;
 
 /** A resposta de GET /api/casas/:casaId/comodos: em ordem alfabética. */
 export const respostaComodosSchema = z.object({ comodos: z.array(comodoSchema) });

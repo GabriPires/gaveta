@@ -15,7 +15,6 @@ import { autoriaParaResposta } from "#/autoria/autoria.ts";
 import type {
   Bem as BemGuardado,
   BensRepository,
-  RecusaDoBem,
 } from "#/modules/bens/repository/bens-repository.ts";
 import { makeCadastrarBem } from "#/modules/bens/use-cases/cadastrar-bem.ts";
 import { makeEditarBem } from "#/modules/bens/use-cases/editar-bem.ts";
@@ -38,7 +37,8 @@ function naoEncontrado(reply: FastifyReply) {
   });
 }
 
-function recusar(reply: FastifyReply, _motivo: RecusaDoBem) {
+/** A única recusa do Bem: o Cômodo escolhido não é desta Casa. */
+function recusarComodo(reply: FastifyReply) {
   return reply.code(422).send({
     code: codigosDosComodos.comodoNaoEncontrado,
     message: "O Cômodo escolhido não existe mais nesta Casa.",
@@ -84,7 +84,7 @@ export function bensRoutes(deps: BensRoutesDeps): FastifyPluginAsyncZod {
           autor: request.usuario,
           dados: request.body,
         });
-        if (typeof bem === "string") return recusar(reply, bem);
+        if (typeof bem === "string") return recusarComodo(reply);
         return reply.code(201).send(bemParaResposta(bem));
       },
     );
@@ -119,7 +119,7 @@ export function bensRoutes(deps: BensRoutesDeps): FastifyPluginAsyncZod {
             dados: request.body,
           }));
         if (!bem) return naoEncontrado(reply);
-        if (typeof bem === "string") return recusar(reply, bem);
+        if (typeof bem === "string") return recusarComodo(reply);
         return bemParaResposta(bem);
       },
     );

@@ -28,7 +28,8 @@ export function colunasDeAutoria() {
   };
 }
 
-interface LinhaDeAutoria {
+/** As colunas de `colunasDeAutoria` lidas de uma linha. */
+export interface LinhaDeAutoria {
   criadoPorId: string | null;
   criadoPorNome: string;
   criadoEm: Date;
@@ -38,7 +39,8 @@ interface LinhaDeAutoria {
 }
 
 const paraInstante = (data: Date) => Temporal.Instant.fromEpochMilliseconds(data.getTime());
-const paraData = (instante: Temporal.Instant) => new Date(instante.epochMilliseconds);
+/** O instante como o `Date` que o Drizzle grava num `timestamptz`. */
+const paraDateDoBanco = (instante: Temporal.Instant) => new Date(instante.epochMilliseconds);
 
 /** A autoria lida de uma linha com as colunas de `colunasDeAutoria`. */
 export function paraAutoria(linha: LinhaDeAutoria): Autoria {
@@ -52,7 +54,7 @@ export function paraAutoria(linha: LinhaDeAutoria): Autoria {
 
 /** Os valores da alteração, para gravar quem alterou por último e quando. */
 export function valoresDaAlteracao({ por, em }: Assinatura) {
-  return { alteradoPorId: por.id, alteradoPorNome: por.nome, alteradoEm: paraData(em) };
+  return { alteradoPorId: por.id, alteradoPorNome: por.nome, alteradoEm: paraDateDoBanco(em) };
 }
 
 /** Os valores da criação: quem cria é também quem alterou por último. */
@@ -60,7 +62,7 @@ export function valoresDaCriacao({ por, em }: Assinatura) {
   return {
     criadoPorId: por.id,
     criadoPorNome: por.nome,
-    criadoEm: paraData(em),
+    criadoEm: paraDateDoBanco(em),
     ...valoresDaAlteracao({ por, em }),
   };
 }

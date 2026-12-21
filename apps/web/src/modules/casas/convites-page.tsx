@@ -10,10 +10,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { cn } from "cn";
 import { ArrowLeftIcon, XIcon } from "lucide-react";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { motivoDaRecusa } from "@/api/client";
 import { isConviteNaoEncontrado } from "@/api/convites";
+import { type Aviso, AvisoDaVista, useAvisoDaVista } from "@/components/aviso-da-vista";
 import { Carimbo } from "@/components/carimbo";
 import { botaoDoCabecalho, CabecalhoDoCelular, rodapeDoCelular } from "@/components/celular";
 import { Dia } from "@/components/dia";
@@ -21,6 +21,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { dataCurtaDoCarimbo, dataDeQuemVe, dataDoCarimbo, instanteDeQuemVe } from "@/lib/datas";
+import { mensagemDaFalha } from "@/lib/falhas";
 import {
   useCancelarConvite,
   useConvidar,
@@ -30,38 +31,11 @@ import {
 /** O que a tela mostra: a lista, o formulário de convidar ou um Convite, pelo id. */
 type Vista = "lista" | "convidar" | (string & {});
 
-interface Aviso {
-  /** A vista em que o aviso aparece. Some quando a pessoa sai dela. */
-  vista: Vista;
-  texto: string;
-  falha?: boolean;
-}
-
-function mensagemDaFalha(motivo: string, acao: string): string {
-  if (motivo === "SEM_CONEXAO") {
-    return "Não foi possível falar com o Gaveta. Confira a conexão e tente de novo.";
-  }
-  return `Não foi possível ${acao}. Tente de novo.`;
-}
-
 const recusasDoConvite: Partial<Record<string, string>> = {
   [codigosDosConvites.conviteAberto]:
     "Este e-mail já tem um Convite aberto nesta Casa. Reenvie o que está na lista.",
   [codigosDosConvites.jaEMembro]: "Esta pessoa já é Membro da Casa.",
 };
-
-function AvisoDaVista({ aviso }: { aviso: Aviso | null }) {
-  if (!aviso) return null;
-  return aviso.falha ? (
-    <p role="alert" className="rounded-[0.2rem] bg-muted px-3 py-2.5 text-meta text-destructive">
-      {aviso.texto}
-    </p>
-  ) : (
-    <p role="status" className="rounded-[0.2rem] bg-muted px-3 py-2.5 text-meta">
-      {aviso.texto}
-    </p>
-  );
-}
 
 function FormularioDeConvite({
   casa,
@@ -251,18 +225,11 @@ export function ConvitesPage({
   const escolhido = convidando ? undefined : convites.find((convite) => convite.id === conviteId);
   const vista: Vista = convidando ? "convidar" : (escolhido?.id ?? "lista");
 
-  const [aviso, setAviso] = useState<Aviso | null>(null);
-  const [vistaDoAviso, setVistaDoAviso] = useState(vista);
-  if (vistaDoAviso !== vista) {
-    // Saiu da vista: o aviso dela não vale para a próxima.
-    setVistaDoAviso(vista);
-    if (aviso && aviso.vista !== vista) setAviso(null);
-  }
-  const avisoDaVista = aviso?.vista === vista ? aviso : null;
+  const { aviso: avisoDaVista, avisar } = useAvisoDaVista(vista);
 
   const lista = { to: "/casas/$casaId/convites", params: { casaId: casa.id } } as const;
-  const voltarParaALista = (novo: Omit<Aviso, "vista">) => {
-    setAviso({ ...novo, vista: "lista" });
+  const voltarParaALista = (novo: Omit<Aviso, "chave">) => {
+    avisar({ ...novo, chave: "lista" });
     return navigate(lista);
   };
 
@@ -389,8 +356,8 @@ export function ConvitesPage({
               convite={escolhido}
               aviso={avisoDaVista}
               onReenviado={(reenviado) =>
-                setAviso({
-                  vista: reenviado.id,
+                avisar({
+                  chave: reenviado.id,
                   texto: `Link novo enviado para ${reenviado.email}. O anterior deixou de valer.`,
                 })
               }

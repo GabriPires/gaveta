@@ -15,7 +15,7 @@ export function comodosQueryOptions(casaId: string) {
  * junto: cada um mostra o nome do seu Cômodo, e um Cômodo removido os deixa sem
  * Cômodo.
  */
-function useAtualizarComodos(casaId: string) {
+export function useAtualizarComodos(casaId: string) {
   const queryClient = useQueryClient();
   return () =>
     Promise.all([

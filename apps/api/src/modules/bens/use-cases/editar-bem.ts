@@ -1,4 +1,5 @@
 import type { DadosDoBem } from "@gaveta/shared";
+import type { Assinante } from "#/autoria/autoria.ts";
 import type {
   Bem,
   BensRepository,
@@ -24,7 +25,7 @@ export function makeEditarBem({ bens, relogio }: EditarBemDeps) {
   }: {
     casaId: string;
     bemId: string;
-    autor: { id: string; nome: string };
+    autor: Assinante;
     dados: DadosDoBem;
   }): Promise<Bem | RecusaDoBem | null> =>
     bens.forCasa(casaId).editar(bemId, dados, { por: autor, em: relogio.agora() });

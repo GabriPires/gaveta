@@ -7,9 +7,15 @@ export interface Autor {
   nome: string;
 }
 
+/** O Usuário da sessão que cria ou altera um registro, com o nome que tem agora. */
+export interface Assinante {
+  id: string;
+  nome: string;
+}
+
 /** Quem faz e quando: a criação de um registro ou uma alteração dele. */
 export interface Assinatura {
-  por: { id: string; nome: string };
+  por: Assinante;
   em: Temporal.Instant;
 }
 

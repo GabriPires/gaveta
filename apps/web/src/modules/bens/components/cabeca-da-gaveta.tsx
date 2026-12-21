@@ -15,11 +15,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Field, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { frasesDaAutoria } from "@/lib/autoria";
+import { mensagemDaFalha } from "@/lib/falhas";
+import { quantosBens } from "@/modules/bens/busca-dos-bens";
 import { nomeRepetido } from "@/modules/bens/components/novo-comodo";
-import { mensagemDaFalha } from "@/modules/bens/falhas";
 import { useRemoverComodo, useRenomearComodo } from "@/modules/bens/hooks/use-comodos";
-
-const quantosBens = (n: number) => (n === 1 ? "1 Bem" : `${n} Bens`);
 
 interface AcoesDoComodo {
   onRenomeado: (comodo: Comodo) => void;
@@ -143,8 +143,8 @@ function RemoverComodo({
 
 /**
  * O título da gaveta aberta, com quantos Bens ela guarda e o Novo Bem. Quando a
- * gaveta é de um Cômodo, o menu dele renomeia ali mesmo e remove depois de
- * confirmar.
+ * gaveta é de um Cômodo, mostra quem o criou e quem o alterou por último, e o
+ * menu dele renomeia ali mesmo e remove depois de confirmar.
  */
 export function CabecaDaGaveta({
   casaId,
@@ -181,7 +181,13 @@ export function CabecaDaGaveta({
         ) : (
           <div className="flex min-w-0 flex-col gap-1">
             <h1 className="text-display break-words max-lg:sr-only">{nome}</h1>
-            <p className="text-meta text-muted-foreground">{quantosBens(quantos)}</p>
+            <div className="flex flex-col text-meta text-muted-foreground">
+              <span>{quantosBens(quantos)}</span>
+              {comodo &&
+                frasesDaAutoria(comodo.autoria, "Criado").map((frase) => (
+                  <span key={frase}>{frase}</span>
+                ))}
+            </div>
           </div>
         )}
         {modo !== "renomear" && (
@@ -191,7 +197,7 @@ export function CabecaDaGaveta({
               <DropdownMenu>
                 <DropdownMenuTrigger
                   aria-label={`Ações de ${comodo.nome}`}
-                  className="flex size-10 items-center justify-center rounded-lg outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-5"
+                  className="flex size-10 items-center justify-center rounded-lg outline-none hover:bg-muted pointer-coarse:size-touch-target focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-5"
                 >
                   <EllipsisIcon />
                 </DropdownMenuTrigger>

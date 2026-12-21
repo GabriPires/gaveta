@@ -1,4 +1,5 @@
 import {
+  type Comodo,
   codigosDosComodos,
   comodoSchema,
   nomeDoComodoSchema,
@@ -8,8 +9,24 @@ import {
 } from "@gaveta/shared";
 import type { FastifyReply } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
-import type { ComodosRepository } from "#/modules/casas/repository/comodos-repository.ts";
+import { autoriaParaResposta } from "#/autoria/autoria.ts";
+import type {
+  Comodo as ComodoGuardado,
+  ComodosRepository,
+} from "#/modules/casas/repository/comodos-repository.ts";
+import { makeCriarComodo } from "#/modules/casas/use-cases/criar-comodo.ts";
 import { makeListarComodos } from "#/modules/casas/use-cases/listar-comodos.ts";
+import { makeRenomearComodo } from "#/modules/casas/use-cases/renomear-comodo.ts";
+import type { Relogio } from "#/tempo/relogio.ts";
+
+interface ComodosRoutesDeps {
+  comodos: ComodosRepository;
+  relogio: Relogio;
+}
+
+function comodoParaResposta({ autoria, ...comodo }: ComodoGuardado): Comodo {
+  return { ...comodo, autoria: autoriaParaResposta(autoria) };
+}
 
 function repetido(reply: FastifyReply) {
   return reply.code(409).send({
@@ -35,14 +52,19 @@ function idDoComodo(params: unknown): string | null {
  * Os Cômodos da Casa de `:casaId`: listar, criar, renomear e remover. Qualquer
  * Membro monta a lista. Vão atrás de `requireMembro`.
  */
-export function comodosRoutes({ comodos }: { comodos: ComodosRepository }): FastifyPluginAsyncZod {
-  const listarComodos = makeListarComodos({ comodos });
+export function comodosRoutes(deps: ComodosRoutesDeps): FastifyPluginAsyncZod {
+  const { comodos } = deps;
+  const listarComodos = makeListarComodos(deps);
+  const criarComodo = makeCriarComodo(deps);
+  const renomearComodo = makeRenomearComodo(deps);
 
   return async (app) => {
     app.get(
       "/comodos",
       { schema: { response: { 200: respostaComodosSchema } } },
-      async (request) => ({ comodos: await listarComodos(request.casa.id) }),
+      async (request) => ({
+        comodos: (await listarComodos(request.casa.id)).map(comodoParaResposta),
+      }),
     );
 
     app.post(
@@ -54,9 +76,13 @@ export function comodosRoutes({ comodos }: { comodos: ComodosRepository }): Fast
         },
       },
       async (request, reply) => {
-        const comodo = await comodos.forCasa(request.casa.id).criar(request.body.nome);
+        const comodo = await criarComodo({
+          casaId: request.casa.id,
+          autor: request.usuario,
+          nome: request.body.nome,
+        });
         if (comodo === "comodo-repetido") return repetido(reply);
-        return reply.code(201).send(comodo);
+        return reply.code(201).send(comodoParaResposta(comodo));
       },
     );
 
@@ -72,10 +98,15 @@ export function comodosRoutes({ comodos }: { comodos: ComodosRepository }): Fast
         const comodoId = idDoComodo(request.params);
         const comodo =
           comodoId &&
-          (await comodos.forCasa(request.casa.id).renomear(comodoId, request.body.nome));
+          (await renomearComodo({
+            casaId: request.casa.id,
+            comodoId,
+            autor: request.usuario,
+            nome: request.body.nome,
+          }));
         if (!comodo) return naoEncontrado(reply);
         if (comodo === "comodo-repetido") return repetido(reply);
-        return comodo;
+        return comodoParaResposta(comodo);
       },
     );
 

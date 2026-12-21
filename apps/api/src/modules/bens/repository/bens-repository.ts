@@ -10,7 +10,7 @@ export interface Bem {
   modelo: string | null;
   numeroDeSerie: string | null;
   /** `null` quando o Bem não tem Cômodo, ou quando o dele foi removido. */
-  comodo: Comodo | null;
+  comodo: Pick<Comodo, "id" | "nome"> | null;
   /** Em centavos (ADR 0005). */
   valor: number | null;
   autoria: Autoria;

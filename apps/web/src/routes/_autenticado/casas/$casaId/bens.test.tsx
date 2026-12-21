@@ -88,8 +88,9 @@ describe("Bens, em /casas/:casaId/bens", () => {
 
     const painel = await screen.findByRole("region", { name: "Geladeira duplex" });
     expect(definicao(painel, "Cômodo")).toHaveTextContent("Cozinha");
-    expect(definicao(painel, "Marca e modelo")).toHaveTextContent("Frigel FX-480");
-    expect(definicao(painel, "Número de série")).toHaveTextContent("FX480-22B-0193");
+    expect(definicao(painel, "Marca")).toHaveTextContent("Frigel");
+    expect(definicao(painel, "Modelo")).toHaveTextContent("FX-480");
+    expect(definicao(painel, "Série")).toHaveTextContent("FX480-22B-0193");
     expect(definicao(painel, "Valor")).toHaveTextContent("R$ 3.499,00");
     expect(
       within(painel).getByText("Cadastrado por Ana Teste em 02 MAR 2026, 09:40."),
@@ -107,7 +108,7 @@ describe("Bens, em /casas/:casaId/bens", () => {
 
     const painel = await screen.findByRole("region", { name: "Furadeira" });
     expect(definicao(painel, "Cômodo")).toHaveTextContent("Sem Cômodo");
-    expect(definicao(painel, "Número de série")).toHaveTextContent("—");
+    expect(definicao(painel, "Série")).toHaveTextContent("—");
     expect(definicao(painel, "Valor")).toHaveTextContent("—");
     expect(within(painel).getByText(/^Cadastrado por Ana Teste/)).toBeInTheDocument();
     expect(within(painel).queryByText(/^Alterado por/)).not.toBeInTheDocument();
@@ -176,7 +177,7 @@ describe("Bens, em /casas/:casaId/bens", () => {
     const editado = await screen.findByRole("region", { name: "Geladeira duplex" });
     expect(within(editado).getByRole("status")).toHaveTextContent("Alterações salvas.");
     expect(definicao(editado, "Cômodo")).toHaveTextContent("Sala");
-    expect(definicao(editado, "Número de série")).toHaveTextContent("—");
+    expect(definicao(editado, "Série")).toHaveTextContent("—");
     expect(
       within(editado).getByText("Alterado por Ana Teste em 12 MAR 2026, 12:00."),
     ).toBeInTheDocument();
@@ -210,6 +211,18 @@ describe("Bens, em /casas/:casaId/bens", () => {
     expect(pedidos.excluidos).toEqual([fogao.id]);
     expect(nomesNaLista()).toEqual(["Geladeira duplex"]);
     expect(screen.queryByRole("region", { name: "Fogão 5 bocas" })).not.toBeInTheDocument();
+  });
+
+  test("deve mostrar quem criou o Cômodo e quem o alterou por último, no fuso de quem vê", async () => {
+    apiDeCasas();
+    apiDeBens();
+
+    renderRoute(`${bens}?comodo=${cozinha.id}`);
+
+    expect(
+      await screen.findByText("Criado por Ana Teste em 02 MAR 2026, 09:40."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Alterado por Bruno Teste em 05 MAR 2026, 19:15.")).toBeInTheDocument();
   });
 
   test("deve criar um Cômodo e abrir a gaveta dele", async () => {

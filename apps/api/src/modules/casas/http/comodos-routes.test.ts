@@ -19,6 +19,13 @@ async function nomesDosComodos(testApp: TestApp, { cookies, casaId }: Dono) {
   return response.json<{ comodos: { nome: string }[] }>().comodos.map((comodo) => comodo.nome);
 }
 
+const autoriaDaAna = {
+  criadoPor: { nome: "Ana Teste" },
+  criadoEm: "2026-03-10T12:00:00Z",
+  alteradoPor: { nome: "Ana Teste" },
+  alteradoEm: "2026-03-10T12:00:00Z",
+};
+
 const comodoNaoEncontrado = {
   code: codigosDosComodos.comodoNaoEncontrado,
   message: "Cômodo não encontrado.",
@@ -30,14 +37,14 @@ const comodoRepetido = {
 };
 
 describe("POST /api/casas/:casaId/comodos", () => {
-  test("deve criar o Cômodo, que entra na lista da Casa", async () => {
+  test("deve criar o Cômodo, que entra na lista da Casa, com quem criou e quando", async () => {
     await using testApp = await createTestApp();
     const { cookies, casaId } = await criarUsuarioComCasa(testApp, ana);
 
     const response = await criarComodo(testApp, cookies, casaId, "  Cozinha ");
 
     expect(response.statusCode).toBe(201);
-    const cozinha = { id: expect.any(String), nome: "Cozinha" };
+    const cozinha = { id: expect.any(String), nome: "Cozinha", autoria: autoriaDaAna };
     expect(response.json()).toEqual(cozinha);
     expect((await listarComodos(testApp, cookies, casaId)).json()).toEqual({ comodos: [cozinha] });
   });
@@ -126,8 +133,33 @@ describe("PUT /api/casas/:casaId/comodos/:comodoId", () => {
     );
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ id: comodoId, nome: "Cozinha" });
+    expect(response.json()).toMatchObject({ id: comodoId, nome: "Cozinha" });
     expect(await nomesDosComodos(testApp, daAna)).toEqual(["Cozinha"]);
+  });
+
+  test("deve guardar o Membro que renomeou por último, e quando", async () => {
+    await using testApp = await createTestApp();
+    const daAna = await criarUsuarioComCasa(testApp, ana);
+    const doBruno = await criarMembro(testApp, daAna, bruno);
+    const comodoId = await comodoCriado(testApp, daAna, "Cozinha");
+    testApp.relogio.avancar({ hours: 26 });
+
+    const response = await renomearComodo(testApp, doBruno.cookies, daAna.casaId, comodoId, "Copa");
+
+    expect(response.statusCode).toBe(200);
+    const copa = {
+      id: comodoId,
+      nome: "Copa",
+      autoria: {
+        ...autoriaDaAna,
+        alteradoPor: { nome: "Bruno Teste" },
+        alteradoEm: "2026-03-11T14:00:00Z",
+      },
+    };
+    expect(response.json()).toEqual(copa);
+    expect((await listarComodos(testApp, daAna.cookies, daAna.casaId)).json()).toEqual({
+      comodos: [copa],
+    });
   });
 
   test("deve recusar o nome de outro Cômodo da Casa", async () => {

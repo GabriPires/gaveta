@@ -1,6 +1,7 @@
 import {
   type Bem,
   type Comodo,
+  type ComodoDoBem,
   codigosDosBens,
   codigosDosComodos,
   dadosDoBemSchema,
@@ -10,13 +11,6 @@ import { HttpResponse, http } from "msw";
 import { casaDaPraia } from "@/test/casas";
 import { server } from "@/test/server";
 
-export const cozinha: Comodo = { id: "1c7e2a4b-8d3f-4e6a-9b1c-2d3e4f5a6b7c", nome: "Cozinha" };
-export const lavanderia: Comodo = {
-  id: "2d8f3b5c-9e4a-4f7b-8c2d-3e4f5a6b7c8d",
-  nome: "Lavanderia",
-};
-export const sala: Comodo = { id: "3e9a4c6d-0f5b-4a8c-9d3e-4f5a6b7c8d9e", nome: "Sala" };
-
 // Os testes rodam no fuso de São Paulo (vitest.config.ts): 12:40 UTC é 09:40 ali.
 const cadastroDaAna = {
   criadoPor: { nome: "Ana Teste" },
@@ -25,13 +19,36 @@ const cadastroDaAna = {
   alteradoEm: "2026-03-02T12:40:00.000Z",
 };
 
+export const cozinha: Comodo = {
+  id: "1c7e2a4b-8d3f-4e6a-9b1c-2d3e4f5a6b7c",
+  nome: "Cozinha",
+  autoria: {
+    ...cadastroDaAna,
+    alteradoPor: { nome: "Bruno Teste" },
+    alteradoEm: "2026-03-05T22:15:00.000Z",
+  },
+};
+export const lavanderia: Comodo = {
+  id: "2d8f3b5c-9e4a-4f7b-8c2d-3e4f5a6b7c8d",
+  nome: "Lavanderia",
+  autoria: cadastroDaAna,
+};
+export const sala: Comodo = {
+  id: "3e9a4c6d-0f5b-4a8c-9d3e-4f5a6b7c8d9e",
+  nome: "Sala",
+  autoria: cadastroDaAna,
+};
+
+/** O Cômodo como o Bem o mostra: só o lugar. */
+const noBem = ({ id, nome }: Comodo): ComodoDoBem => ({ id, nome });
+
 export const geladeira: Bem = {
   id: "4fa05d7e-1a6c-4b9d-8e4f-5a6b7c8d9e0f",
   nome: "Geladeira duplex",
   marca: "Frigel",
   modelo: "FX-480",
   numeroDeSerie: "FX480-22B-0193",
-  comodo: cozinha,
+  comodo: noBem(cozinha),
   valor: 349_900,
   autoria: {
     ...cadastroDaAna,
@@ -46,7 +63,7 @@ export const fogao: Bem = {
   marca: "Fornax",
   modelo: "Chef 5Q",
   numeroDeSerie: null,
-  comodo: cozinha,
+  comodo: noBem(cozinha),
   valor: 128_990,
   autoria: cadastroDaAna,
 };
@@ -57,7 +74,7 @@ export const maquinaDeLavar: Bem = {
   marca: "Lavamax",
   modelo: "LV-12",
   numeroDeSerie: "LV12-0045-7781",
-  comodo: lavanderia,
+  comodo: noBem(lavanderia),
   valor: 215_000,
   autoria: cadastroDaAna,
 };
@@ -141,7 +158,7 @@ export function apiDeBens({
       const bem: Bem = {
         id: crypto.randomUUID(),
         ...resto,
-        comodo,
+        comodo: comodo && noBem(comodo),
         autoria: {
           criadoPor: assinatura,
           criadoEm: agoraNaApi,
@@ -166,7 +183,7 @@ export function apiDeBens({
       const bem: Bem = {
         ...anterior,
         ...resto,
-        comodo,
+        comodo: comodo && noBem(comodo),
         autoria: {
           ...anterior.autoria,
           alteradoPor: { nome: "Ana Teste" },
@@ -189,7 +206,17 @@ export function apiDeBens({
       const { nome } = nomeDoComodoSchema.parse(await request.json());
       pedidos.criados.push(nome);
       if (repetido(nome)) return nomeRepetido();
-      const comodo: Comodo = { id: crypto.randomUUID(), nome };
+      const assinatura = { nome: "Ana Teste" };
+      const comodo: Comodo = {
+        id: crypto.randomUUID(),
+        nome,
+        autoria: {
+          criadoPor: assinatura,
+          criadoEm: agoraNaApi,
+          alteradoPor: assinatura,
+          alteradoEm: agoraNaApi,
+        },
+      };
       estado.comodos.push(comodo);
       return HttpResponse.json(comodo, { status: 201 });
     }),
@@ -200,9 +227,20 @@ export function apiDeBens({
       const indice = estado.comodos.findIndex((c) => c.id === id);
       if (indice < 0) return comodoNaoEncontrado();
       if (repetido(nome, id)) return nomeRepetido();
-      const comodo: Comodo = { id, nome };
+      const anterior = estado.comodos[indice] as Comodo;
+      const comodo: Comodo = {
+        id,
+        nome,
+        autoria: {
+          ...anterior.autoria,
+          alteradoPor: { nome: "Ana Teste" },
+          alteradoEm: agoraNaApi,
+        },
+      };
       estado.comodos[indice] = comodo;
-      estado.bens = estado.bens.map((b) => (b.comodo?.id === id ? { ...b, comodo } : b));
+      estado.bens = estado.bens.map((b) =>
+        b.comodo?.id === id ? { ...b, comodo: noBem(comodo) } : b,
+      );
       return HttpResponse.json(comodo);
     }),
     http.delete(`${base}/comodos/:comodoId`, ({ params }) => {

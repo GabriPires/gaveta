@@ -72,7 +72,7 @@ export function testarBensRepository(adaptador: string, criar: () => Promise<Rep
     test("deve achar pelo id o Bem cadastrado, com o Cômodo e a autoria de quem cadastrou", async () => {
       await using teste = await criar();
       const { ana } = await criarCasasVizinhas(teste);
-      const cozinha = idDe(await ana.comodos.criar("Cozinha"));
+      const cozinha = idDe(await ana.comodos.criar("Cozinha", ana.assinatura));
 
       const cadastrado = await ana.bens.cadastrar(
         {
@@ -107,7 +107,7 @@ export function testarBensRepository(adaptador: string, criar: () => Promise<Rep
     test("deve recusar cadastrar com o Cômodo de outra Casa ou que não existe", async () => {
       await using teste = await criar();
       const { ana, bruno } = await criarCasasVizinhas(teste);
-      const varanda = idDe(await bruno.comodos.criar("Varanda"));
+      const varanda = idDe(await bruno.comodos.criar("Varanda", bruno.assinatura));
 
       expect(await ana.bens.cadastrar(bem("Rede", { comodoId: varanda }), ana.assinatura)).toBe(
         "comodo-nao-encontrado",
@@ -140,8 +140,8 @@ export function testarBensRepository(adaptador: string, criar: () => Promise<Rep
     test("deve filtrar os Bens de um Cômodo, e os sem Cômodo", async () => {
       await using teste = await criar();
       const { ana, bruno } = await criarCasasVizinhas(teste);
-      const cozinha = idDe(await ana.comodos.criar("Cozinha"));
-      const sala = idDe(await ana.comodos.criar("Sala"));
+      const cozinha = idDe(await ana.comodos.criar("Cozinha", ana.assinatura));
+      const sala = idDe(await ana.comodos.criar("Sala", ana.assinatura));
       await ana.bens.cadastrar(bem("Geladeira", { comodoId: cozinha }), ana.assinatura);
       await ana.bens.cadastrar(bem("Fogão", { comodoId: cozinha }), ana.assinatura);
       await ana.bens.cadastrar(bem("Sofá", { comodoId: sala }), ana.assinatura);
@@ -159,8 +159,8 @@ export function testarBensRepository(adaptador: string, criar: () => Promise<Rep
       await using teste = await criar();
       const { ana } = await criarCasasVizinhas(teste);
       const carlaId = await teste.criarUsuario("Carla Teste", "carla@exemplo.com");
-      const cozinha = idDe(await ana.comodos.criar("Cozinha"));
-      const lavanderia = idDe(await ana.comodos.criar("Lavanderia"));
+      const cozinha = idDe(await ana.comodos.criar("Cozinha", ana.assinatura));
+      const lavanderia = idDe(await ana.comodos.criar("Lavanderia", ana.assinatura));
       const cadastrado = await ana.bens.cadastrar(
         bem("Geladeira", { marca: "Frigel", comodoId: cozinha, valor: 100 }),
         ana.assinatura,
@@ -194,7 +194,7 @@ export function testarBensRepository(adaptador: string, criar: () => Promise<Rep
     test("deve recusar editar com o Cômodo de outra Casa, sem mudar nada", async () => {
       await using teste = await criar();
       const { ana, bruno } = await criarCasasVizinhas(teste);
-      const varanda = idDe(await bruno.comodos.criar("Varanda"));
+      const varanda = idDe(await bruno.comodos.criar("Varanda", bruno.assinatura));
       const cadastrado = await ana.bens.cadastrar(bem("Rede"), ana.assinatura);
 
       expect(
@@ -235,7 +235,7 @@ export function testarBensRepository(adaptador: string, criar: () => Promise<Rep
     test("deve deixar sem Cômodo os Bens do Cômodo removido, com a mesma autoria", async () => {
       await using teste = await criar();
       const { ana } = await criarCasasVizinhas(teste);
-      const cozinha = idDe(await ana.comodos.criar("Cozinha"));
+      const cozinha = idDe(await ana.comodos.criar("Cozinha", ana.assinatura));
       const geladeira = await ana.bens.cadastrar(
         bem("Geladeira", { comodoId: cozinha }),
         ana.assinatura,
