@@ -46,11 +46,58 @@ export function entrar(testApp: TestApp, email: string, senha = senhaDeTeste) {
   });
 }
 
+/** "Esqueci a senha": pede o link para criar uma nova. */
+export function pedirNovaSenha(testApp: TestApp, email: string) {
+  return testApp.app.inject({
+    method: "POST",
+    url: "/api/auth/request-password-reset",
+    headers: { origin: testApp.baseUrl },
+    payload: { email },
+  });
+}
+
+/** O link do último e-mail de nova senha enviado para `email`. */
+export function linkDeNovaSenha(testApp: TestApp, email: string): URL {
+  const ultimo = testApp.envioDeEmail.enviados.findLast((enviado) => enviado.para === email);
+  expect(ultimo?.assunto).toBe("Crie uma nova senha no Gaveta");
+  const link = ultimo?.texto.match(/https?:\/\/\S+/)?.[0];
+  if (!link) throw new Error(`O e-mail para ${email} não tem link.`);
+  return new URL(link);
+}
+
+/** Cria a nova senha pelo link, como a tela de nova senha do web faz: mandando o token à API. */
+export function criarNovaSenha(testApp: TestApp, link: URL, novaSenha: string) {
+  return testApp.app.inject({
+    method: "POST",
+    url: "/api/auth/reset-password",
+    headers: { origin: testApp.baseUrl },
+    payload: { token: link.searchParams.get("token") ?? "", newPassword: novaSenha },
+  });
+}
+
+/** Troca a senha de quem está com a sessão aberta, informando a atual. */
+export function trocarSenha(
+  testApp: TestApp,
+  cookies: Record<string, string>,
+  { atual, nova }: { atual: string; nova: string },
+) {
+  return testApp.app.inject({
+    method: "POST",
+    url: "/api/auth/change-password",
+    headers: { origin: testApp.baseUrl },
+    cookies,
+    payload: { currentPassword: atual, newPassword: nova },
+  });
+}
+
 type Resposta = Awaited<ReturnType<TestApp["app"]["inject"]>>;
 
-/** O cookie de sessão que a resposta deixou, pronto para mandar na próxima requisição. */
+/**
+ * O cookie de sessão que a resposta deixou, pronto para mandar na próxima
+ * requisição. Com mais de um, vale o último, como no navegador.
+ */
 export function cookieDeSessao(response: Resposta): Record<string, string> {
-  const cookie = response.cookies.find((c) => c.name.endsWith("session_token"));
+  const cookie = response.cookies.findLast((c) => c.name.endsWith("session_token"));
   if (!cookie) throw new Error("A resposta não deixou o cookie de sessão.");
   return { [cookie.name]: cookie.value };
 }

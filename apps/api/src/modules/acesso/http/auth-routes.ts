@@ -23,7 +23,10 @@ function toFetchRequest(request: FastifyRequest): Request {
   });
 }
 
-/** As rotas do Better Auth (ADR 0008): cadastro, confirmação de e-mail, entrada, saída e sessão. */
+/**
+ * As rotas do Better Auth (ADR 0008): cadastro, confirmação de e-mail, entrada,
+ * saída, sessão, nova senha pelo link do e-mail e troca da senha.
+ */
 export function authRoutes({ auth }: { auth: Auth }): FastifyPluginAsync {
   return async (app) => {
     app.route({

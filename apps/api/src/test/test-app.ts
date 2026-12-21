@@ -1,7 +1,10 @@
 import { type Logger, pino } from "pino";
 import { createApp } from "#/app.ts";
 import { closeDb, type Db, pingDb } from "#/db/db.ts";
-import { createEnvioDeEmailEmMemoria } from "#/email/envio-de-email-em-memoria.ts";
+import {
+  createEnvioDeEmailEmMemoria,
+  type EnvioDeEmailEmMemoria,
+} from "#/email/envio-de-email-em-memoria.ts";
 import { createAuth } from "#/modules/acesso/auth.ts";
 import { createListaDePermitidosDrizzle } from "#/modules/acesso/repository/lista-de-permitidos-drizzle.ts";
 import { makeAutorizarCadastro } from "#/modules/acesso/use-cases/autorizar-cadastro.ts";
@@ -21,6 +24,8 @@ export interface TestAppOptions {
   baseUrl?: string;
   /** Por padrão, nenhum log. */
   logger?: Logger;
+  /** Por padrão, guarda os e-mails em memória e nunca falha. */
+  envioDeEmail?: EnvioDeEmailEmMemoria;
 }
 
 /**
@@ -35,7 +40,7 @@ export async function createTestApp(options: TestAppOptions = {}) {
   const relogio = options.relogio ?? createRelogioFixo("2026-03-10T12:00:00Z");
   const baseUrl = options.baseUrl ?? "http://gaveta.test";
   const logger = options.logger ?? pino({ level: "silent" });
-  const envioDeEmail = createEnvioDeEmailEmMemoria();
+  const envioDeEmail = options.envioDeEmail ?? createEnvioDeEmailEmMemoria();
   const listaDePermitidos = createListaDePermitidosDrizzle(db);
   const convites = createConvitesDrizzle(db);
   const auth = createAuth({
