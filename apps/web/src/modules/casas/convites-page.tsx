@@ -20,7 +20,7 @@ import { Dia } from "@/components/dia";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { dataCurtaDoCarimbo, dataDeQuemVe, dataDoCarimbo, horaDeQuemVe } from "@/lib/datas";
+import { dataCurtaDoCarimbo, dataDeQuemVe, dataDoCarimbo, instanteDeQuemVe } from "@/lib/datas";
 import {
   useCancelarConvite,
   useConvidar,
@@ -35,11 +35,6 @@ interface Aviso {
   vista: Vista;
   texto: string;
   falha?: boolean;
-}
-
-/** Um instante no relógio de quem vê, no formato do datador: "18 MAR 2026, 14:05". */
-function instante(iso: string) {
-  return `${dataDoCarimbo(dataDeQuemVe(iso))}, ${horaDeQuemVe(iso)}`;
 }
 
 function mensagemDaFalha(motivo: string, acao: string): string {
@@ -191,11 +186,11 @@ function DetalheDoConvite({
       )}
       <dl className="grid grid-cols-[6.5rem_1fr] gap-y-2 text-[0.95rem]">
         <dt className="text-muted-foreground">Enviado</dt>
-        <dd>{instante(convite.enviadoEm)}</dd>
+        <dd>{instanteDeQuemVe(convite.enviadoEm)}</dd>
         {!expirado && (
           <>
             <dt className="text-muted-foreground">Vale até</dt>
-            <dd>{instante(convite.expiraEm)}</dd>
+            <dd>{instanteDeQuemVe(convite.expiraEm)}</dd>
           </>
         )}
       </dl>

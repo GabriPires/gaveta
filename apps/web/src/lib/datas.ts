@@ -49,3 +49,8 @@ export function horaDeQuemVe(instante: string): string {
 export function hojeDeQuemVe(): string {
   return dataDeQuemVe(new Date());
 }
+
+/** Um instante (em ISO 8601) no relógio de quem vê, no formato do datador: "18 MAR 2026, 14:05". */
+export function instanteDeQuemVe(instante: string): string {
+  return `${dataDoCarimbo(dataDeQuemVe(instante))}, ${horaDeQuemVe(instante)}`;
+}

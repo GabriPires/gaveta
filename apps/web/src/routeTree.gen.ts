@@ -21,6 +21,7 @@ import { Route as AutenticadoIndexRouteImport } from './routes/_autenticado/inde
 import { Route as AutenticadoCasasCasaIdRouteImport } from './routes/_autenticado/casas/$casaId'
 import { Route as AutenticadoCasasNovaRouteImport } from './routes/_autenticado/casas/nova'
 import { Route as AutenticadoCasasCasaIdIndexRouteImport } from './routes/_autenticado/casas/$casaId/index'
+import { Route as AutenticadoCasasCasaIdBensRouteImport } from './routes/_autenticado/casas/$casaId/bens'
 import { Route as AutenticadoCasasCasaIdConvitesRouteImport } from './routes/_autenticado/casas/$casaId/convites'
 import { Route as AutenticadoCasasCasaIdPreferenciasRouteImport } from './routes/_autenticado/casas/$casaId/preferencias'
 
@@ -84,6 +85,12 @@ const AutenticadoCasasCasaIdIndexRoute =
     path: '/',
     getParentRoute: () => AutenticadoCasasCasaIdRoute,
   } as any)
+const AutenticadoCasasCasaIdBensRoute =
+  AutenticadoCasasCasaIdBensRouteImport.update({
+    id: '/bens',
+    path: '/bens',
+    getParentRoute: () => AutenticadoCasasCasaIdRoute,
+  } as any)
 const AutenticadoCasasCasaIdConvitesRoute =
   AutenticadoCasasCasaIdConvitesRouteImport.update({
     id: '/convites',
@@ -108,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/saude': typeof SaudeRoute
   '/casas/$casaId': typeof AutenticadoCasasCasaIdRouteWithChildren
   '/casas/nova': typeof AutenticadoCasasNovaRoute
+  '/casas/$casaId/bens': typeof AutenticadoCasasCasaIdBensRoute
   '/casas/$casaId/convites': typeof AutenticadoCasasCasaIdConvitesRoute
   '/casas/$casaId/preferencias': typeof AutenticadoCasasCasaIdPreferenciasRoute
   '/casas/$casaId/': typeof AutenticadoCasasCasaIdIndexRoute
@@ -122,6 +130,7 @@ export interface FileRoutesByTo {
   '/saude': typeof SaudeRoute
   '/': typeof AutenticadoIndexRoute
   '/casas/nova': typeof AutenticadoCasasNovaRoute
+  '/casas/$casaId/bens': typeof AutenticadoCasasCasaIdBensRoute
   '/casas/$casaId/convites': typeof AutenticadoCasasCasaIdConvitesRoute
   '/casas/$casaId/preferencias': typeof AutenticadoCasasCasaIdPreferenciasRoute
   '/casas/$casaId': typeof AutenticadoCasasCasaIdIndexRoute
@@ -139,6 +148,7 @@ export interface FileRoutesById {
   '/_autenticado/': typeof AutenticadoIndexRoute
   '/_autenticado/casas/$casaId': typeof AutenticadoCasasCasaIdRouteWithChildren
   '/_autenticado/casas/nova': typeof AutenticadoCasasNovaRoute
+  '/_autenticado/casas/$casaId/bens': typeof AutenticadoCasasCasaIdBensRoute
   '/_autenticado/casas/$casaId/convites': typeof AutenticadoCasasCasaIdConvitesRoute
   '/_autenticado/casas/$casaId/preferencias': typeof AutenticadoCasasCasaIdPreferenciasRoute
   '/_autenticado/casas/$casaId/': typeof AutenticadoCasasCasaIdIndexRoute
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
     | '/saude'
     | '/casas/$casaId'
     | '/casas/nova'
+    | '/casas/$casaId/bens'
     | '/casas/$casaId/convites'
     | '/casas/$casaId/preferencias'
     | '/casas/$casaId/'
@@ -170,6 +181,7 @@ export interface FileRouteTypes {
     | '/saude'
     | '/'
     | '/casas/nova'
+    | '/casas/$casaId/bens'
     | '/casas/$casaId/convites'
     | '/casas/$casaId/preferencias'
     | '/casas/$casaId'
@@ -186,6 +198,7 @@ export interface FileRouteTypes {
     | '/_autenticado/'
     | '/_autenticado/casas/$casaId'
     | '/_autenticado/casas/nova'
+    | '/_autenticado/casas/$casaId/bens'
     | '/_autenticado/casas/$casaId/convites'
     | '/_autenticado/casas/$casaId/preferencias'
     | '/_autenticado/casas/$casaId/'
@@ -288,6 +301,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AutenticadoCasasCasaIdIndexRouteImport
       parentRoute: typeof AutenticadoCasasCasaIdRoute
     }
+    '/_autenticado/casas/$casaId/bens': {
+      id: '/_autenticado/casas/$casaId/bens'
+      path: '/bens'
+      fullPath: '/casas/$casaId/bens'
+      preLoaderRoute: typeof AutenticadoCasasCasaIdBensRouteImport
+      parentRoute: typeof AutenticadoCasasCasaIdRoute
+    }
     '/_autenticado/casas/$casaId/convites': {
       id: '/_autenticado/casas/$casaId/convites'
       path: '/convites'
@@ -306,6 +326,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AutenticadoCasasCasaIdRouteChildren {
+  AutenticadoCasasCasaIdBensRoute: typeof AutenticadoCasasCasaIdBensRoute
   AutenticadoCasasCasaIdConvitesRoute: typeof AutenticadoCasasCasaIdConvitesRoute
   AutenticadoCasasCasaIdPreferenciasRoute: typeof AutenticadoCasasCasaIdPreferenciasRoute
   AutenticadoCasasCasaIdIndexRoute: typeof AutenticadoCasasCasaIdIndexRoute
@@ -313,6 +334,7 @@ interface AutenticadoCasasCasaIdRouteChildren {
 
 const AutenticadoCasasCasaIdRouteChildren: AutenticadoCasasCasaIdRouteChildren =
   {
+    AutenticadoCasasCasaIdBensRoute: AutenticadoCasasCasaIdBensRoute,
     AutenticadoCasasCasaIdConvitesRoute: AutenticadoCasasCasaIdConvitesRoute,
     AutenticadoCasasCasaIdPreferenciasRoute:
       AutenticadoCasasCasaIdPreferenciasRoute,
