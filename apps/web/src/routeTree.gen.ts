@@ -16,8 +16,6 @@ import { Route as ConviteRouteImport } from './routes/convite'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as SaudeRouteImport } from './routes/saude'
 import { Route as AutenticadoIndexRouteImport } from './routes/_autenticado/index'
-import { Route as PrototipoSenhaEsquecidaRouteImport } from './routes/prototipo/senha-esquecida'
-import { Route as PrototipoTrocaDeSenhaRouteImport } from './routes/prototipo/troca-de-senha'
 import { Route as AutenticadoCasasCasaIdRouteImport } from './routes/_autenticado/casas/$casaId'
 import { Route as AutenticadoCasasNovaRouteImport } from './routes/_autenticado/casas/nova'
 import { Route as AutenticadoCasasCasaIdIndexRouteImport } from './routes/_autenticado/casas/$casaId/index'
@@ -57,16 +55,6 @@ const AutenticadoIndexRoute = AutenticadoIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AutenticadoRoute,
 } as any)
-const PrototipoSenhaEsquecidaRoute = PrototipoSenhaEsquecidaRouteImport.update({
-  id: '/prototipo/senha-esquecida',
-  path: '/prototipo/senha-esquecida',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrototipoTrocaDeSenhaRoute = PrototipoTrocaDeSenhaRouteImport.update({
-  id: '/prototipo/troca-de-senha',
-  path: '/prototipo/troca-de-senha',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AutenticadoCasasCasaIdRoute = AutenticadoCasasCasaIdRouteImport.update({
   id: '/casas/$casaId',
   path: '/casas/$casaId',
@@ -97,8 +85,6 @@ export interface FileRoutesByFullPath {
   '/convite': typeof ConviteRoute
   '/entrar': typeof EntrarRoute
   '/saude': typeof SaudeRoute
-  '/prototipo/senha-esquecida': typeof PrototipoSenhaEsquecidaRoute
-  '/prototipo/troca-de-senha': typeof PrototipoTrocaDeSenhaRoute
   '/casas/$casaId': typeof AutenticadoCasasCasaIdRouteWithChildren
   '/casas/nova': typeof AutenticadoCasasNovaRoute
   '/casas/$casaId/convites': typeof AutenticadoCasasCasaIdConvitesRoute
@@ -110,8 +96,6 @@ export interface FileRoutesByTo {
   '/convite': typeof ConviteRoute
   '/entrar': typeof EntrarRoute
   '/saude': typeof SaudeRoute
-  '/prototipo/senha-esquecida': typeof PrototipoSenhaEsquecidaRoute
-  '/prototipo/troca-de-senha': typeof PrototipoTrocaDeSenhaRoute
   '/': typeof AutenticadoIndexRoute
   '/casas/nova': typeof AutenticadoCasasNovaRoute
   '/casas/$casaId/convites': typeof AutenticadoCasasCasaIdConvitesRoute
@@ -125,8 +109,6 @@ export interface FileRoutesById {
   '/convite': typeof ConviteRoute
   '/entrar': typeof EntrarRoute
   '/saude': typeof SaudeRoute
-  '/prototipo/senha-esquecida': typeof PrototipoSenhaEsquecidaRoute
-  '/prototipo/troca-de-senha': typeof PrototipoTrocaDeSenhaRoute
   '/_autenticado/': typeof AutenticadoIndexRoute
   '/_autenticado/casas/$casaId': typeof AutenticadoCasasCasaIdRouteWithChildren
   '/_autenticado/casas/nova': typeof AutenticadoCasasNovaRoute
@@ -142,8 +124,6 @@ export interface FileRouteTypes {
     | '/convite'
     | '/entrar'
     | '/saude'
-    | '/prototipo/senha-esquecida'
-    | '/prototipo/troca-de-senha'
     | '/casas/$casaId'
     | '/casas/nova'
     | '/casas/$casaId/convites'
@@ -155,8 +135,6 @@ export interface FileRouteTypes {
     | '/convite'
     | '/entrar'
     | '/saude'
-    | '/prototipo/senha-esquecida'
-    | '/prototipo/troca-de-senha'
     | '/'
     | '/casas/nova'
     | '/casas/$casaId/convites'
@@ -169,8 +147,6 @@ export interface FileRouteTypes {
     | '/convite'
     | '/entrar'
     | '/saude'
-    | '/prototipo/senha-esquecida'
-    | '/prototipo/troca-de-senha'
     | '/_autenticado/'
     | '/_autenticado/casas/$casaId'
     | '/_autenticado/casas/nova'
@@ -185,8 +161,6 @@ export interface RootRouteChildren {
   ConviteRoute: typeof ConviteRoute
   EntrarRoute: typeof EntrarRoute
   SaudeRoute: typeof SaudeRoute
-  PrototipoSenhaEsquecidaRoute: typeof PrototipoSenhaEsquecidaRoute
-  PrototipoTrocaDeSenhaRoute: typeof PrototipoTrocaDeSenhaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -239,20 +213,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AutenticadoIndexRouteImport
       parentRoute: typeof AutenticadoRoute
-    }
-    '/prototipo/senha-esquecida': {
-      id: '/prototipo/senha-esquecida'
-      path: '/prototipo/senha-esquecida'
-      fullPath: '/prototipo/senha-esquecida'
-      preLoaderRoute: typeof PrototipoSenhaEsquecidaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/prototipo/troca-de-senha': {
-      id: '/prototipo/troca-de-senha'
-      path: '/prototipo/troca-de-senha'
-      fullPath: '/prototipo/troca-de-senha'
-      preLoaderRoute: typeof PrototipoTrocaDeSenhaRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/_autenticado/casas/$casaId': {
       id: '/_autenticado/casas/$casaId'
@@ -324,8 +284,6 @@ const rootRouteChildren: RootRouteChildren = {
   ConviteRoute: ConviteRoute,
   EntrarRoute: EntrarRoute,
   SaudeRoute: SaudeRoute,
-  PrototipoSenhaEsquecidaRoute: PrototipoSenhaEsquecidaRoute,
-  PrototipoTrocaDeSenhaRoute: PrototipoTrocaDeSenhaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
