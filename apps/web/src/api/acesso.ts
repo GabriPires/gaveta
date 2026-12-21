@@ -1,4 +1,12 @@
-import { type Cadastro, type Entrada, respostaSessaoSchema, type Sessao } from "@gaveta/shared";
+import {
+  type Cadastro,
+  type Entrada,
+  type NovaSenha,
+  type PedidoDeNovaSenha,
+  respostaSessaoSchema,
+  type Sessao,
+  type TrocaDeSenha,
+} from "@gaveta/shared";
 import { api } from "@/api/client";
 
 // As rotas do Better Auth (ADR 0008), com os nomes dele no corpo.
@@ -31,4 +39,28 @@ export async function confirmarEmail(token: string): Promise<void> {
 
 export async function sair(): Promise<void> {
   await api.post("/auth/sign-out");
+}
+
+/** "Esqueci a senha": a API responde igual, exista o e-mail ou não. */
+export async function pedirNovaSenha({ email }: PedidoDeNovaSenha): Promise<void> {
+  await api.post("/auth/request-password-reset", { email });
+}
+
+/** Cria a nova senha pelo token do link do e-mail. A API encerra as sessões do Usuário. */
+export async function criarNovaSenha({
+  token,
+  senhaNova,
+}: { token: string } & Pick<NovaSenha, "senhaNova">): Promise<void> {
+  await api.post("/auth/reset-password", { token, newPassword: senhaNova });
+}
+
+/**
+ * Troca a senha de quem está com a sessão aberta. A API encerra as sessões dos
+ * outros aparelhos e renova o cookie deste.
+ */
+export async function trocarSenha({
+  senhaAtual,
+  senhaNova,
+}: Pick<TrocaDeSenha, "senhaAtual" | "senhaNova">): Promise<void> {
+  await api.post("/auth/change-password", { currentPassword: senhaAtual, newPassword: senhaNova });
 }

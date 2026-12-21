@@ -1,6 +1,6 @@
 import type { Casa, CasaDaLista, Sessao } from "@gaveta/shared";
 import { Link, type LinkProps } from "@tanstack/react-router";
-import { LayoutListIcon, LogOutIcon, type LucideIcon, MailIcon } from "lucide-react";
+import { LayoutListIcon, LogOutIcon, type LucideIcon, MailIcon, SettingsIcon } from "lucide-react";
 import { createContext, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Datador } from "@/components/datador";
@@ -46,7 +46,8 @@ const semCabecalhoProprio =
 /**
  * A casca das telas de uma Casa (DESIGN.md): no desktop, a lateral parda com a
  * marca, o seletor de Casa, as seções e o Usuário no pé; no celular, o
- * cabeçalho pardo com o seletor e o datador com o "hoje" da Casa. As outras
+ * cabeçalho pardo com o seletor e o datador com o "hoje" da Casa. As
+ * Preferências do Usuário abrem pelo pé da lateral e, no celular, pelo seletor. As outras
  * seções e a barra inferior do celular chegam com as suas telas. A Casa aberta
  * vira a última usada, onde o Gaveta abre da próxima vez.
  */
@@ -109,16 +110,27 @@ export function CasaLayout({
             </span>
             <span className="truncate">{usuario.nome}</span>
           </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Sair"
-            disabled={sair.isPending}
-            onClick={onSair}
-            className="hover:bg-sidebar-accent"
-          >
-            <LogOutIcon />
-          </Button>
+          <span className="flex items-center gap-0.5">
+            <Link
+              to="/casas/$casaId/preferencias"
+              params={{ casaId: casa.id }}
+              aria-label="Preferências"
+              className="flex size-8 items-center justify-center rounded-sm text-sidebar-foreground/70 outline-none hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-3 focus-visible:ring-sidebar-ring/50 [&_svg]:size-4"
+              activeProps={{ className: "bg-background text-foreground hover:bg-background" }}
+            >
+              <SettingsIcon />
+            </Link>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Sair"
+              disabled={sair.isPending}
+              onClick={onSair}
+              className="hover:bg-sidebar-accent"
+            >
+              <LogOutIcon />
+            </Button>
+          </span>
         </div>
       </header>
       <CabecalhoContext value={cabecalho}>
