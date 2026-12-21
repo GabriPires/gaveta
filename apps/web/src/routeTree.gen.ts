@@ -18,6 +18,7 @@ import { Route as EsqueciASenhaRouteImport } from './routes/esqueci-a-senha'
 import { Route as NovaSenhaRouteImport } from './routes/nova-senha'
 import { Route as SaudeRouteImport } from './routes/saude'
 import { Route as AutenticadoIndexRouteImport } from './routes/_autenticado/index'
+import { Route as PrototipoBensRouteImport } from './routes/prototipo/bens'
 import { Route as AutenticadoCasasCasaIdRouteImport } from './routes/_autenticado/casas/$casaId'
 import { Route as AutenticadoCasasNovaRouteImport } from './routes/_autenticado/casas/nova'
 import { Route as AutenticadoCasasCasaIdIndexRouteImport } from './routes/_autenticado/casas/$casaId/index'
@@ -68,6 +69,11 @@ const AutenticadoIndexRoute = AutenticadoIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AutenticadoRoute,
 } as any)
+const PrototipoBensRoute = PrototipoBensRouteImport.update({
+  id: '/prototipo/bens',
+  path: '/prototipo/bens',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AutenticadoCasasCasaIdRoute = AutenticadoCasasCasaIdRouteImport.update({
   id: '/casas/$casaId',
   path: '/casas/$casaId',
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/esqueci-a-senha': typeof EsqueciASenhaRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/saude': typeof SaudeRoute
+  '/prototipo/bens': typeof PrototipoBensRoute
   '/casas/$casaId': typeof AutenticadoCasasCasaIdRouteWithChildren
   '/casas/nova': typeof AutenticadoCasasNovaRoute
   '/casas/$casaId/convites': typeof AutenticadoCasasCasaIdConvitesRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/esqueci-a-senha': typeof EsqueciASenhaRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/saude': typeof SaudeRoute
+  '/prototipo/bens': typeof PrototipoBensRoute
   '/': typeof AutenticadoIndexRoute
   '/casas/nova': typeof AutenticadoCasasNovaRoute
   '/casas/$casaId/convites': typeof AutenticadoCasasCasaIdConvitesRoute
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/esqueci-a-senha': typeof EsqueciASenhaRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/saude': typeof SaudeRoute
+  '/prototipo/bens': typeof PrototipoBensRoute
   '/_autenticado/': typeof AutenticadoIndexRoute
   '/_autenticado/casas/$casaId': typeof AutenticadoCasasCasaIdRouteWithChildren
   '/_autenticado/casas/nova': typeof AutenticadoCasasNovaRoute
@@ -154,6 +163,7 @@ export interface FileRouteTypes {
     | '/esqueci-a-senha'
     | '/nova-senha'
     | '/saude'
+    | '/prototipo/bens'
     | '/casas/$casaId'
     | '/casas/nova'
     | '/casas/$casaId/convites'
@@ -168,6 +178,7 @@ export interface FileRouteTypes {
     | '/esqueci-a-senha'
     | '/nova-senha'
     | '/saude'
+    | '/prototipo/bens'
     | '/'
     | '/casas/nova'
     | '/casas/$casaId/convites'
@@ -183,6 +194,7 @@ export interface FileRouteTypes {
     | '/esqueci-a-senha'
     | '/nova-senha'
     | '/saude'
+    | '/prototipo/bens'
     | '/_autenticado/'
     | '/_autenticado/casas/$casaId'
     | '/_autenticado/casas/nova'
@@ -200,6 +212,7 @@ export interface RootRouteChildren {
   EsqueciASenhaRoute: typeof EsqueciASenhaRoute
   NovaSenhaRoute: typeof NovaSenhaRoute
   SaudeRoute: typeof SaudeRoute
+  PrototipoBensRoute: typeof PrototipoBensRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -266,6 +279,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AutenticadoIndexRouteImport
       parentRoute: typeof AutenticadoRoute
+    }
+    '/prototipo/bens': {
+      id: '/prototipo/bens'
+      path: '/prototipo/bens'
+      fullPath: '/prototipo/bens'
+      preLoaderRoute: typeof PrototipoBensRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_autenticado/casas/$casaId': {
       id: '/_autenticado/casas/$casaId'
@@ -349,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   EsqueciASenhaRoute: EsqueciASenhaRoute,
   NovaSenhaRoute: NovaSenhaRoute,
   SaudeRoute: SaudeRoute,
+  PrototipoBensRoute: PrototipoBensRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
