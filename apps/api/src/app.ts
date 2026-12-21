@@ -7,7 +7,10 @@ import { spaRoutes } from "#/http/spa-routes.ts";
 import type { Auth } from "#/modules/acesso/auth.ts";
 import { authRoutes } from "#/modules/acesso/http/auth-routes.ts";
 import { requireUsuario } from "#/modules/acesso/http/require-usuario.ts";
+import { bensRoutes } from "#/modules/bens/http/bens-routes.ts";
+import type { BensRepository } from "#/modules/bens/repository/bens-repository.ts";
 import { casaRoutes, casasRoutes } from "#/modules/casas/http/casas-routes.ts";
+import { comodosRoutes } from "#/modules/casas/http/comodos-routes.ts";
 import { convitesRoutes } from "#/modules/casas/http/convites-routes.ts";
 import {
   aceiteDoConviteRoutes,
@@ -15,6 +18,7 @@ import {
 } from "#/modules/casas/http/link-do-convite-routes.ts";
 import { requireMembro } from "#/modules/casas/http/require-membro.ts";
 import type { CasasRepository } from "#/modules/casas/repository/casas-repository.ts";
+import type { ComodosRepository } from "#/modules/casas/repository/comodos-repository.ts";
 import type { ConvitesRepository } from "#/modules/casas/repository/convites-repository.ts";
 import type { Relogio } from "#/tempo/relogio.ts";
 
@@ -35,6 +39,8 @@ export interface Deps {
   auth: Auth;
   casas: CasasRepository;
   convites: ConvitesRepository;
+  comodos: ComodosRepository;
+  bens: BensRepository;
   /**
    * O web compilado, servido em `/`. Sem ele, a API serve só `/api`: no
    * desenvolvimento, quem serve o web é o Vite.
@@ -85,6 +91,8 @@ export function createApp(deps: Deps) {
           requireMembro(casa, deps.casas);
           casa.register(casaRoutes(deps));
           casa.register(convitesRoutes(deps));
+          casa.register(comodosRoutes(deps));
+          casa.register(bensRoutes(deps));
         },
         { prefix: "/casas/:casaId" },
       );

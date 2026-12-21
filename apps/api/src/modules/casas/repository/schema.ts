@@ -93,3 +93,19 @@ export const ultimaCasa = pgTable(
     }).onDelete("cascade"),
   ],
 );
+
+/**
+ * Os lugares da Casa onde os Bens ficam. Um nome não se repete na Casa, sem
+ * diferenciar maiúsculas.
+ */
+export const comodo = pgTable(
+  "comodo",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    casaId: uuid("casa_id")
+      .notNull()
+      .references(() => casa.id, { onDelete: "cascade" }),
+    nome: text("nome").notNull(),
+  },
+  (table) => [uniqueIndex("comodo_nome_por_casa_idx").on(table.casaId, sql`lower(${table.nome})`)],
+);

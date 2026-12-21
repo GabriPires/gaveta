@@ -29,6 +29,7 @@ Os nomes do domínio vêm do `GLOSSARY.md`, em português. O vocabulário técni
   - `http/`: as rotas.
 - A injeção é manual, montada num único ponto. Uma porta só existe quando há dois adaptadores (o de produção e o de teste).
 - Todo repositório nasce preso à Casa da sessão (`forCasa(casaId)`), e toda rota tem um teste mostrando que uma Casa não enxerga nem altera os registros de outra (ADR 0007).
+- Todo registro tem a autoria (`colunasDeAutoria` no Drizzle, `autoriaSchema` no contrato): quem criou e quando, e quem alterou por último e quando, com o nome de quem fez (ADR 0014).
 - Autenticação pelo Better Auth (ADR 0008).
 - PostgreSQL com Drizzle. O schema muda por `drizzle-kit generate` e depois `migrate`, com o `.sql` commitado. Dinheiro em centavos inteiros (ADR 0005).
 - As tarefas agendadas (Lembretes, Contas geradas pela Recorrência) rodam no processo da API, ao subir e a cada hora. Cada uma processa tudo o que venceu desde a última execução e pode rodar de novo sem duplicar nada (ADR 0004).
