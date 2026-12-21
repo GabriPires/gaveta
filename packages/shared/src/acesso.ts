@@ -11,6 +11,9 @@ export const codigosDoAcesso = {
 /** O tamanho da senha, o mesmo no formulário e no Better Auth. */
 export const tamanhoDaSenha = { min: 8, max: 128 } as const;
 
+/** Por quanto tempo vale o link de nova senha: no Better Auth, no e-mail e nas telas. */
+export const validadeDoLinkDeNovaSenha = { horas: 1, texto: "1 hora" } as const;
+
 const email = z
   .string()
   .trim()

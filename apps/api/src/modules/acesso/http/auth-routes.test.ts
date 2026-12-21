@@ -1,6 +1,4 @@
-import { Writable } from "node:stream";
 import { codigosDoAcesso } from "@gaveta/shared";
-import { pino } from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { Email } from "#/email/envio-de-email.ts";
 import { verification } from "#/modules/acesso/repository/schema.ts";
@@ -19,6 +17,7 @@ import {
   usuarioDaSessao,
 } from "#/test/acesso.ts";
 import { anaConvidaOBruno, bruno, cadastrarPeloConvite } from "#/test/convites.ts";
+import { capturarLogs } from "#/test/logs.ts";
 import { createTestApp, type TestApp } from "#/test/test-app.ts";
 
 const trintaDiasEmSegundos = 30 * 24 * 60 * 60;
@@ -35,18 +34,6 @@ function pararORelogioDoSistema() {
 
 function avancarORelogioDoSistema({ dias = 0, minutos = 0 }) {
   vi.setSystemTime(Date.now() + (dias * 24 * 60 + minutos) * 60 * 1000);
-}
-
-/** Um logger que guarda tudo o que escreve, a partir do nível info. */
-function capturarLogs() {
-  const linhas: string[] = [];
-  const destino = new Writable({
-    write(chunk, _encoding, done) {
-      linhas.push(String(chunk));
-      done();
-    },
-  });
-  return { logger: pino({ level: "info" }, destino), logs: () => linhas.join("") };
 }
 
 function sair(testApp: TestApp, cookies: Record<string, string>) {
@@ -155,23 +142,16 @@ describe("GET /api/auth/verify-email", () => {
   });
 
   test("deve deixar o token do link fora dos logs", async () => {
-    const linhas: string[] = [];
-    const destino = new Writable({
-      write(chunk, _encoding, done) {
-        linhas.push(String(chunk));
-        done();
-      },
-    });
-    await using testApp = await createTestApp({ logger: pino({ level: "info" }, destino) });
+    const { logger, logs } = capturarLogs();
+    await using testApp = await createTestApp({ logger });
     await testApp.listaDePermitidos.adicionar("ana@exemplo.com");
     await cadastrar(testApp, { nome: "Ana Teste", email: "ana@exemplo.com" });
     const link = linkDeConfirmacao(testApp, "ana@exemplo.com");
 
     await confirmarEmail(testApp, link);
 
-    const logs = linhas.join("");
-    expect(logs).toContain("/api/auth/verify-email");
-    expect(logs).not.toContain(link.searchParams.get("token"));
+    expect(logs()).toContain("/api/auth/verify-email");
+    expect(logs()).not.toContain(link.searchParams.get("token"));
   });
 
   test("deve recusar um link com o token adulterado", async () => {
@@ -381,6 +361,24 @@ describe("POST /api/auth/request-password-reset", () => {
     expect(JSON.stringify(guardados)).not.toContain(token);
   });
 
+  test("deve barrar por 1 minuto quem pede o link 3 vezes seguidas, sem mandar mais e-mails", async () => {
+    pararORelogioDoSistema();
+    await using testApp = await createTestApp();
+    await criarUsuarioConfirmado(testApp, { nome: "Ana Teste", email: "ana@exemplo.com" });
+
+    for (let pedido = 1; pedido <= 3; pedido++) {
+      expect((await pedirNovaSenha(testApp, "ana@exemplo.com")).statusCode).toBe(200);
+    }
+    const barrado = await pedirNovaSenha(testApp, "ana@exemplo.com");
+    const emailsAteAqui = testApp.envioDeEmail.enviados.length;
+    avancarORelogioDoSistema({ minutos: 1 });
+    const liberado = await pedirNovaSenha(testApp, "ana@exemplo.com");
+
+    expect(barrado.statusCode).toBe(429);
+    expect(emailsAteAqui).toBe(4); // a confirmação do cadastro e os 3 links
+    expect(liberado.statusCode).toBe(200);
+  });
+
   test("deve responder sem esperar o envio do e-mail, para a demora não dizer se o e-mail existe", async () => {
     const enviados: Email[] = [];
     await using testApp = await createTestApp({
@@ -525,6 +523,53 @@ describe("POST /api/auth/change-password", () => {
     });
   });
 
+  test("deve encerrar as sessões dos outros aparelhos mesmo quando o cliente pede para mantê-las", async () => {
+    await using testApp = await createTestApp();
+    const celular = await criarUsuarioConfirmado(testApp, {
+      nome: "Ana Teste",
+      email: "ana@exemplo.com",
+    });
+    const desktop = cookieDeSessao(await entrar(testApp, "ana@exemplo.com"));
+
+    const response = await testApp.app.inject({
+      method: "POST",
+      url: "/api/auth/change-password",
+      headers: { origin: testApp.baseUrl },
+      cookies: desktop,
+      payload: {
+        currentPassword: senhaDeTeste,
+        newPassword: novaSenha,
+        revokeOtherSessions: false,
+      },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(await usuarioDaSessao(testApp, celular.cookies)).toBeNull();
+  });
+
+  test("deve barrar por 5 minutos quem erra a senha atual 5 vezes seguidas", async () => {
+    pararORelogioDoSistema();
+    await using testApp = await createTestApp();
+    const { cookies } = await criarUsuarioConfirmado(testApp, {
+      nome: "Ana Teste",
+      email: "ana@exemplo.com",
+    });
+    const trocar = (atual: string) => trocarSenha(testApp, cookies, { atual, nova: novaSenha });
+
+    for (let tentativa = 1; tentativa <= 5; tentativa++) {
+      expect((await trocar("senha-errada-123")).statusCode).toBe(400);
+    }
+    const barrada = await trocar(senhaDeTeste);
+    avancarORelogioDoSistema({ minutos: 4 });
+    const aindaBarrada = await trocar(senhaDeTeste);
+    avancarORelogioDoSistema({ minutos: 1 });
+    const liberada = await trocar(senhaDeTeste);
+
+    expect(barrada.statusCode).toBe(429);
+    expect(aindaBarrada.statusCode).toBe(429);
+    expect(liberada.statusCode).toBe(200);
+  });
+
   test("deve recusar a troca com a senha atual errada, mantendo a senha", async () => {
     await using testApp = await createTestApp();
     const { cookies } = await criarUsuarioConfirmado(testApp, {
@@ -549,6 +594,7 @@ describe("POST /api/auth/change-password", () => {
     const response = await trocarSenha(testApp, {}, { atual: senhaDeTeste, nova: novaSenha });
 
     expect(response.statusCode).toBe(401);
+    expect(response.json()).toMatchObject({ code: "UNAUTHORIZED" });
     expect((await entrar(testApp, "ana@exemplo.com", senhaDeTeste)).statusCode).toBe(200);
   });
 });

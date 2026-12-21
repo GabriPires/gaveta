@@ -1,4 +1,4 @@
-import { type Cadastro, cadastroSchema, codigosDoAcesso } from "@gaveta/shared";
+import { type Cadastro, cadastroSchema, codigosDoAcesso, tamanhoDaSenha } from "@gaveta/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
@@ -111,7 +111,7 @@ export function CadastroPage() {
             {errors.senha ? (
               <FieldError errors={[errors.senha]} />
             ) : (
-              <FieldDescription>8 caracteres ou mais.</FieldDescription>
+              <FieldDescription>{tamanhoDaSenha.min} caracteres ou mais.</FieldDescription>
             )}
           </Field>
         </FieldGroup>

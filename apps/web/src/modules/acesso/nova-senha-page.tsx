@@ -1,4 +1,9 @@
-import { type NovaSenha, novaSenhaSchema } from "@gaveta/shared";
+import {
+  type NovaSenha,
+  novaSenhaSchema,
+  tamanhoDaSenha,
+  validadeDoLinkDeNovaSenha,
+} from "@gaveta/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
@@ -17,7 +22,7 @@ const botaoDeLargura = cn(buttonVariants({ size: "lg" }), "h-10 w-full");
 function mensagemDaRecusa(motivo: string): string {
   switch (motivo) {
     case "MUITAS_TENTATIVAS":
-      return "Muitas tentativas seguidas. Espere um minuto e tente de novo.";
+      return "Muitas tentativas seguidas. Espere um pouco e tente de novo.";
     case "SEM_CONEXAO":
       return "Não foi possível falar com o Gaveta. Confira a conexão e tente de novo.";
     default:
@@ -29,7 +34,7 @@ function LinkInvalido() {
   return (
     <div className="flex flex-col gap-4">
       <TituloDoEnvelope>Este link não vale mais</TituloDoEnvelope>
-      <p>Ele vale por 1 hora e funciona uma vez só.</p>
+      <p>Ele vale por {validadeDoLinkDeNovaSenha.texto} e funciona uma vez só.</p>
       <p className="text-meta text-muted-foreground">
         Peça outro link: ele chega no e-mail do seu acesso.
       </p>
@@ -96,7 +101,7 @@ function CriarNovaSenha({ token }: { token: string }) {
           {errors.senhaNova ? (
             <FieldError errors={[errors.senhaNova]} />
           ) : (
-            <FieldDescription>8 caracteres ou mais.</FieldDescription>
+            <FieldDescription>{tamanhoDaSenha.min} caracteres ou mais.</FieldDescription>
           )}
         </Field>
         <Field data-invalid={errors.confirmacao ? true : undefined}>

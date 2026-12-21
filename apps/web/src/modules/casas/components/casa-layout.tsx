@@ -1,26 +1,14 @@
 import type { Casa, CasaDaLista, Sessao } from "@gaveta/shared";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { LayoutListIcon, LogOutIcon, type LucideIcon, MailIcon, SettingsIcon } from "lucide-react";
-import { createContext, useContext, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useState } from "react";
+import { LugarDoCabecalhoDoCelular } from "@/components/celular";
 import { Datador } from "@/components/datador";
 import { Marca } from "@/components/marca";
 import { Button } from "@/components/ui/button";
 import { useSair } from "@/modules/acesso/hooks/use-sair";
 import { SeletorDeCasa } from "@/modules/casas/components/seletor-de-casa";
 import { useUsarCasa } from "@/modules/casas/hooks/use-usar-casa";
-
-/** Onde o cabeçalho próprio de uma tela entra, no celular. */
-const CabecalhoContext = createContext<HTMLElement | null>(null);
-
-/**
- * Troca o cabeçalho pardo do celular pelo da tela: em telas de detalhe e de
- * cadastro, voltar ou cancelar e o título (DESIGN.md). No desktop, não aparece.
- */
-export function CabecalhoDoCelular({ children }: { children: React.ReactNode }) {
-  const lugar = useContext(CabecalhoContext);
-  return lugar ? createPortal(children, lugar) : null;
-}
 
 function ItemDaLateral({
   icone: Icone,
@@ -133,9 +121,9 @@ export function CasaLayout({
           </span>
         </div>
       </header>
-      <CabecalhoContext value={cabecalho}>
+      <LugarDoCabecalhoDoCelular value={cabecalho}>
         <main className="min-w-0">{children}</main>
-      </CabecalhoContext>
+      </LugarDoCabecalhoDoCelular>
     </div>
   );
 }

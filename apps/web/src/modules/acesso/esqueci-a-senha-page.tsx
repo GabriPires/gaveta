@@ -1,4 +1,8 @@
-import { type PedidoDeNovaSenha, pedidoDeNovaSenhaSchema } from "@gaveta/shared";
+import {
+  type PedidoDeNovaSenha,
+  pedidoDeNovaSenhaSchema,
+  validadeDoLinkDeNovaSenha,
+} from "@gaveta/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
@@ -49,7 +53,8 @@ export function EsqueciASenhaPage() {
               uma nova senha já está lá.
             </p>
             <p className="text-meta text-muted-foreground">
-              O link vale por 1 hora e funciona uma vez só. Não achou? Olhe o spam ou{" "}
+              O link vale por {validadeDoLinkDeNovaSenha.texto} e funciona uma vez só. Não achou?
+              Olhe o spam ou{" "}
               <button type="button" className={linkDoEnvelope} onClick={() => pedido.reset()}>
                 mande de novo
               </button>

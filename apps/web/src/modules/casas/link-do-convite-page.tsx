@@ -7,6 +7,7 @@ import {
   diasDeValidadeDoConvite,
   entradaSchema,
   type Sessao,
+  tamanhoDaSenha,
 } from "@gaveta/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -225,7 +226,7 @@ function CriarAcesso({
           {errors.senha ? (
             <FieldError errors={[errors.senha]} />
           ) : (
-            <FieldDescription>8 caracteres ou mais.</FieldDescription>
+            <FieldDescription>{tamanhoDaSenha.min} caracteres ou mais.</FieldDescription>
           )}
         </Field>
       </FieldGroup>

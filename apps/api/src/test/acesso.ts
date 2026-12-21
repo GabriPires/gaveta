@@ -19,13 +19,18 @@ export function cadastrar(testApp: TestApp, { nome, email, senha = senhaDeTeste 
   });
 }
 
-/** O link do último e-mail de confirmação enviado para `email`. */
-export function linkDeConfirmacao(testApp: TestApp, email: string): URL {
+/** O link do último e-mail enviado para `email`, conferindo que o assunto é o esperado. */
+function linkDoUltimoEmail(testApp: TestApp, email: string, assunto: string): URL {
   const ultimo = testApp.envioDeEmail.enviados.findLast((enviado) => enviado.para === email);
-  expect(ultimo?.assunto).toBe("Confirme o seu e-mail no Gaveta");
+  expect(ultimo?.assunto).toBe(assunto);
   const link = ultimo?.texto.match(/https?:\/\/\S+/)?.[0];
   if (!link) throw new Error(`O e-mail para ${email} não tem link.`);
   return new URL(link);
+}
+
+/** O link do último e-mail de confirmação enviado para `email`. */
+export function linkDeConfirmacao(testApp: TestApp, email: string): URL {
+  return linkDoUltimoEmail(testApp, email, "Confirme o seu e-mail no Gaveta");
 }
 
 /** Abre o link de confirmação como a tela de confirmação do web faz: chamando a API com o token. */
@@ -58,11 +63,7 @@ export function pedirNovaSenha(testApp: TestApp, email: string) {
 
 /** O link do último e-mail de nova senha enviado para `email`. */
 export function linkDeNovaSenha(testApp: TestApp, email: string): URL {
-  const ultimo = testApp.envioDeEmail.enviados.findLast((enviado) => enviado.para === email);
-  expect(ultimo?.assunto).toBe("Crie uma nova senha no Gaveta");
-  const link = ultimo?.texto.match(/https?:\/\/\S+/)?.[0];
-  if (!link) throw new Error(`O e-mail para ${email} não tem link.`);
-  return new URL(link);
+  return linkDoUltimoEmail(testApp, email, "Crie uma nova senha no Gaveta");
 }
 
 /** Cria a nova senha pelo link, como a tela de nova senha do web faz: mandando o token à API. */

@@ -1,7 +1,5 @@
 import { createHash } from "node:crypto";
-import { Writable } from "node:stream";
 import { codigosDosConvites } from "@gaveta/shared";
-import { pino } from "pino";
 import { describe, expect, test } from "vitest";
 import { convite as tabelaDoConvite } from "#/modules/casas/repository/schema.ts";
 import { cookieDeSessao, criarUsuarioConfirmado, entrar } from "#/test/acesso.ts";
@@ -13,6 +11,7 @@ import {
   cadastrarPeloConvite,
   verConvite,
 } from "#/test/convites.ts";
+import { capturarLogs } from "#/test/logs.ts";
 import { createTestApp, type TestApp } from "#/test/test-app.ts";
 
 describe("GET /api/convites/:token", () => {
@@ -68,23 +67,16 @@ describe("GET /api/convites/:token", () => {
   });
 
   test("deve deixar o token do link fora dos logs", async () => {
-    const linhas: string[] = [];
-    const destino = new Writable({
-      write(chunk, _encoding, done) {
-        linhas.push(String(chunk));
-        done();
-      },
-    });
-    await using testApp = await createTestApp({ logger: pino({ level: "info" }, destino) });
+    const { logger, logs } = capturarLogs();
+    await using testApp = await createTestApp({ logger });
     const { token } = await anaConvidaOBruno(testApp);
 
     await verConvite(testApp, token);
     await aceitarConvite(testApp, {}, token);
 
-    const logs = linhas.join("");
-    expect(logs).toContain("/api/convites/:token");
-    expect(logs).toContain("/api/convites/:token/aceite");
-    expect(logs).not.toContain(token);
+    expect(logs()).toContain("/api/convites/:token");
+    expect(logs()).toContain("/api/convites/:token/aceite");
+    expect(logs()).not.toContain(token);
   });
 
   test("deve guardar no banco só o hash do token, e nunca o token", async () => {

@@ -90,4 +90,20 @@ describe("Preferências, em /casas/:casaId/preferencias", () => {
     expect(await screen.findByText("Repita a mesma senha.")).toBeInTheDocument();
     expect(pedidos).toEqual([]);
   });
+
+  test("deve pedir para entrar de novo quando a sessão terminou em outro aparelho", async () => {
+    apiDeCasas();
+    server.use(
+      http.post("/api/auth/change-password", () =>
+        HttpResponse.json({ code: "UNAUTHORIZED", message: "Unauthorized" }, { status: 401 }),
+      ),
+    );
+    const { user } = renderRoute(preferencias);
+
+    await trocarSenha(user, { atual: "senha-de-teste-123", nova: "nova-senha-de-teste-456" });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "A sua sessão terminou. Entre de novo para trocar a senha.",
+    );
+  });
 });

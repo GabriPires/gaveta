@@ -1,4 +1,4 @@
-import { codigosDoAcesso, tamanhoDaSenha } from "@gaveta/shared";
+import { codigosDoAcesso, tamanhoDaSenha, validadeDoLinkDeNovaSenha } from "@gaveta/shared";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
@@ -79,8 +79,7 @@ export function createAuth({
           .enviar(emailDeNovaSenha({ para: usuario.email, nome: usuario.name, link }))
           .catch((err: unknown) => logger.error({ err }, "o e-mail de nova senha não saiu"));
       },
-      // O e-mail diz que o link vale por 1 hora (email-de-nova-senha.ts).
-      resetPasswordTokenExpiresIn: segundosPorHora,
+      resetPasswordTokenExpiresIn: validadeDoLinkDeNovaSenha.horas * segundosPorHora,
       // Quem pediu a nova senha pode ter perdido o aparelho: nenhuma sessão sobrevive a ela.
       revokeSessionsOnPasswordReset: true,
     },
@@ -113,6 +112,10 @@ export function createAuth({
       customRules: {
         // Cinco tentativas de entrar; a sexta espera 5 minutos desde a última.
         "/sign-in/email": { window: 5 * 60, max: 5 },
+        // A senha atual se adivinha como a da entrada, e com a mesma espera.
+        "/change-password": { window: 5 * 60, max: 5 },
+        // Três links por minuto: ninguém enche a caixa de e-mail de outra pessoa.
+        "/request-password-reset": { window: 60, max: 3 },
       },
     },
     hooks: {
