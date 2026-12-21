@@ -11,6 +11,9 @@ export const codigosDoAcesso = {
 /** O tamanho da senha, o mesmo no formulário e no Better Auth. */
 export const tamanhoDaSenha = { min: 8, max: 128 } as const;
 
+/** Por quanto tempo vale o link de nova senha: no Better Auth, no e-mail e nas telas. */
+export const validadeDoLinkDeNovaSenha = { horas: 1, texto: "1 hora" } as const;
+
 const email = z
   .string()
   .trim()
@@ -34,6 +37,30 @@ export const senhaNovaSchema = z
 export const cadastroSchema = z.object({ nome: nomeSchema, email, senha: senhaNovaSchema });
 
 export type Cadastro = z.output<typeof cadastroSchema>;
+
+/** "Esqueci a senha": o e-mail que recebe o link para criar uma nova. */
+export const pedidoDeNovaSenhaSchema = z.object({ email });
+
+export type PedidoDeNovaSenha = z.output<typeof pedidoDeNovaSenhaSchema>;
+
+/** A senha nova vai digitada duas vezes, e as duas precisam conferir. */
+const senhaNovaRepetida = z.object({ senhaNova: senhaNovaSchema, confirmacao: z.string() });
+
+const repeticaoConfere = (dados: z.output<typeof senhaNovaRepetida>) =>
+  dados.confirmacao === dados.senhaNova;
+const repeticaoNaoConfere = { path: ["confirmacao"], message: "Repita a mesma senha." };
+
+/** A nova senha criada pelo link de "Esqueci a senha". */
+export const novaSenhaSchema = senhaNovaRepetida.refine(repeticaoConfere, repeticaoNaoConfere);
+
+export type NovaSenha = z.output<typeof novaSenhaSchema>;
+
+/** A troca da senha por quem está com a sessão aberta, informando a atual. */
+export const trocaDeSenhaSchema = senhaNovaRepetida
+  .extend({ senhaAtual: z.string().min(1, "Informe a sua senha atual.") })
+  .refine(repeticaoConfere, repeticaoNaoConfere);
+
+export type TrocaDeSenha = z.output<typeof trocaDeSenhaSchema>;
 
 /**
  * A resposta de GET /api/auth/get-session, no formato do Better Auth (ADR 0008):

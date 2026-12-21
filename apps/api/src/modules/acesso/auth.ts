@@ -1,11 +1,12 @@
-import { codigosDoAcesso, tamanhoDaSenha } from "@gaveta/shared";
+import { codigosDoAcesso, tamanhoDaSenha, validadeDoLinkDeNovaSenha } from "@gaveta/shared";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import type { Logger } from "pino";
 import type { Db } from "#/db/db.ts";
 import type { EnvioDeEmail } from "#/email/envio-de-email.ts";
 import { emailDeConfirmacao } from "#/modules/acesso/email-de-confirmacao.ts";
+import { emailDeNovaSenha } from "#/modules/acesso/email-de-nova-senha.ts";
 import {
   account,
   rateLimit,
@@ -18,7 +19,8 @@ import type {
   PedidoDeCadastro,
 } from "#/modules/acesso/use-cases/autorizar-cadastro.ts";
 
-const segundosPorDia = 24 * 60 * 60;
+const segundosPorHora = 60 * 60;
+const segundosPorDia = 24 * segundosPorHora;
 
 /**
  * O token do Convite que o cadastro pelo link manda junto, no corpo do
@@ -69,6 +71,17 @@ export function createAuth({
       requireEmailVerification: true,
       minPasswordLength: tamanhoDaSenha.min,
       maxPasswordLength: tamanhoDaSenha.max,
+      // O link abre a tela de nova senha do web, que chama a API com o token.
+      sendResetPassword: async ({ user: usuario, token }) => {
+        const link = `${baseUrl}/nova-senha?token=${encodeURIComponent(token)}`;
+        // Sem esperar o envio: a demora do SMTP diria que o e-mail existe.
+        void envioDeEmail
+          .enviar(emailDeNovaSenha({ para: usuario.email, nome: usuario.name, link }))
+          .catch((err: unknown) => logger.error({ err }, "o e-mail de nova senha não saiu"));
+      },
+      resetPasswordTokenExpiresIn: validadeDoLinkDeNovaSenha.horas * segundosPorHora,
+      // Quem pediu a nova senha pode ter perdido o aparelho: nenhuma sessão sobrevive a ela.
+      revokeSessionsOnPasswordReset: true,
     },
     emailVerification: {
       sendOnSignUp: true,
@@ -84,6 +97,9 @@ export function createAuth({
         await envioDeEmail.enviar(emailDeConfirmacao({ para: novo.email, nome: novo.name, link }));
       },
     },
+    // Como no Convite, o banco guarda só o hash dos tokens dos links: quem lê o
+    // banco não troca a senha de ninguém.
+    verification: { storeIdentifier: "hashed" },
     session: {
       expiresIn: 30 * segundosPorDia,
       // Renova a cada uso: a sessão só vence depois de 30 dias parada.
@@ -96,7 +112,20 @@ export function createAuth({
       customRules: {
         // Cinco tentativas de entrar; a sexta espera 5 minutos desde a última.
         "/sign-in/email": { window: 5 * 60, max: 5 },
+        // A senha atual se adivinha como a da entrada, e com a mesma espera.
+        "/change-password": { window: 5 * 60, max: 5 },
+        // Três links por minuto: ninguém enche a caixa de e-mail de outra pessoa.
+        "/request-password-reset": { window: 60, max: 3 },
       },
+    },
+    hooks: {
+      before: createAuthMiddleware(async (contexto) => {
+        // Trocar a senha tira o Gaveta dos outros aparelhos, peça o cliente ou não.
+        // O Better Auth recria a sessão deste aparelho, com um cookie novo.
+        if (contexto.path === "/change-password") {
+          return { context: { body: { ...contexto.body, revokeOtherSessions: true } } };
+        }
+      }),
     },
     databaseHooks: {
       user: {

@@ -55,7 +55,12 @@ export function EntradaPage({ redirect }: { redirect?: string }) {
             <FieldError errors={[errors.email]} />
           </Field>
           <Field data-invalid={errors.senha ? true : undefined}>
-            <FieldLabel htmlFor="entrada-senha">Senha</FieldLabel>
+            <div className="flex items-baseline justify-between gap-2">
+              <FieldLabel htmlFor="entrada-senha">Senha</FieldLabel>
+              <Link to="/esqueci-a-senha" className={`text-meta ${linkDoEnvelope}`}>
+                Esqueci a senha
+              </Link>
+            </div>
             <Input
               id="entrada-senha"
               type="password"

@@ -15,12 +15,12 @@ import { useForm } from "react-hook-form";
 import { motivoDaRecusa } from "@/api/client";
 import { isConviteNaoEncontrado } from "@/api/convites";
 import { Carimbo } from "@/components/carimbo";
+import { botaoDoCabecalho, CabecalhoDoCelular, rodapeDoCelular } from "@/components/celular";
 import { Dia } from "@/components/dia";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { dataCurtaDoCarimbo, dataDeQuemVe, dataDoCarimbo, horaDeQuemVe } from "@/lib/datas";
-import { CabecalhoDoCelular } from "@/modules/casas/components/casa-layout";
 import {
   useCancelarConvite,
   useConvidar,
@@ -54,13 +54,6 @@ const recusasDoConvite: Partial<Record<string, string>> = {
     "Este e-mail já tem um Convite aberto nesta Casa. Reenvie o que está na lista.",
   [codigosDosConvites.jaEMembro]: "Esta pessoa já é Membro da Casa.",
 };
-
-// No celular, a ação principal fica fixa no pé, de largura cheia (DESIGN.md).
-const rodapeDoCelular =
-  "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:border-t max-lg:bg-card max-lg:p-3";
-
-const botaoDoCabecalho =
-  "flex size-11 shrink-0 items-center justify-center rounded-sm outline-none hover:bg-sidebar-accent focus-visible:ring-3 focus-visible:ring-sidebar-ring/50 [&_svg]:size-5";
 
 function AvisoDaVista({ aviso }: { aviso: Aviso | null }) {
   if (!aviso) return null;

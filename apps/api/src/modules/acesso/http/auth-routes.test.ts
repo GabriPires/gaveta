@@ -1,18 +1,23 @@
-import { Writable } from "node:stream";
 import { codigosDoAcesso } from "@gaveta/shared";
-import { pino } from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import type { Email } from "#/email/envio-de-email.ts";
+import { verification } from "#/modules/acesso/repository/schema.ts";
 import {
   cadastrar,
   confirmarEmail,
   cookieDeSessao,
+  criarNovaSenha,
   criarUsuarioConfirmado,
   entrar,
   linkDeConfirmacao,
+  linkDeNovaSenha,
+  pedirNovaSenha,
   senhaDeTeste,
+  trocarSenha,
   usuarioDaSessao,
 } from "#/test/acesso.ts";
 import { anaConvidaOBruno, bruno, cadastrarPeloConvite } from "#/test/convites.ts";
+import { capturarLogs } from "#/test/logs.ts";
 import { createTestApp, type TestApp } from "#/test/test-app.ts";
 
 const trintaDiasEmSegundos = 30 * 24 * 60 * 60;
@@ -137,23 +142,16 @@ describe("GET /api/auth/verify-email", () => {
   });
 
   test("deve deixar o token do link fora dos logs", async () => {
-    const linhas: string[] = [];
-    const destino = new Writable({
-      write(chunk, _encoding, done) {
-        linhas.push(String(chunk));
-        done();
-      },
-    });
-    await using testApp = await createTestApp({ logger: pino({ level: "info" }, destino) });
+    const { logger, logs } = capturarLogs();
+    await using testApp = await createTestApp({ logger });
     await testApp.listaDePermitidos.adicionar("ana@exemplo.com");
     await cadastrar(testApp, { nome: "Ana Teste", email: "ana@exemplo.com" });
     const link = linkDeConfirmacao(testApp, "ana@exemplo.com");
 
     await confirmarEmail(testApp, link);
 
-    const logs = linhas.join("");
-    expect(logs).toContain("/api/auth/verify-email");
-    expect(logs).not.toContain(link.searchParams.get("token"));
+    expect(logs()).toContain("/api/auth/verify-email");
+    expect(logs()).not.toContain(link.searchParams.get("token"));
   });
 
   test("deve recusar um link com o token adulterado", async () => {
@@ -320,6 +318,284 @@ describe("POST /api/auth/sign-out", () => {
 
     expect(await usuarioDaSessao(testApp, celular.cookies)).toBeNull();
     expect(await usuarioDaSessao(testApp, desktop)).toMatchObject({ email: "ana@exemplo.com" });
+  });
+});
+
+describe("POST /api/auth/request-password-reset", () => {
+  test("deve mandar por e-mail o link para criar uma nova senha", async () => {
+    await using testApp = await createTestApp();
+    await criarUsuarioConfirmado(testApp, { nome: "Ana Teste", email: "ana@exemplo.com" });
+
+    const response = await pedirNovaSenha(testApp, "ana@exemplo.com");
+
+    expect(response.statusCode).toBe(200);
+    const link = linkDeNovaSenha(testApp, "ana@exemplo.com");
+    expect(link.origin + link.pathname).toBe("http://gaveta.test/nova-senha");
+    expect(link.searchParams.get("token")).toBeTruthy();
+  });
+
+  test("deve responder igual, exista o e-mail ou não, e mandar e-mail só para quem existe", async () => {
+    await using testApp = await createTestApp();
+    await criarUsuarioConfirmado(testApp, { nome: "Ana Teste", email: "ana@exemplo.com" });
+    const enviadosAntes = testApp.envioDeEmail.enviados.length;
+
+    const existente = await pedirNovaSenha(testApp, "ana@exemplo.com");
+    const desconhecido = await pedirNovaSenha(testApp, "bruno@exemplo.com");
+
+    expect(desconhecido.statusCode).toBe(existente.statusCode);
+    expect(desconhecido.json()).toEqual(existente.json());
+    expect(testApp.envioDeEmail.enviados.slice(enviadosAntes).map((e) => e.para)).toEqual([
+      "ana@exemplo.com",
+    ]);
+  });
+
+  test("deve guardar no banco só o hash do token do link, para quem lê o banco não trocar a senha", async () => {
+    await using testApp = await createTestApp();
+    await criarUsuarioConfirmado(testApp, { nome: "Ana Teste", email: "ana@exemplo.com" });
+
+    await pedirNovaSenha(testApp, "ana@exemplo.com");
+
+    const token = linkDeNovaSenha(testApp, "ana@exemplo.com").searchParams.get("token") ?? "";
+    const guardados = await testApp.db.select().from(verification);
+    expect(guardados).toHaveLength(1);
+    expect(JSON.stringify(guardados)).not.toContain(token);
+  });
+
+  test("deve barrar por 1 minuto quem pede o link 3 vezes seguidas, sem mandar mais e-mails", async () => {
+    pararORelogioDoSistema();
+    await using testApp = await createTestApp();
+    await criarUsuarioConfirmado(testApp, { nome: "Ana Teste", email: "ana@exemplo.com" });
+
+    for (let pedido = 1; pedido <= 3; pedido++) {
+      expect((await pedirNovaSenha(testApp, "ana@exemplo.com")).statusCode).toBe(200);
+    }
+    const barrado = await pedirNovaSenha(testApp, "ana@exemplo.com");
+    const emailsAteAqui = testApp.envioDeEmail.enviados.length;
+    avancarORelogioDoSistema({ minutos: 1 });
+    const liberado = await pedirNovaSenha(testApp, "ana@exemplo.com");
+
+    expect(barrado.statusCode).toBe(429);
+    expect(emailsAteAqui).toBe(4); // a confirmação do cadastro e os 3 links
+    expect(liberado.statusCode).toBe(200);
+  });
+
+  test("deve responder sem esperar o envio do e-mail, para a demora não dizer se o e-mail existe", async () => {
+    const enviados: Email[] = [];
+    await using testApp = await createTestApp({
+      envioDeEmail: {
+        enviados,
+        // Um SMTP que nunca responde ao e-mail de nova senha.
+        enviar: async (email) => {
+          enviados.push(email);
+          if (email.assunto === "Crie uma nova senha no Gaveta") await new Promise(() => {});
+        },
+      },
+    });
+    await criarUsuarioConfirmado(testApp, { nome: "Ana Teste", email: "ana@exemplo.com" });
+
+    const response = await pedirNovaSenha(testApp, "ana@exemplo.com");
+
+    expect(response.statusCode).toBe(200);
+    expect(linkDeNovaSenha(testApp, "ana@exemplo.com").pathname).toBe("/nova-senha");
+  });
+
+  test("deve responder igual quando o e-mail não sai, e registrar a falha nos logs", async () => {
+    const { logger, logs } = capturarLogs();
+    await using testApp = await createTestApp({
+      logger,
+      envioDeEmail: {
+        enviados: [],
+        enviar: async (email) => {
+          if (email.assunto === "Crie uma nova senha no Gaveta") throw new Error("SMTP fora do ar");
+        },
+      },
+    });
+    await testApp.listaDePermitidos.adicionar("ana@exemplo.com");
+    await cadastrar(testApp, { nome: "Ana Teste", email: "ana@exemplo.com" });
+    const desconhecido = await pedirNovaSenha(testApp, "bruno@exemplo.com");
+
+    const response = await pedirNovaSenha(testApp, "ana@exemplo.com");
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual(desconhecido.json());
+    await vi.waitFor(() => expect(logs()).toContain("SMTP fora do ar"));
+  });
+});
+
+describe("POST /api/auth/reset-password", () => {
+  const novaSenha = "nova-senha-de-teste-456";
+
+  test("deve trocar a senha pelo link do e-mail: a nova passa a entrar, e a antiga não", async () => {
+    await using testApp = await createTestApp();
+    await criarUsuarioConfirmado(testApp, { nome: "Ana Teste", email: "ana@exemplo.com" });
+    await pedirNovaSenha(testApp, "ana@exemplo.com");
+
+    const response = await criarNovaSenha(
+      testApp,
+      linkDeNovaSenha(testApp, "ana@exemplo.com"),
+      novaSenha,
+    );
+
+    expect(response.statusCode).toBe(200);
+    expect((await entrar(testApp, "ana@exemplo.com", novaSenha)).statusCode).toBe(200);
+    expect((await entrar(testApp, "ana@exemplo.com", senhaDeTeste)).statusCode).toBe(401);
+  });
+
+  test("deve encerrar as sessões do Usuário em todos os aparelhos", async () => {
+    await using testApp = await createTestApp();
+    const celular = await criarUsuarioConfirmado(testApp, {
+      nome: "Ana Teste",
+      email: "ana@exemplo.com",
+    });
+    const desktop = cookieDeSessao(await entrar(testApp, "ana@exemplo.com"));
+    await pedirNovaSenha(testApp, "ana@exemplo.com");
+
+    await criarNovaSenha(testApp, linkDeNovaSenha(testApp, "ana@exemplo.com"), novaSenha);
+
+    expect(await usuarioDaSessao(testApp, celular.cookies)).toBeNull();
+    expect(await usuarioDaSessao(testApp, desktop)).toBeNull();
+  });
+
+  test("deve recusar o link usado de novo", async () => {
+    await using testApp = await createTestApp();
+    await criarUsuarioConfirmado(testApp, { nome: "Ana Teste", email: "ana@exemplo.com" });
+    await pedirNovaSenha(testApp, "ana@exemplo.com");
+    const link = linkDeNovaSenha(testApp, "ana@exemplo.com");
+    await criarNovaSenha(testApp, link, novaSenha);
+
+    const response = await criarNovaSenha(testApp, link, "outra-senha-de-teste-789");
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: "INVALID_TOKEN" });
+    expect((await entrar(testApp, "ana@exemplo.com", novaSenha)).statusCode).toBe(200);
+  });
+
+  test("deve recusar o link depois de 1 hora, mantendo a senha antiga", async () => {
+    pararORelogioDoSistema();
+    await using testApp = await createTestApp();
+    await criarUsuarioConfirmado(testApp, { nome: "Ana Teste", email: "ana@exemplo.com" });
+    await pedirNovaSenha(testApp, "ana@exemplo.com");
+    avancarORelogioDoSistema({ minutos: 61 });
+
+    const response = await criarNovaSenha(
+      testApp,
+      linkDeNovaSenha(testApp, "ana@exemplo.com"),
+      novaSenha,
+    );
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: "INVALID_TOKEN" });
+    expect((await entrar(testApp, "ana@exemplo.com", senhaDeTeste)).statusCode).toBe(200);
+  });
+});
+
+describe("POST /api/auth/change-password", () => {
+  const novaSenha = "nova-senha-de-teste-456";
+
+  test("deve trocar a senha informando a atual: a nova passa a entrar, e a antiga não", async () => {
+    await using testApp = await createTestApp();
+    const { cookies } = await criarUsuarioConfirmado(testApp, {
+      nome: "Ana Teste",
+      email: "ana@exemplo.com",
+    });
+
+    const response = await trocarSenha(testApp, cookies, { atual: senhaDeTeste, nova: novaSenha });
+
+    expect(response.statusCode).toBe(200);
+    expect((await entrar(testApp, "ana@exemplo.com", novaSenha)).statusCode).toBe(200);
+    expect((await entrar(testApp, "ana@exemplo.com", senhaDeTeste)).statusCode).toBe(401);
+  });
+
+  test("deve encerrar as sessões dos outros aparelhos e manter este conectado", async () => {
+    await using testApp = await createTestApp();
+    const celular = await criarUsuarioConfirmado(testApp, {
+      nome: "Ana Teste",
+      email: "ana@exemplo.com",
+    });
+    const desktop = cookieDeSessao(await entrar(testApp, "ana@exemplo.com"));
+
+    const response = await trocarSenha(testApp, desktop, { atual: senhaDeTeste, nova: novaSenha });
+
+    expect(response.statusCode).toBe(200);
+    expect(await usuarioDaSessao(testApp, celular.cookies)).toBeNull();
+    expect(await usuarioDaSessao(testApp, cookieDeSessao(response))).toMatchObject({
+      email: "ana@exemplo.com",
+    });
+  });
+
+  test("deve encerrar as sessões dos outros aparelhos mesmo quando o cliente pede para mantê-las", async () => {
+    await using testApp = await createTestApp();
+    const celular = await criarUsuarioConfirmado(testApp, {
+      nome: "Ana Teste",
+      email: "ana@exemplo.com",
+    });
+    const desktop = cookieDeSessao(await entrar(testApp, "ana@exemplo.com"));
+
+    const response = await testApp.app.inject({
+      method: "POST",
+      url: "/api/auth/change-password",
+      headers: { origin: testApp.baseUrl },
+      cookies: desktop,
+      payload: {
+        currentPassword: senhaDeTeste,
+        newPassword: novaSenha,
+        revokeOtherSessions: false,
+      },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(await usuarioDaSessao(testApp, celular.cookies)).toBeNull();
+  });
+
+  test("deve barrar por 5 minutos quem erra a senha atual 5 vezes seguidas", async () => {
+    pararORelogioDoSistema();
+    await using testApp = await createTestApp();
+    const { cookies } = await criarUsuarioConfirmado(testApp, {
+      nome: "Ana Teste",
+      email: "ana@exemplo.com",
+    });
+    const trocar = (atual: string) => trocarSenha(testApp, cookies, { atual, nova: novaSenha });
+
+    for (let tentativa = 1; tentativa <= 5; tentativa++) {
+      expect((await trocar("senha-errada-123")).statusCode).toBe(400);
+    }
+    const barrada = await trocar(senhaDeTeste);
+    avancarORelogioDoSistema({ minutos: 4 });
+    const aindaBarrada = await trocar(senhaDeTeste);
+    avancarORelogioDoSistema({ minutos: 1 });
+    const liberada = await trocar(senhaDeTeste);
+
+    expect(barrada.statusCode).toBe(429);
+    expect(aindaBarrada.statusCode).toBe(429);
+    expect(liberada.statusCode).toBe(200);
+  });
+
+  test("deve recusar a troca com a senha atual errada, mantendo a senha", async () => {
+    await using testApp = await createTestApp();
+    const { cookies } = await criarUsuarioConfirmado(testApp, {
+      nome: "Ana Teste",
+      email: "ana@exemplo.com",
+    });
+
+    const response = await trocarSenha(testApp, cookies, {
+      atual: "senha-errada-123",
+      nova: novaSenha,
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: "INVALID_PASSWORD" });
+    expect((await entrar(testApp, "ana@exemplo.com", senhaDeTeste)).statusCode).toBe(200);
+  });
+
+  test("deve recusar a troca sem sessão", async () => {
+    await using testApp = await createTestApp();
+    await criarUsuarioConfirmado(testApp, { nome: "Ana Teste", email: "ana@exemplo.com" });
+
+    const response = await trocarSenha(testApp, {}, { atual: senhaDeTeste, nova: novaSenha });
+
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toMatchObject({ code: "UNAUTHORIZED" });
+    expect((await entrar(testApp, "ana@exemplo.com", senhaDeTeste)).statusCode).toBe(200);
   });
 });
 
