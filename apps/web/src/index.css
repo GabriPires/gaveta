@@ -261,7 +261,9 @@
     [data-slot="input"],
     [data-slot="native-select"],
     [data-slot="select-trigger"],
-    [data-slot="tabs-list"]
+    [data-slot="tabs-list"],
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-radio-item"]
   ) {
     min-height: var(--touch-target);
   }

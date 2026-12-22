@@ -298,7 +298,7 @@ Controles do shadcn sem customização de forma, pesando pela cor.
 ### Inputs / Fields
 - **Style:** fio de campo de 1px, fundo transparente sobre a folha, cantos de 4px, 2.25–2.5rem de altura no desktop. Valores em reais alinham à direita, com a moeda no rótulo ("Valor pago (R$)").
 - **Focus:** borda no violeta de foco e anel de 3px a 50%.
-- **Toque:** em `(pointer: coarse)`, campos, selects e área de texto vão a 16px (o navegador do celular não amplia ao focar), e botões, campos, alternâncias e a barra de abas têm no mínimo 2.75rem (`--touch-target`; num controle próprio, `min-h-touch-target`). Caixas de seleção, rádios e chaves ganham o alvo pelo rótulo, que também é clicável. A regra fica fora das camadas do CSS, para vencer o `text-sm` dos componentes do shadcn.
+- **Toque:** em `(pointer: coarse)`, campos, selects e área de texto vão a 16px (o navegador do celular não amplia ao focar), e botões (também os links com cara de botão, pelo `LinkBotao`), campos, alternâncias, itens de menu e a barra de abas têm no mínimo 2.75rem (`--touch-target`; num controle próprio, `min-h-touch-target`). Caixas de seleção, rádios e chaves ganham o alvo pelo rótulo, que também é clicável. A regra fica fora das camadas do CSS, para vencer o `text-sm` dos componentes do shadcn.
 - **Anexar:** área de 5rem de altura com contorno tracejado no fio de campo, ícone de clipe e "Anexar foto ou PDF"; no hover, o contorno e o texto ficam violeta.
 - **Alternância:** grupos de alternância de contorno, colados (sem espaço), com o pressionado em violeta lavado.
 

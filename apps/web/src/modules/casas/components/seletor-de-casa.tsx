@@ -31,7 +31,7 @@ export function SeletorDeCasa({
   const navigate = useNavigate();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="-mx-2 flex min-w-0 items-center gap-1.5 rounded-sm px-2 py-1 text-left text-[1.05rem] font-[650] outline-none hover:bg-sidebar-accent focus-visible:ring-3 focus-visible:ring-sidebar-ring/50 data-popup-open:bg-sidebar-accent lg:text-[0.95rem]">
+      <DropdownMenuTrigger className="-mx-2 flex min-w-0 items-center gap-1.5 rounded-sm px-2 py-1 pointer-coarse:min-h-touch-target text-left text-[1.05rem] font-[650] outline-none hover:bg-sidebar-accent focus-visible:ring-3 focus-visible:ring-sidebar-ring/50 data-popup-open:bg-sidebar-accent lg:text-[0.95rem]">
         <span className="truncate">{casa.nome}</span>
         <ChevronsUpDownIcon className="size-4 shrink-0 opacity-70" />
       </DropdownMenuTrigger>
