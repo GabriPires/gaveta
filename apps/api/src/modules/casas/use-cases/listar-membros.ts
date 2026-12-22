@@ -1,6 +1,5 @@
 import type { CasasRepository, Membro } from "#/modules/casas/repository/casas-repository.ts";
-
-const porNome = new Intl.Collator("pt-BR", { sensitivity: "base" });
+import { porNome } from "#/texto/por-nome.ts";
 
 export function makeListarMembros({ casas }: { casas: CasasRepository }) {
   /** Os Membros da Casa: os Administradores primeiro, cada grupo pelo nome. */
