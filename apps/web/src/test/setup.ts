@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll } from "vitest";
+import { esperarPedidosPendentes } from "@/test/pedidos-pendentes";
 import { server } from "@/test/server";
 
 // O jsdom não implementa a rolagem, que o roteador usa a cada navegação.
@@ -11,8 +12,12 @@ window.scrollTo = () => {};
 configure({ asyncUtilTimeout: 4_000 });
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
-afterEach(() => {
+afterEach(async () => {
   cleanup();
-  server.resetHandlers();
+  try {
+    await esperarPedidosPendentes();
+  } finally {
+    server.resetHandlers();
+  }
 });
 afterAll(() => server.close());
