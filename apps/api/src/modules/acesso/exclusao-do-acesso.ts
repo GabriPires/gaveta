@@ -2,7 +2,7 @@ import { codigosDoAcesso, codigosDosMembros, exclusaoDoAcessoSchema } from "@gav
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthEndpoint, sensitiveSessionMiddleware } from "better-auth/api";
 import { deleteSessionCookie } from "better-auth/cookies";
-import type { makeSairDasCasas } from "#/modules/casas/use-cases/sair-das-casas.ts";
+import type { CasasRepository } from "#/modules/casas/repository/casas-repository.ts";
 
 /** Onde a exclusão do acesso responde, dentro do Better Auth, com o limite de tentativas dele. */
 export const caminhoDaExclusao = "/excluir-acesso";
@@ -21,11 +21,10 @@ const recusas = {
 /**
  * A exclusão do acesso pelo próprio Usuário. É um endpoint nosso no Better Auth
  * (ADR 0008), porque a rota de exclusão dele não leva a confirmação das Casas.
- * Confere a senha, tira o Usuário das Casas e só então apaga o Usuário, com as
- * sessões dele em todos os aparelhos. Se algo falhar no meio, ele continua com
- * o acesso e pode pedir de novo.
+ * Confere a senha e exclui o Usuário e as participações dele de uma vez só: se
+ * algo falhar, nada mudou, e ele pode pedir de novo.
  */
-export function exclusaoDoAcesso(sairDasCasas: ReturnType<typeof makeSairDasCasas>) {
+export function exclusaoDoAcesso(casas: CasasRepository) {
   return {
     id: "exclusao-do-acesso",
     endpoints: {
@@ -46,10 +45,9 @@ export function exclusaoDoAcesso(sairDasCasas: ReturnType<typeof makeSairDasCasa
             });
           }
 
-          const saida = await sairDasCasas({ usuarioId, casasConfirmadas });
-          if (saida !== "saiu") throw new APIError("CONFLICT", recusas[saida]);
+          const fim = await casas.excluirUsuario({ usuarioId, casasConfirmadas });
+          if (fim !== "excluido") throw new APIError("CONFLICT", recusas[fim]);
 
-          await internalAdapter.deleteUser(usuarioId);
           deleteSessionCookie(contexto);
           return contexto.json({ success: true });
         },

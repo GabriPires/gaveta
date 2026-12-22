@@ -103,6 +103,13 @@ export function createConvitesDrizzle(db: Db): ConvitesRepository {
         },
         aceitar: (tokenHash, usuarioId, aceitoEm) =>
           db.transaction(async (tx) => {
+            // Primeiro a Casa, na ordem de quem a exclui: ao contrário, um pedido esperaria o outro.
+            const [existente] = await tx
+              .select({ id: casa.id })
+              .from(casa)
+              .where(eq(casa.id, casaId))
+              .for("key share");
+            if (!existente) return false;
             const aceitos = await tx
               .update(convite)
               .set({ aceitoEm: paraData(aceitoEm) })

@@ -7,6 +7,7 @@ import { EnvelopeAberto, linkDoEnvelope, TituloDoEnvelope } from "@/components/e
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { ExclusaoDoAcesso } from "@/modules/acesso/components/exclusao-do-acesso";
 import { useSair } from "@/modules/acesso/hooks/use-sair";
 import { useCriarCasa } from "@/modules/casas/hooks/use-criar-casa";
 
@@ -18,7 +19,9 @@ function mensagemDaRecusa(motivo: string): string {
 
 /**
  * Criar uma Casa, no Envelope aberto (a variante A do ticket #7). Quem ainda
- * não tem Casa chega aqui para criar a primeira; quem já tem pode voltar.
+ * não tem Casa chega aqui para criar a primeira, e também sai ou exclui o acesso
+ * por aqui, porque as Preferências ficam dentro de uma Casa; quem já tem pode
+ * voltar.
  */
 export function CriarCasaPage({ voltarPara }: { voltarPara?: CasaDaLista }) {
   const navigate = useNavigate();
@@ -88,6 +91,26 @@ export function CriarCasaPage({ voltarPara }: { voltarPara?: CasaDaLista }) {
           </p>
         )}
       </form>
+      {/* Quem está numa Casa exclui o acesso pelas Preferências, que ficam dentro dela. */}
+      {!voltarPara && (
+        <section
+          aria-labelledby="titulo-exclusao"
+          className="mt-8 flex flex-col gap-4 border-t pt-6"
+        >
+          <div className="flex flex-col gap-1.5">
+            <h2 id="titulo-exclusao" className="text-title">
+              Excluir o acesso
+            </h2>
+            <p className="text-meta text-muted-foreground">
+              O seu e-mail e a sua senha são apagados. Os registros que você criou continuam nas
+              Casas de que você saiu, com o seu nome.
+            </p>
+          </div>
+          <div>
+            <ExclusaoDoAcesso />
+          </div>
+        </section>
+      )}
     </EnvelopeAberto>
   );
 }

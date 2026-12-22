@@ -3,8 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeftIcon } from "lucide-react";
 import { botaoDoCabecalho, CabecalhoDoCelular } from "@/components/celular";
 import { Secao } from "@/components/secao";
-import { FormularioDaCasa } from "@/modules/casas/components/dados-da-casa";
 import { ExclusaoDaCasa } from "@/modules/casas/components/exclusao-da-casa";
+import { FormularioDaCasa } from "@/modules/casas/components/formulario-da-casa";
 import { MembrosDaCasa } from "@/modules/casas/components/membros-da-casa";
 import { SaidaDaCasa } from "@/modules/casas/components/saida-da-casa";
 

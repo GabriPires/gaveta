@@ -1,10 +1,10 @@
 import type { SituacaoDaSaida } from "@gaveta/shared";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "#/db/db.ts";
 import { user } from "#/modules/acesso/repository/schema.ts";
 import type { CasasRepository } from "#/modules/casas/repository/casas-repository.ts";
 import { casa, membro, ultimaCasa } from "#/modules/casas/repository/schema.ts";
-import { situacaoDaSaida } from "#/modules/casas/situacao-da-saida.ts";
+import { recusaDaSaida, situacaoDaSaida } from "#/modules/casas/situacao-da-saida.ts";
 
 const colunasDaCasa = { id: casa.id, nome: casa.nome, fuso: casa.fuso };
 const casaDoMembro = { ...colunasDaCasa, papel: membro.papel };
@@ -46,6 +46,44 @@ export function createCasasDrizzle(db: Db): CasasRepository {
       ]);
       return { casas, ultimaCasaId: ultima?.casaId ?? null };
     },
+    excluirUsuario: ({ usuarioId, casasConfirmadas }) =>
+      db.transaction(async (tx) => {
+        // Com o Usuário travado, ele não entra em outra Casa; com as Casas travadas, ninguém entra
+        // nelas, sai ou muda de papel. O que se confere abaixo vale até o fim da transação.
+        await tx.select({ id: user.id }).from(user).where(eq(user.id, usuarioId)).for("update");
+        const casasDele = tx
+          .select({ casaId: membro.casaId })
+          .from(membro)
+          .where(eq(membro.usuarioId, usuarioId));
+        await tx
+          .select({ id: casa.id })
+          .from(casa)
+          .where(inArray(casa.id, casasDele))
+          .orderBy(casa.id)
+          .for("update");
+        const membros = await tx
+          .select({ casaId: membro.casaId, usuarioId: membro.usuarioId, papel: membro.papel })
+          .from(membro)
+          .where(inArray(membro.casaId, casasDele));
+
+        const saidas = [...Map.groupBy(membros, (linha) => linha.casaId)].map(
+          ([casaId, daCasa]) => ({ casaId, situacao: situacaoDaSaida(daCasa, usuarioId) }),
+        );
+        const recusa = recusaDaSaida(saidas, casasConfirmadas);
+        if (recusa) return recusa;
+
+        const sozinho = saidas.filter(({ situacao }) => situacao === "sozinho");
+        await tx.delete(casa).where(
+          inArray(
+            casa.id,
+            sozinho.map(({ casaId }) => casaId),
+          ),
+        );
+        // As participações, a senha e as sessões vão junto pelas chaves estrangeiras. Na autoria dos
+        // registros e dos Convites, o id fica nulo e o nome continua (ADR 0014).
+        await tx.delete(user).where(eq(user.id, usuarioId));
+        return "excluido";
+      }),
     forCasa: (casaId) => {
       const participacao = (usuarioId: string) =>
         and(eq(membro.casaId, casaId), eq(membro.usuarioId, usuarioId));
@@ -67,15 +105,6 @@ export function createCasasDrizzle(db: Db): CasasRepository {
             .where(eq(membro.casaId, casaId));
           return mudar(tx, situacaoDaSaida(membros, usuarioId));
         });
-
-      /** Tudo o que é da Casa vai junto pelas chaves estrangeiras (on delete cascade). */
-      const excluir = async (conexao: Db | Transacao) => {
-        const excluidas = await conexao
-          .delete(casa)
-          .where(eq(casa.id, casaId))
-          .returning({ id: casa.id });
-        return excluidas.length > 0;
-      };
 
       return {
         doMembro: async (usuarioId) => {
@@ -135,9 +164,14 @@ export function createCasasDrizzle(db: Db): CasasRepository {
             .returning(colunasDaCasa);
           return editada ?? null;
         },
-        excluir: () => excluir(db),
-        excluirSeSozinho: (usuarioId) =>
-          comASaidaDe(usuarioId, async (tx, situacao) => situacao === "sozinho" && excluir(tx)),
+        excluir: async () => {
+          // Tudo o que é da Casa vai junto pelas chaves estrangeiras (on delete cascade).
+          const excluidas = await db
+            .delete(casa)
+            .where(eq(casa.id, casaId))
+            .returning({ id: casa.id });
+          return excluidas.length > 0;
+        },
       };
     },
   };

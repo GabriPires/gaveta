@@ -24,7 +24,8 @@ import { mensagemDaRecusa } from "@/modules/acesso/recusa-da-senha";
 
 type SaidaDaCasa = RespostaExclusaoDoAcesso["casas"][number];
 
-const casasMudaram: string[] = [
+/** As recusas de quem conferiu uma lista de Casas que já não é a de agora. */
+const recusasPorCasas: string[] = [
   codigosDosMembros.ultimoAdministrador,
   codigosDoAcesso.casasPorConfirmar,
 ];
@@ -78,7 +79,7 @@ function CasaQueContinua({ casa }: { casa: SaidaDaCasa }) {
             params={{ casaId: casa.id }}
             className={cn(
               buttonVariants({ variant: "link" }),
-              "h-auto max-w-full px-0 py-1 text-left whitespace-normal",
+              "h-auto max-w-full px-0 py-1 text-left whitespace-normal pointer-coarse:min-h-touch-target",
             )}
           >
             Abrir os Membros de {casa.nome}
@@ -161,7 +162,7 @@ function Conferencia({ casas, onCancelar }: { casas: SaidaDaCasa[]; onCancelar: 
       </Field>
       {motivo && motivo !== "INVALID_PASSWORD" && (
         <p role="alert" className="text-meta text-destructive">
-          {casasMudaram.includes(motivo)
+          {recusasPorCasas.includes(motivo)
             ? "As suas Casas mudaram. Confira a lista de novo."
             : mensagemDaRecusa(motivo, "excluir o acesso")}
         </p>

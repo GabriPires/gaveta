@@ -37,11 +37,6 @@ export async function sairDaCasa(casaId: string): Promise<void> {
   await api.delete(`${daCasa(casaId)}/participacao`);
 }
 
-/** O Usuário não é mais Membro desta Casa: saiu ou foi removido por outro caminho. */
-export function isMembroNaoEncontrado(error: unknown): boolean {
-  return motivoDaRecusa(error) === codigosDosMembros.membroNaoEncontrado;
-}
-
 /** O pedido deixaria a Casa sem Administrador. */
 export function isUltimoAdministrador(error: unknown): boolean {
   return motivoDaRecusa(error) === codigosDosMembros.ultimoAdministrador;

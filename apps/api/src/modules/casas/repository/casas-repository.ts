@@ -1,4 +1,5 @@
 import type { DadosDaCasa, Papel } from "@gaveta/shared";
+import type { RecusaDaSaida } from "#/modules/casas/situacao-da-saida.ts";
 
 export interface Casa {
   /** Um UUID. */
@@ -42,14 +43,27 @@ export interface CasasDoUsuario {
   ultimaCasaId: string | null;
 }
 
+export interface ExclusaoDoUsuario {
+  usuarioId: string;
+  /** As Casas que o Usuário aceitou perder junto, por estar sozinho nelas. */
+  casasConfirmadas: string[];
+}
+
 /**
- * A porta das Casas e dos seus Membros. Criar uma Casa e listar as de um
- * Usuário atravessam Casas; o resto nasce preso a uma Casa, por `forCasa`
- * (ADR 0007).
+ * A porta das Casas e dos seus Membros. Criar uma Casa, listar as de um Usuário
+ * e excluir o Usuário atravessam Casas; o resto nasce preso a uma Casa, por
+ * `forCasa` (ADR 0007).
  */
 export interface CasasRepository {
   criar(nova: NovaCasa): Promise<Casa>;
   doUsuario(usuarioId: string): Promise<CasasDoUsuario>;
+  /**
+   * Exclui o Usuário, com a senha e as sessões dele: ele sai de todas as Casas,
+   * os registros que criou ficam com o nome dele, e as Casas em que está sozinho
+   * são excluídas. Tudo ou nada, mesmo com pedidos ao mesmo tempo: na recusa,
+   * nenhuma Casa mudou.
+   */
+  excluirUsuario(exclusao: ExclusaoDoUsuario): Promise<"excluido" | RecusaDaSaida>;
   forCasa(casaId: string): CasaRepository;
 }
 
@@ -82,10 +96,4 @@ export interface CasaRepository {
    * registros. `false` quando ela não existe mais.
    */
   excluir(): Promise<boolean>;
-  /**
-   * Exclui a Casa se o Usuário é o único Membro dela. `false`, sem mudar nada,
-   * quando há outros Membros (mesmo que tenham acabado de entrar) ou ele não é
-   * um deles.
-   */
-  excluirSeSozinho(usuarioId: string): Promise<boolean>;
 }

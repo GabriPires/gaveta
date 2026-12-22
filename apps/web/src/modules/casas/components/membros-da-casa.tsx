@@ -74,7 +74,7 @@ function AcoesDoMembro({
 
 function ConviteNaLista({ casaId, convite }: { casaId: string; convite: Convite }) {
   return (
-    <li className="flex items-center gap-3 border-b px-4 py-3 last:border-0">
+    <li className="flex items-center gap-3 border-b px-4 py-3 last:border-0 max-lg:py-3.5">
       <span
         aria-hidden
         className="size-8 shrink-0 rounded-full border border-dashed border-input"
@@ -90,7 +90,10 @@ function ConviteNaLista({ casaId, convite }: { casaId: string; convite: Convite 
         params={{ casaId }}
         search={{ convite: convite.id }}
         aria-label={`Ver Convite de ${convite.email}`}
-        className={cn(buttonVariants({ variant: "link" }), "shrink-0 px-0")}
+        className={cn(
+          buttonVariants({ variant: "link" }),
+          "shrink-0 px-0 pointer-coarse:min-h-touch-target",
+        )}
       >
         Ver Convite
       </Link>
@@ -157,7 +160,7 @@ export function MembrosDaCasa({
           return (
             <li
               key={membro.usuarioId}
-              className="flex flex-col gap-3 border-b px-4 py-3 last:border-0"
+              className="flex flex-col gap-3 border-b px-4 py-3 last:border-0 max-lg:py-3.5"
             >
               <div className="flex min-h-10 items-center gap-3">
                 <span

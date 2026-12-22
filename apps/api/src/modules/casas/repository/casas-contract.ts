@@ -243,18 +243,71 @@ export function testarCasasRepository(adaptador: string, criar: () => Promise<Re
       expect(await casa.editar({ nome: "Casa do Mato", fuso: "America/Manaus" })).toBeNull();
     });
 
-    test("deve excluir a Casa de quem está sozinho nela, e só essa", async () => {
+    test("deve excluir o Usuário, que sai das Casas com outros Membros e leva as confirmadas em que está sozinho", async () => {
+      await using teste = await criar();
+      const { ana, bruno, casaId, casa } = await criarCasaComBruno(teste);
+      const sitio = await teste.repository.criar(novaCasa("Sítio", bruno));
+
+      expect(
+        await teste.repository.excluirUsuario({ usuarioId: bruno, casasConfirmadas: [sitio.id] }),
+      ).toBe("excluido");
+
+      expect(await papeisDa(casa)).toEqual({ [ana]: "administrador" });
+      expect((await teste.repository.doUsuario(bruno)).casas).toEqual([]);
+      expect(await teste.repository.forCasa(sitio.id).excluir()).toBe(false);
+      expect(await teste.repository.forCasa(casaId).doMembro(ana)).not.toBeNull();
+    });
+
+    test("deve excluir o Usuário que não está em nenhuma Casa", async () => {
+      await using teste = await criar();
+      const ana = await teste.criarUsuario("Ana Teste");
+
+      expect(await teste.repository.excluirUsuario({ usuarioId: ana, casasConfirmadas: [] })).toBe(
+        "excluido",
+      );
+    });
+
+    test("deve recusar excluir o Usuário, sem mudar nada, enquanto uma Casa a excluir não for confirmada", async () => {
       await using teste = await criar();
       const { ana, bruno, casa } = await criarCasaComBruno(teste);
+      const sitio = await teste.repository.criar(novaCasa("Sítio", bruno));
+      const garagem = await teste.repository.criar(novaCasa("Garagem", bruno));
 
-      expect(await casa.excluirSeSozinho(ana)).toBe(false);
-      expect(await casa.excluirSeSozinho(bruno)).toBe(false);
+      expect(
+        await teste.repository.excluirUsuario({ usuarioId: bruno, casasConfirmadas: [sitio.id] }),
+      ).toBe("casas-por-confirmar");
+
       expect(await papeisDa(casa)).toEqual({ [ana]: "administrador", [bruno]: "membro" });
+      for (const { id } of [sitio, garagem]) {
+        expect(await papeisDa(teste.repository.forCasa(id))).toEqual({ [bruno]: "administrador" });
+      }
+    });
 
-      await casa.removerMembro(bruno);
-      expect(await casa.excluirSeSozinho(bruno)).toBe(false);
-      expect(await casa.excluirSeSozinho(ana)).toBe(true);
-      expect(await casa.doMembro(ana)).toBeNull();
+    test("deve recusar excluir o último Administrador de uma Casa com outros Membros, sem mudar nada", async () => {
+      await using teste = await criar();
+      const { ana, bruno, casa } = await criarCasaComBruno(teste);
+      const sitio = await teste.repository.criar(novaCasa("Sítio", ana));
+
+      expect(
+        await teste.repository.excluirUsuario({ usuarioId: ana, casasConfirmadas: [sitio.id] }),
+      ).toBe("ultimo-administrador");
+
+      expect(await papeisDa(casa)).toEqual({ [ana]: "administrador", [bruno]: "membro" });
+      expect(await papeisDa(teste.repository.forCasa(sitio.id))).toEqual({
+        [ana]: "administrador",
+      });
+    });
+
+    test("deve deixar intocada a Casa de outra pessoa, mesmo confirmada ao excluir o Usuário", async () => {
+      await using teste = await criar();
+      const { ana, bruno, casaId, casa } = await criarCasaComBruno(teste);
+      const carla = await teste.criarUsuario("Carla Teste", "carla@exemplo.com");
+
+      expect(
+        await teste.repository.excluirUsuario({ usuarioId: carla, casasConfirmadas: [casaId] }),
+      ).toBe("excluido");
+
+      expect(await papeisDa(casa)).toEqual({ [ana]: "administrador", [bruno]: "membro" });
     });
   });
 }

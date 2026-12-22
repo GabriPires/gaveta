@@ -62,11 +62,36 @@ describe("criar Casa, em /casas/nova", () => {
     expect(sessao).toBeNull();
   });
 
+  test("deve deixar quem não tem nenhuma Casa excluir o acesso", async () => {
+    apiDeCasas({ casas: [] });
+    let sessao: RespostaSessao = sessaoDaAna;
+    const pedidos: unknown[] = [];
+    server.use(
+      http.get("/api/auth/get-session", () => HttpResponse.json(sessao)),
+      http.get("/api/acesso/exclusao", () => HttpResponse.json({ casas: [] })),
+      http.post("/api/auth/excluir-acesso", async ({ request }) => {
+        pedidos.push(await request.json());
+        sessao = null;
+        return HttpResponse.json({ success: true });
+      }),
+    );
+    const { user } = renderRoute("/casas/nova");
+
+    await user.click(await screen.findByRole("button", { name: "Excluir o acesso" }));
+    await user.type(await screen.findByLabelText("A sua senha"), "senha-de-teste-123");
+    await user.click(screen.getByRole("button", { name: "Excluir o meu acesso" }));
+
+    expect(await screen.findByText("O seu acesso foi excluído.")).toBeInTheDocument();
+    expect(pedidos).toEqual([{ senha: "senha-de-teste-123", casasConfirmadas: [] }]);
+  });
+
   test("deve deixar quem já tem Casa voltar para a última que usou", async () => {
     apiDeCasas({ casas: [casaDaPraia, apartamento], ultimaCasaId: apartamento.id });
     const { user } = renderRoute("/casas/nova");
 
     expect(await screen.findByRole("heading", { name: "Nova Casa" })).toBeInTheDocument();
+    // Quem está numa Casa exclui o acesso pelas Preferências.
+    expect(screen.queryByRole("button", { name: "Excluir o acesso" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("link", { name: "Voltar para Apartamento Centro" }));
 
     expect(await screen.findByRole("heading", { name: "Painel" })).toBeInTheDocument();

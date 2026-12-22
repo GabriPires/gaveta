@@ -25,7 +25,7 @@ function Confirmacao({ casa, onCancelar }: { casa: Casa; onCancelar: () => void 
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-4 rounded-[0.2rem] bg-muted px-4 py-3"
       onSubmit={form.handleSubmit((pedido) => excluir.mutate(pedido))}
       noValidate
     >

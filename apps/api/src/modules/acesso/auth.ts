@@ -19,7 +19,7 @@ import type {
   Autorizacao,
   PedidoDeCadastro,
 } from "#/modules/acesso/use-cases/autorizar-cadastro.ts";
-import type { makeSairDasCasas } from "#/modules/casas/use-cases/sair-das-casas.ts";
+import type { CasasRepository } from "#/modules/casas/repository/casas-repository.ts";
 
 const segundosPorHora = 60 * 60;
 const segundosPorDia = 24 * segundosPorHora;
@@ -47,8 +47,8 @@ export interface AuthDeps {
   envioDeEmail: EnvioDeEmail;
   /** A regra de entrada: se o e-mail pode criar um Usuário, e se ele já sai confirmado. */
   autorizarCadastro: (pedido: PedidoDeCadastro) => Promise<Autorizacao>;
-  /** Tira de todas as Casas o Usuário que exclui o acesso, antes de ele ser apagado. */
-  sairDasCasas: ReturnType<typeof makeSairDasCasas>;
+  /** Por onde o Usuário que exclui o acesso sai das Casas. */
+  casas: CasasRepository;
   logger: Logger;
 }
 
@@ -59,7 +59,7 @@ export function createAuth({
   secret,
   envioDeEmail,
   autorizarCadastro,
-  sairDasCasas,
+  casas,
   logger,
 }: AuthDeps) {
   return betterAuth({
@@ -153,7 +153,7 @@ export function createAuth({
         },
       },
     },
-    plugins: [exclusaoDoAcesso(sairDasCasas)],
+    plugins: [exclusaoDoAcesso(casas)],
     advanced: {
       cookiePrefix: "gaveta",
       // Na rede de casa o acesso é por http, e o cookie não pode exigir https (ADR 0004).
