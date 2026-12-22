@@ -4,6 +4,7 @@ import { render } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { App } from "@/app";
 import { createAppRouter } from "@/router";
+import { acompanharPedidos } from "@/test/pedidos-pendentes";
 
 /**
  * Abre o web no endereço `path`, com o roteador e as rotas de verdade. A API é a
@@ -12,6 +13,7 @@ import { createAppRouter } from "@/router";
 export function renderRoute(path: string) {
   // Sem novas tentativas: um erro da API aparece na hora, como o teste espera.
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  acompanharPedidos(queryClient);
   const router = createAppRouter({
     queryClient,
     history: createMemoryHistory({ initialEntries: [path] }),

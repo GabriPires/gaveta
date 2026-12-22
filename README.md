@@ -36,13 +36,14 @@ Os e-mails do desenvolvimento (o link de confirmação do cadastro, por exemplo)
 | Comando                           | O que faz                                                      |
 | --------------------------------- | -------------------------------------------------------------- |
 | `pnpm dev`                        | Sobe a API (`node --watch`) e o Vite, com proxy de `/api`      |
-| `pnpm lint`                       | Biome (lint e formatação) no monorepo inteiro                  |
+| `pnpm lint`                       | Biome no monorepo inteiro, e o teste ao lado de cada arquivo   |
 | `pnpm format`                     | Aplica as correções do Biome                                   |
 | `pnpm typecheck`                  | TypeScript em todos os pacotes                                 |
 | `pnpm test`                       | Vitest em todos os pacotes; os testes da API sobem um Postgres |
 | `pnpm --filter @gaveta/web build` | Compila o web em `apps/web/dist`                               |
 | `pnpm db:generate`                | Gera a migration `.sql` a partir do schema do Drizzle          |
 | `pnpm db:migrate`                 | Aplica as migrations pendentes no banco do `DATABASE_URL`      |
+| `pnpm app-descartavel`            | Sobe o app com dados fictícios, em portas e banco próprios     |
 | `pnpm permitidos <comando>`       | Gere a Lista de permitidos: `adicionar`, `remover` e `listar`  |
 
 ## Imagem de produção

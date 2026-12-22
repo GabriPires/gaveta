@@ -5,19 +5,16 @@ import {
   validadeDoLinkDeNovaSenha,
 } from "@gaveta/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link } from "@tanstack/react-router";
-import { cn } from "cn";
 import { useForm } from "react-hook-form";
 import { motivoDaRecusa } from "@/api/client";
 import { Carimbo } from "@/components/carimbo";
 import { EnvelopeAberto, TituloDoEnvelope } from "@/components/envelope-aberto";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { LinkBotao } from "@/components/link-botao";
+import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { dataDoCarimbo, hojeDeQuemVe } from "@/lib/datas";
 import { useCriarNovaSenha } from "@/modules/acesso/hooks/use-criar-nova-senha";
-
-const botaoDeLargura = cn(buttonVariants({ size: "lg" }), "h-10 w-full");
 
 function mensagemDaRecusa(motivo: string): string {
   switch (motivo) {
@@ -38,9 +35,9 @@ function LinkInvalido() {
       <p className="text-meta text-muted-foreground">
         Peça outro link: ele chega no e-mail do seu acesso.
       </p>
-      <Link to="/esqueci-a-senha" className={cn(botaoDeLargura, "mt-2")}>
+      <LinkBotao to="/esqueci-a-senha" size="lg" className="mt-2 h-10 w-full">
         Pedir outro link
-      </Link>
+      </LinkBotao>
     </div>
   );
 }
@@ -60,9 +57,9 @@ function SenhaCriada({ token }: { token: string }) {
           Entre com a nova senha. Nos outros aparelhos, o Gaveta pede a senha de novo.
         </p>
       </div>
-      <Link to="/entrar" className={botaoDeLargura}>
+      <LinkBotao to="/entrar" size="lg" className="h-10 w-full">
         Entrar
-      </Link>
+      </LinkBotao>
     </div>
   );
 }

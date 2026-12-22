@@ -12,12 +12,12 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { cn } from "cn";
 import { useForm } from "react-hook-form";
 import { motivoDaRecusa } from "@/api/client";
 import { Carimbo, type CarimboProps } from "@/components/carimbo";
 import { EnvelopeAberto, linkDoEnvelope, TituloDoEnvelope } from "@/components/envelope-aberto";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { LinkBotao } from "@/components/link-botao";
+import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { dataDeQuemVe, dataDoCarimbo } from "@/lib/datas";
@@ -142,9 +142,9 @@ function FimDoConvite({
       <TituloDoEnvelope>{titulo}</TituloDoEnvelope>
       <p className="text-muted-foreground">{children}</p>
       {abrir ? (
-        <Link to="/" className={cn(buttonVariants({ size: "lg" }), "mt-2 h-10 w-full")}>
+        <LinkBotao to="/" size="lg" className="mt-2 h-10 w-full">
           Abrir o Gaveta
-        </Link>
+        </LinkBotao>
       ) : (
         <p className="text-meta">
           <Link to="/" className={linkDoEnvelope}>

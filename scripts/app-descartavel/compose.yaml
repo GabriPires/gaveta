@@ -1,0 +1,14 @@
+# Por cima do compose.yaml da raiz: as mesmas imagens, em outras portas e sem guardar nada em disco.
+services:
+  postgres:
+    command: ["postgres", "-c", "fsync=off"]
+    ports: !override
+      - "127.0.0.1:55499:5432"
+    volumes: !reset []
+    tmpfs:
+      - /var/lib/postgresql
+
+  mailpit:
+    ports: !override
+      - "127.0.0.1:51099:1025"
+      - "127.0.0.1:58099:8025"

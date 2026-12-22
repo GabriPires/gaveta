@@ -17,7 +17,8 @@ import { type Aviso, AvisoDaVista, useAvisoDaVista } from "@/components/aviso-da
 import { Carimbo } from "@/components/carimbo";
 import { botaoDoCabecalho, CabecalhoDoCelular, rodapeDoCelular } from "@/components/celular";
 import { Dia } from "@/components/dia";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { LinkBotao } from "@/components/link-botao";
+import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { dataCurtaDoCarimbo, dataDeQuemVe, dataDoCarimbo, instanteDeQuemVe } from "@/lib/datas";
@@ -65,14 +66,16 @@ function FormularioDeConvite({
           <h2 className="text-headline">Convidar</h2>
           <p className="text-meta text-muted-foreground">para {casa.nome}</p>
         </div>
-        <Link
+        <LinkBotao
           to="/casas/$casaId/convites"
           params={{ casaId: casa.id }}
           aria-label="Fechar"
-          className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "max-lg:hidden")}
+          variant="ghost"
+          size="icon"
+          className="max-lg:hidden"
         >
           <XIcon />
-        </Link>
+        </LinkBotao>
       </div>
       <Field data-invalid={emailInvalido || undefined}>
         <FieldLabel htmlFor="convite-email">E-mail</FieldLabel>
@@ -260,13 +263,14 @@ export function ConvitesPage({
             <p className="text-meta text-muted-foreground">esperando resposta</p>
           </div>
           <div className={rodapeDoCelular}>
-            <Link
+            <LinkBotao
               {...lista}
               search={{ convidar: true }}
-              className={cn(buttonVariants({ size: "lg" }), "h-10 max-lg:h-11 max-lg:w-full")}
+              size="lg"
+              className="h-10 max-lg:h-11 max-lg:w-full"
             >
               Convidar
-            </Link>
+            </LinkBotao>
           </div>
         </div>
         {vista === "lista" && <AvisoDaVista aviso={avisoDaVista} />}

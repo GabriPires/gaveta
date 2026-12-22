@@ -5,11 +5,11 @@ import {
 } from "@gaveta/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "@tanstack/react-router";
-import { cn } from "cn";
 import { useForm } from "react-hook-form";
 import { motivoDaRecusa } from "@/api/client";
 import { EnvelopeAberto, linkDoEnvelope, TituloDoEnvelope } from "@/components/envelope-aberto";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { LinkBotao } from "@/components/link-botao";
+import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { usePedirNovaSenha } from "@/modules/acesso/hooks/use-pedir-nova-senha";
@@ -61,12 +61,9 @@ export function EsqueciASenhaPage() {
               .
             </p>
           </div>
-          <Link
-            to="/entrar"
-            className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-10 w-full")}
-          >
+          <LinkBotao to="/entrar" variant="outline" size="lg" className="h-10 w-full">
             Voltar para Entrar
-          </Link>
+          </LinkBotao>
         </div>
       </EnvelopeAberto>
     );

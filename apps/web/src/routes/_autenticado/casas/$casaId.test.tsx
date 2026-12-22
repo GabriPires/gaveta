@@ -60,13 +60,11 @@ describe("Casa, em /casas/:casaId", () => {
   });
 
   test("deve mostrar o hoje da Casa, e não o de quem vê", async () => {
-    const pedidos = apiDeCasas({ hoje: "2026-03-09" });
+    apiDeCasas({ hoje: "2026-03-09" });
 
     renderRoute(`/casas/${casaDaPraia.id}`);
 
     expect(await screen.findAllByText("09 MAR 2026")).not.toHaveLength(0);
-    // Espera o pedido que abrir a Casa dispara, para ele não cair no próximo teste.
-    await waitFor(() => expect(pedidos.usos).toEqual([casaDaPraia.id]));
   });
 
   test("deve abrir na última Casa usada quem chega a uma Casa que não é dele", async () => {

@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { Carimbo } from "@/components/carimbo";
 import { EnvelopeAberto, TituloDoEnvelope } from "@/components/envelope-aberto";
+import { LinkBotao } from "@/components/link-botao";
 import { Button } from "@/components/ui/button";
 import { dataDoCarimbo, hojeDeQuemVe } from "@/lib/datas";
 import { useConfirmacaoDeEmail } from "@/modules/acesso/hooks/use-confirmacao-de-email";
@@ -16,9 +17,9 @@ function LinkInvalido() {
         Entre com o seu e-mail e a sua senha: se o e-mail ainda não estiver confirmado, o Gaveta
         manda um link novo.
       </p>
-      <Button size="lg" className="mt-2 h-10 w-full" render={<Link to="/entrar" />}>
+      <LinkBotao to="/entrar" size="lg" className="mt-2 h-10 w-full">
         Entrar
-      </Button>
+      </LinkBotao>
     </div>
   );
 }
