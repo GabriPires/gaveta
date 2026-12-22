@@ -6,12 +6,11 @@ import {
 } from "@gaveta/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { cn } from "cn";
 import { useId, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { motivoDaRecusa } from "@/api/client";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { LinkBotao } from "@/components/link-botao";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -74,16 +73,14 @@ function CasaQueContinua({ casa }: { casa: SaidaDaCasa }) {
           <span className="text-meta text-muted-foreground">
             Você é o único Administrador: torne outro Membro Administrador antes.
           </span>
-          <Link
+          <LinkBotao
             to="/casas/$casaId/administracao"
             params={{ casaId: casa.id }}
-            className={cn(
-              buttonVariants({ variant: "link" }),
-              "h-auto max-w-full px-0 py-1 text-left whitespace-normal pointer-coarse:min-h-touch-target",
-            )}
+            variant="link"
+            className="h-auto max-w-full px-0 py-1 text-left whitespace-normal"
           >
             Abrir os Membros de {casa.nome}
-          </Link>
+          </LinkBotao>
         </>
       )}
     </div>

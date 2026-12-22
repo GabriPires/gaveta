@@ -26,7 +26,20 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "@/components/ui/button": {
+                "importNames": ["buttonVariants"],
+                "message": "Use o LinkBotao, que leva o alvo de toque dos botões."
+              }
+            }
+          }
+        }
+      }
     }
   },
   "css": {
@@ -48,6 +61,16 @@
     }
   },
   "overrides": [
+    {
+      "includes": ["apps/web/src/components/link-botao.tsx", "apps/web/src/components/ui/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
+    },
     {
       "includes": ["apps/web/src/components/ui/**"],
       "linter": {

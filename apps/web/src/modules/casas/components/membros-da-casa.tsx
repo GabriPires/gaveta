@@ -1,12 +1,12 @@
 import type { Casa, Convite, Membro, Papel } from "@gaveta/shared";
 import { codigosDasCasas, codigosDosMembros } from "@gaveta/shared";
-import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { EllipsisIcon } from "lucide-react";
 import { useState } from "react";
 import { motivoDaRecusa } from "@/api/client";
 import { type Aviso, AvisoDaVista } from "@/components/aviso-da-vista";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { LinkBotao } from "@/components/link-botao";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -85,18 +85,16 @@ function ConviteNaLista({ casaId, convite }: { casaId: string; convite: Convite 
           {convite.situacao === "expirado" ? "Convite expirado" : "Convite esperando resposta"}
         </span>
       </span>
-      <Link
+      <LinkBotao
         to="/casas/$casaId/convites"
         params={{ casaId }}
         search={{ convite: convite.id }}
         aria-label={`Ver Convite de ${convite.email}`}
-        className={cn(
-          buttonVariants({ variant: "link" }),
-          "shrink-0 px-0 pointer-coarse:min-h-touch-target",
-        )}
+        variant="link"
+        className="shrink-0 px-0"
       >
         Ver Convite
-      </Link>
+      </LinkBotao>
     </li>
   );
 }
@@ -232,17 +230,15 @@ export function MembrosDaCasa({
           ))}
       </ul>
       {administro && (
-        <Link
+        <LinkBotao
           to="/casas/$casaId/convites"
           params={{ casaId: casa.id }}
           search={{ convidar: true }}
-          className={cn(
-            buttonVariants({ size: "lg" }),
-            "h-10 self-start max-lg:h-11 max-lg:w-full",
-          )}
+          size="lg"
+          className="h-10 self-start max-lg:h-11 max-lg:w-full"
         >
           Convidar
-        </Link>
+        </LinkBotao>
       )}
     </div>
   );

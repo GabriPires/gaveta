@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { ArrowLeftIcon, ChevronRightIcon, PencilIcon, XIcon } from "lucide-react";
 import { AvisoDaVista, useAvisoDaVista } from "@/components/aviso-da-vista";
 import { botaoDoCabecalho, CabecalhoDoCelular } from "@/components/celular";
-import { buttonVariants } from "@/components/ui/button";
+import { LinkBotao } from "@/components/link-botao";
 import { type BuscaDosBens, quantosBens, todosOsBens } from "@/modules/bens/busca-dos-bens";
 import { CabecaDaGaveta } from "@/modules/bens/components/cabeca-da-gaveta";
 import { FormularioDoBem } from "@/modules/bens/components/formulario-do-bem";
@@ -185,13 +185,14 @@ export function BensPage({
           quantos={gaveta.bens.length}
           comodo={gaveta.comodo}
           novoBem={
-            <Link
+            <LinkBotao
               {...aqui}
               search={{ ...daGaveta, novo: true }}
-              className={cn(buttonVariants({ size: "lg" }), "h-10 max-lg:hidden")}
+              size="lg"
+              className="h-10 max-lg:hidden"
             >
               {gaveta.comodo ? `Novo Bem em ${gaveta.comodo.nome}` : "Novo Bem"}
-            </Link>
+            </LinkBotao>
           }
           onRenomeado={() => irPara(daGaveta, "Cômodo renomeado.")}
           onRemovido={() => {
@@ -279,14 +280,15 @@ export function BensPage({
                   <h2 id="titulo-do-formulario" className="text-headline">
                     {editando ? "Editar Bem" : "Novo Bem"}
                   </h2>
-                  <Link
+                  <LinkBotao
                     {...aqui}
                     search={fecharFormulario}
                     aria-label="Fechar"
-                    className={buttonVariants({ variant: "ghost", size: "icon" })}
+                    variant="ghost"
+                    size="icon"
                   >
                     <XIcon />
-                  </Link>
+                  </LinkBotao>
                 </div>
               }
               onSalvo={(salvo) =>
@@ -316,17 +318,16 @@ export function BensPage({
                 casaId={casa.id}
                 bem={aberto}
                 editar={
-                  <Link
+                  <LinkBotao
                     {...aqui}
                     search={{ ...daGaveta, bem: aberto.id, editar: true }}
-                    className={cn(
-                      buttonVariants({ variant: "outline", size: "lg" }),
-                      "h-10 flex-1 max-lg:h-11",
-                    )}
+                    variant="outline"
+                    size="lg"
+                    className="h-10 flex-1 max-lg:h-11"
                   >
                     <PencilIcon data-icon="inline-start" />
                     Editar
-                  </Link>
+                  </LinkBotao>
                 }
                 onExcluido={() => irPara(daGaveta, `Bem excluído: ${aberto.nome}.`)}
                 onForaDaCasa={bemForaDaCasa}
