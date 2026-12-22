@@ -1,9 +1,5 @@
 import { randomUUID } from "node:crypto";
-import {
-  type BancoEmMemoria,
-  type ConviteEmMemoria,
-  membroDe,
-} from "#/modules/casas/repository/banco-em-memoria.ts";
+import { type BancoEmMemoria, type ConviteEmMemoria, membroDe } from "#/db/banco-em-memoria.ts";
 import type {
   Convite,
   ConvitesRepository,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { membroDe } from "#/modules/casas/repository/banco-em-memoria.ts";
+import { membroDe } from "#/db/banco-em-memoria.ts";
 import type { ConvitesRepository } from "#/modules/casas/repository/convites-repository.ts";
 import { makeAceitarConvite } from "#/modules/casas/use-cases/aceitar-convite.ts";
 import { makeConvidar } from "#/modules/casas/use-cases/convidar.ts";

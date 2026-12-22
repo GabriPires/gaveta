@@ -50,6 +50,7 @@ export const geladeira: Bem = {
   numeroDeSerie: "FX480-22B-0193",
   comodo: noBem(cozinha),
   valor: 349_900,
+  compra: null,
   autoria: {
     ...cadastroDaAna,
     alteradoPor: { nome: "Bruno Teste" },
@@ -65,6 +66,7 @@ export const fogao: Bem = {
   numeroDeSerie: null,
   comodo: noBem(cozinha),
   valor: 128_990,
+  compra: null,
   autoria: cadastroDaAna,
 };
 
@@ -76,6 +78,7 @@ export const maquinaDeLavar: Bem = {
   numeroDeSerie: "LV12-0045-7781",
   comodo: noBem(lavanderia),
   valor: 215_000,
+  compra: null,
   autoria: cadastroDaAna,
 };
 
@@ -87,6 +90,7 @@ export const furadeira: Bem = {
   numeroDeSerie: null,
   comodo: null,
   valor: null,
+  compra: null,
   autoria: cadastroDaAna,
 };
 
@@ -94,10 +98,11 @@ export const furadeira: Bem = {
 export const agoraNaApi = "2026-03-12T15:00:00.000Z";
 
 const porNome = new Intl.Collator("pt-BR", { sensitivity: "base" });
-const emOrdem = <T extends { nome: string }>(itens: T[]) =>
+/** Pelo nome, em ordem alfabética, como a API devolve. */
+export const emOrdem = <T extends { nome: string }>(itens: T[]) =>
   itens.toSorted((a, b) => porNome.compare(a.nome, b.nome));
 
-const recusa = (status: number, code: string, message: string) =>
+export const recusa = (status: number, code: string, message: string) =>
   HttpResponse.json({ code, message }, { status });
 
 export interface ApiDeBensOptions {
@@ -159,6 +164,7 @@ export function apiDeBens({
         id: crypto.randomUUID(),
         ...resto,
         comodo: comodo && noBem(comodo),
+        compra: null,
         autoria: {
           criadoPor: assinatura,
           criadoEm: agoraNaApi,
@@ -196,9 +202,13 @@ export function apiDeBens({
     http.delete(`${base}/bens/:bemId`, ({ params }) => {
       const id = String(params.bemId);
       pedidos.excluidos.push(id);
-      const indice = estado.bens.findIndex((b) => b.id === id);
-      if (indice < 0) return bemAusente();
-      estado.bens.splice(indice, 1);
+      const bem = estado.bens.find((b) => b.id === id);
+      if (!bem) return bemAusente();
+      const outros = estado.bens.filter((b) => b.id !== id);
+      if (bem.compra && !outros.some((b) => b.compra?.id === bem.compra?.id)) {
+        return recusa(409, codigosDosBens.ultimoBemDaCompra, "Este é o único Bem da Compra.");
+      }
+      estado.bens = outros;
       return new HttpResponse(null, { status: 204 });
     }),
     http.get(`${base}/comodos`, () => HttpResponse.json({ comodos: emOrdem(estado.comodos) })),

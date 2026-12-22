@@ -1,5 +1,5 @@
 import type { Casa, CasaDaLista, Sessao } from "@gaveta/shared";
-import { Link, type LinkProps, useMatchRoute } from "@tanstack/react-router";
+import { Link, type LinkProps, useMatchRoute, useSearch } from "@tanstack/react-router";
 import { cn } from "cn";
 import {
   ArmchairIcon,
@@ -12,6 +12,7 @@ import {
 import { useEffect, useState } from "react";
 import { LugarDoCabecalhoDoCelular } from "@/components/celular";
 import { Datador } from "@/components/datador";
+import { LinkBotao } from "@/components/link-botao";
 import { Marca } from "@/components/marca";
 import { Button } from "@/components/ui/button";
 import { useSair } from "@/modules/acesso/hooks/use-sair";
@@ -40,6 +41,7 @@ function ItemDaLateral({
         ativo && itemAtivo,
       )}
       activeProps={{ className: itemAtivo }}
+      {...(ativo && { "aria-current": "true" })}
     >
       <Icone className="size-[1.1rem]" />
       {children}
@@ -53,7 +55,7 @@ const semCabecalhoProprio =
 
 /**
  * A casca das telas de uma Casa (DESIGN.md): no desktop, a lateral parda com a
- * marca, o seletor de Casa, as seções e o Usuário no pé; no celular, o
+ * marca, o seletor de Casa, as seções, a Nova Compra e o Usuário no pé; no celular, o
  * cabeçalho pardo com o seletor e o datador com o "hoje" da Casa. As
  * Preferências do Usuário abrem pelo pé da lateral e, no celular, pelo seletor. No
  * celular, a barra inferior leva às seções e ao Registrar. As outras seções chegam
@@ -75,7 +77,14 @@ export function CasaLayout({
   const onSair = () => sair.mutate();
   const { mutate: usar } = useUsarCasa();
   useEffect(() => usar(casa.id), [usar, casa.id]);
-  const nosConvites = useMatchRoute()({ to: "/casas/$casaId/convites" }) !== false;
+  const abertaEm = useMatchRoute();
+  const nosConvites = abertaEm({ to: "/casas/$casaId/convites" }) !== false;
+  // As Compras não têm seção própria: chega-se a elas pelos Bens.
+  const nasCompras =
+    abertaEm({ to: "/casas/$casaId/compras/nova" }) !== false ||
+    abertaEm({ to: "/casas/$casaId/compras/$compraId" }) !== false;
+  // Dentro de um Cômodo, os Bens novos já vêm com ele.
+  const { comodo } = useSearch({ strict: false });
   const [cabecalho, setCabecalho] = useState<HTMLElement | null>(null);
 
   return (
@@ -100,7 +109,12 @@ export function CasaLayout({
           >
             Painel
           </ItemDaLateral>
-          <ItemDaLateral to="/casas/$casaId/bens" params={{ casaId: casa.id }} icone={ArmchairIcon}>
+          <ItemDaLateral
+            to="/casas/$casaId/bens"
+            params={{ casaId: casa.id }}
+            icone={ArmchairIcon}
+            ativo={nasCompras}
+          >
             Bens
           </ItemDaLateral>
           <ItemDaLateral
@@ -112,6 +126,15 @@ export function CasaLayout({
             Casa
           </ItemDaLateral>
         </nav>
+        <LinkBotao
+          to="/casas/$casaId/compras/nova"
+          params={{ casaId: casa.id }}
+          search={{ comodo }}
+          size="lg"
+          className="mx-2 hidden h-10 lg:inline-flex"
+        >
+          Nova Compra
+        </LinkBotao>
         <div className="mt-auto hidden items-center justify-between gap-2 px-2 text-[0.9rem] lg:flex">
           <span className="flex min-w-0 items-center gap-2 font-[560]">
             <span
@@ -150,7 +173,7 @@ export function CasaLayout({
           {children}
         </main>
       </LugarDoCabecalhoDoCelular>
-      <BarraDoCelular casaId={casa.id} />
+      <BarraDoCelular casaId={casa.id} nasCompras={nasCompras} comodo={comodo} />
     </div>
   );
 }

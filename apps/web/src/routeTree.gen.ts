@@ -25,6 +25,8 @@ import { Route as AutenticadoCasasCasaIdAdministracaoRouteImport } from './route
 import { Route as AutenticadoCasasCasaIdBensRouteImport } from './routes/_autenticado/casas/$casaId/bens'
 import { Route as AutenticadoCasasCasaIdConvitesRouteImport } from './routes/_autenticado/casas/$casaId/convites'
 import { Route as AutenticadoCasasCasaIdPreferenciasRouteImport } from './routes/_autenticado/casas/$casaId/preferencias'
+import { Route as AutenticadoCasasCasaIdComprasCompraIdRouteImport } from './routes/_autenticado/casas/$casaId/compras/$compraId'
+import { Route as AutenticadoCasasCasaIdComprasNovaRouteImport } from './routes/_autenticado/casas/$casaId/compras/nova'
 
 const AutenticadoRoute = AutenticadoRouteImport.update({
   id: '/_autenticado',
@@ -110,6 +112,18 @@ const AutenticadoCasasCasaIdPreferenciasRoute =
     path: '/preferencias',
     getParentRoute: () => AutenticadoCasasCasaIdRoute,
   } as any)
+const AutenticadoCasasCasaIdComprasCompraIdRoute =
+  AutenticadoCasasCasaIdComprasCompraIdRouteImport.update({
+    id: '/compras/$compraId',
+    path: '/compras/$compraId',
+    getParentRoute: () => AutenticadoCasasCasaIdRoute,
+  } as any)
+const AutenticadoCasasCasaIdComprasNovaRoute =
+  AutenticadoCasasCasaIdComprasNovaRouteImport.update({
+    id: '/compras/nova',
+    path: '/compras/nova',
+    getParentRoute: () => AutenticadoCasasCasaIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AutenticadoIndexRoute
@@ -127,6 +141,8 @@ export interface FileRoutesByFullPath {
   '/casas/$casaId/convites': typeof AutenticadoCasasCasaIdConvitesRoute
   '/casas/$casaId/preferencias': typeof AutenticadoCasasCasaIdPreferenciasRoute
   '/casas/$casaId/': typeof AutenticadoCasasCasaIdIndexRoute
+  '/casas/$casaId/compras/$compraId': typeof AutenticadoCasasCasaIdComprasCompraIdRoute
+  '/casas/$casaId/compras/nova': typeof AutenticadoCasasCasaIdComprasNovaRoute
 }
 export interface FileRoutesByTo {
   '/cadastro': typeof CadastroRoute
@@ -143,6 +159,8 @@ export interface FileRoutesByTo {
   '/casas/$casaId/convites': typeof AutenticadoCasasCasaIdConvitesRoute
   '/casas/$casaId/preferencias': typeof AutenticadoCasasCasaIdPreferenciasRoute
   '/casas/$casaId': typeof AutenticadoCasasCasaIdIndexRoute
+  '/casas/$casaId/compras/$compraId': typeof AutenticadoCasasCasaIdComprasCompraIdRoute
+  '/casas/$casaId/compras/nova': typeof AutenticadoCasasCasaIdComprasNovaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -162,6 +180,8 @@ export interface FileRoutesById {
   '/_autenticado/casas/$casaId/convites': typeof AutenticadoCasasCasaIdConvitesRoute
   '/_autenticado/casas/$casaId/preferencias': typeof AutenticadoCasasCasaIdPreferenciasRoute
   '/_autenticado/casas/$casaId/': typeof AutenticadoCasasCasaIdIndexRoute
+  '/_autenticado/casas/$casaId/compras/$compraId': typeof AutenticadoCasasCasaIdComprasCompraIdRoute
+  '/_autenticado/casas/$casaId/compras/nova': typeof AutenticadoCasasCasaIdComprasNovaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -181,6 +201,8 @@ export interface FileRouteTypes {
     | '/casas/$casaId/convites'
     | '/casas/$casaId/preferencias'
     | '/casas/$casaId/'
+    | '/casas/$casaId/compras/$compraId'
+    | '/casas/$casaId/compras/nova'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/cadastro'
@@ -197,6 +219,8 @@ export interface FileRouteTypes {
     | '/casas/$casaId/convites'
     | '/casas/$casaId/preferencias'
     | '/casas/$casaId'
+    | '/casas/$casaId/compras/$compraId'
+    | '/casas/$casaId/compras/nova'
   id:
     | '__root__'
     | '/_autenticado'
@@ -215,6 +239,8 @@ export interface FileRouteTypes {
     | '/_autenticado/casas/$casaId/convites'
     | '/_autenticado/casas/$casaId/preferencias'
     | '/_autenticado/casas/$casaId/'
+    | '/_autenticado/casas/$casaId/compras/$compraId'
+    | '/_autenticado/casas/$casaId/compras/nova'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -342,6 +368,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AutenticadoCasasCasaIdPreferenciasRouteImport
       parentRoute: typeof AutenticadoCasasCasaIdRoute
     }
+    '/_autenticado/casas/$casaId/compras/$compraId': {
+      id: '/_autenticado/casas/$casaId/compras/$compraId'
+      path: '/compras/$compraId'
+      fullPath: '/casas/$casaId/compras/$compraId'
+      preLoaderRoute: typeof AutenticadoCasasCasaIdComprasCompraIdRouteImport
+      parentRoute: typeof AutenticadoCasasCasaIdRoute
+    }
+    '/_autenticado/casas/$casaId/compras/nova': {
+      id: '/_autenticado/casas/$casaId/compras/nova'
+      path: '/compras/nova'
+      fullPath: '/casas/$casaId/compras/nova'
+      preLoaderRoute: typeof AutenticadoCasasCasaIdComprasNovaRouteImport
+      parentRoute: typeof AutenticadoCasasCasaIdRoute
+    }
   }
 }
 
@@ -351,6 +391,8 @@ interface AutenticadoCasasCasaIdRouteChildren {
   AutenticadoCasasCasaIdConvitesRoute: typeof AutenticadoCasasCasaIdConvitesRoute
   AutenticadoCasasCasaIdPreferenciasRoute: typeof AutenticadoCasasCasaIdPreferenciasRoute
   AutenticadoCasasCasaIdIndexRoute: typeof AutenticadoCasasCasaIdIndexRoute
+  AutenticadoCasasCasaIdComprasCompraIdRoute: typeof AutenticadoCasasCasaIdComprasCompraIdRoute
+  AutenticadoCasasCasaIdComprasNovaRoute: typeof AutenticadoCasasCasaIdComprasNovaRoute
 }
 
 const AutenticadoCasasCasaIdRouteChildren: AutenticadoCasasCasaIdRouteChildren =
@@ -362,6 +404,10 @@ const AutenticadoCasasCasaIdRouteChildren: AutenticadoCasasCasaIdRouteChildren =
     AutenticadoCasasCasaIdPreferenciasRoute:
       AutenticadoCasasCasaIdPreferenciasRoute,
     AutenticadoCasasCasaIdIndexRoute: AutenticadoCasasCasaIdIndexRoute,
+    AutenticadoCasasCasaIdComprasCompraIdRoute:
+      AutenticadoCasasCasaIdComprasCompraIdRoute,
+    AutenticadoCasasCasaIdComprasNovaRoute:
+      AutenticadoCasasCasaIdComprasNovaRoute,
   }
 
 const AutenticadoCasasCasaIdRouteWithChildren =

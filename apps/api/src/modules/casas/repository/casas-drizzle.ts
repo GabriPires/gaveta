@@ -1,6 +1,7 @@
 import type { SituacaoDaSaida } from "@gaveta/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "#/db/db.ts";
+import type { Transacao } from "#/db/travas.ts";
 import { user } from "#/modules/acesso/repository/schema.ts";
 import type { CasasRepository } from "#/modules/casas/repository/casas-repository.ts";
 import { casa, membro, ultimaCasa } from "#/modules/casas/repository/schema.ts";
@@ -15,8 +16,6 @@ const colunasDoMembro = {
   email: user.email,
   papel: membro.papel,
 };
-
-type Transacao = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 export function createCasasDrizzle(db: Db): CasasRepository {
   return {

@@ -3,3 +3,4 @@
 export * from "#/modules/acesso/repository/schema.ts";
 export * from "#/modules/bens/repository/schema.ts";
 export * from "#/modules/casas/repository/schema.ts";
+export * from "#/modules/compras/repository/schema.ts";

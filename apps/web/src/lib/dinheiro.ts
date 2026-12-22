@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 // O dinheiro como o Gaveta mostra e lê: trafega em centavos inteiros (ADR 0005) e
 // aparece em reais.
 
@@ -35,3 +37,11 @@ export function centavosDoTexto(texto: string): number | null | undefined {
   const [, inteiro = "0", fracao = ""] = partes;
   return Number(inteiro.replaceAll(".", "")) * 100 + Number(fracao.padEnd(2, "0"));
 }
+
+/** Um campo de valor num formulário, digitado em reais: vira centavos, ou `null` quando vazio. */
+export const reaisDigitadosSchema = z.string().transform((texto, contexto) => {
+  const centavos = centavosDoTexto(texto);
+  if (centavos !== undefined) return centavos;
+  contexto.addIssue({ code: "custom", message: "Informe o valor em reais, como 1.299,90." });
+  return z.NEVER;
+});

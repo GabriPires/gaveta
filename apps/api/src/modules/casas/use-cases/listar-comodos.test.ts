@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { createBancoEmMemoria } from "#/modules/casas/repository/banco-em-memoria.ts";
+import { createBancoEmMemoria } from "#/db/banco-em-memoria.ts";
 import { createComodosEmMemoria } from "#/modules/casas/repository/comodos-em-memoria.ts";
 import { makeListarComodos } from "#/modules/casas/use-cases/listar-comodos.ts";
 

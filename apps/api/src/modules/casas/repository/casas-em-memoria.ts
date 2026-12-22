@@ -4,7 +4,7 @@ import {
   createBancoEmMemoria,
   type MembroEmMemoria,
   membroDe,
-} from "#/modules/casas/repository/banco-em-memoria.ts";
+} from "#/db/banco-em-memoria.ts";
 import type { CasasRepository, Membro } from "#/modules/casas/repository/casas-repository.ts";
 import { recusaDaSaida, situacaoDaSaida } from "#/modules/casas/situacao-da-saida.ts";
 

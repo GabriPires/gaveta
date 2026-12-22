@@ -1,62 +1,16 @@
-import { type DadosDoBem, type FiltroDosBens, semComodo } from "@gaveta/shared";
-import { and, eq, isNull, type SQL } from "drizzle-orm";
-import { paraAutoria, valoresDaAlteracao, valoresDaCriacao } from "#/db/colunas-de-autoria.ts";
+import { type FiltroDosBens, semComodo } from "@gaveta/shared";
+import { and, eq, isNull } from "drizzle-orm";
+import { valoresDaAlteracao, valoresDaCriacao } from "#/db/colunas-de-autoria.ts";
 import type { Db } from "#/db/db.ts";
-import type { Bem, BensRepository } from "#/modules/bens/repository/bens-repository.ts";
+import { segurarCasa, travarCompra } from "#/db/travas.ts";
+import type { BensRepository } from "#/modules/bens/repository/bens-repository.ts";
+import {
+  comodosSaoDaCasa,
+  type Executor,
+  lerBens,
+  valoresDosDados,
+} from "#/modules/bens/repository/linhas-dos-bens.ts";
 import { bem } from "#/modules/bens/repository/schema.ts";
-import { comodo } from "#/modules/casas/repository/schema.ts";
-
-/** Um Db ou uma transação dele. */
-type Executor = Pick<Db, "select">;
-
-const colunasDoBem = {
-  id: bem.id,
-  nome: bem.nome,
-  marca: bem.marca,
-  modelo: bem.modelo,
-  numeroDeSerie: bem.numeroDeSerie,
-  valor: bem.valor,
-  comodoId: comodo.id,
-  comodoNome: comodo.nome,
-  criadoPorId: bem.criadoPorId,
-  criadoPorNome: bem.criadoPorNome,
-  criadoEm: bem.criadoEm,
-  alteradoPorId: bem.alteradoPorId,
-  alteradoPorNome: bem.alteradoPorNome,
-  alteradoEm: bem.alteradoEm,
-};
-
-function bensComComodo(executor: Executor, onde: SQL | undefined) {
-  return executor
-    .select(colunasDoBem)
-    .from(bem)
-    .leftJoin(comodo, eq(comodo.id, bem.comodoId))
-    .where(onde);
-}
-
-type LinhaDoBem = Awaited<ReturnType<typeof bensComComodo>>[number];
-
-function paraBem({ comodoId, comodoNome, ...linha }: LinhaDoBem): Bem {
-  return {
-    id: linha.id,
-    nome: linha.nome,
-    marca: linha.marca,
-    modelo: linha.modelo,
-    numeroDeSerie: linha.numeroDeSerie,
-    comodo: comodoId !== null && comodoNome !== null ? { id: comodoId, nome: comodoNome } : null,
-    valor: linha.valor,
-    autoria: paraAutoria(linha),
-  };
-}
-
-const valoresDosDados = ({ nome, marca, modelo, numeroDeSerie, comodoId, valor }: DadosDoBem) => ({
-  nome,
-  marca,
-  modelo,
-  numeroDeSerie,
-  comodoId,
-  valor,
-});
 
 function doComodo(comodoId: FiltroDosBens["comodo"]) {
   if (comodoId === undefined) return undefined;
@@ -69,33 +23,17 @@ export function createBensDrizzle(db: Db): BensRepository {
       const daCasa = (bemId: string) => and(eq(bem.id, bemId), eq(bem.casaId, casaId));
 
       const porId = async (executor: Executor, bemId: string) => {
-        const [linha] = await bensComComodo(executor, daCasa(bemId));
-        return linha ? paraBem(linha) : null;
-      };
-
-      /**
-       * Se o Cômodo é desta Casa. Na transação, segura o Cômodo até o fim dela:
-       * removê-lo no meio espera o Bem ser gravado, e então o deixa sem Cômodo.
-       */
-      const comodoDaCasa = async (executor: Executor, comodoId: string | null) => {
-        if (comodoId === null) return true;
-        const [encontrado] = await executor
-          .select({ id: comodo.id })
-          .from(comodo)
-          .where(and(eq(comodo.id, comodoId), eq(comodo.casaId, casaId)))
-          .for("key share");
-        return encontrado !== undefined;
+        const [encontrado] = await lerBens(executor, daCasa(bemId));
+        return encontrado ?? null;
       };
 
       return {
-        todos: async ({ comodo: comodoId } = {}) => {
-          const linhas = await bensComComodo(db, and(eq(bem.casaId, casaId), doComodo(comodoId)));
-          return linhas.map(paraBem);
-        },
+        todos: ({ comodo } = {}) => lerBens(db, and(eq(bem.casaId, casaId), doComodo(comodo))),
         porId: (bemId) => porId(db, bemId),
         cadastrar: (dados, assinatura) =>
           db.transaction(async (tx) => {
-            if (!(await comodoDaCasa(tx, dados.comodoId))) return "comodo-nao-encontrado";
+            await segurarCasa(tx, casaId, assinatura.por.id);
+            if (!(await comodosSaoDaCasa(tx, casaId, [dados]))) return "comodo-nao-encontrado";
             const [criado] = await tx
               .insert(bem)
               .values({ casaId, ...valoresDosDados(dados), ...valoresDaCriacao(assinatura) })
@@ -106,19 +44,34 @@ export function createBensDrizzle(db: Db): BensRepository {
           }),
         editar: (bemId, dados, assinatura) =>
           db.transaction(async (tx) => {
+            await segurarCasa(tx, casaId, assinatura.por.id);
             // O Bem que não é desta Casa vem antes do Cômodo, como no adaptador em memória.
             if (!(await porId(tx, bemId))) return null;
-            if (!(await comodoDaCasa(tx, dados.comodoId))) return "comodo-nao-encontrado";
+            if (!(await comodosSaoDaCasa(tx, casaId, [dados]))) return "comodo-nao-encontrado";
             await tx
               .update(bem)
               .set({ ...valoresDosDados(dados), ...valoresDaAlteracao(assinatura) })
               .where(daCasa(bemId));
             return porId(tx, bemId);
           }),
-        excluir: async (bemId) => {
-          const excluidos = await db.delete(bem).where(daCasa(bemId)).returning({ id: bem.id });
-          return excluidos.length > 0;
-        },
+        excluir: (bemId) =>
+          db.transaction(async (tx) => {
+            await segurarCasa(tx, casaId);
+            const encontrado = await porId(tx, bemId);
+            if (!encontrado) return "nao-encontrado";
+            if (encontrado.compra) {
+              // Com a Compra travada, os outros Bens dela não saem no meio da conferência.
+              const { id: compraId } = encontrado.compra;
+              await travarCompra(tx, casaId, compraId);
+              const naCompra = await tx
+                .select({ id: bem.id })
+                .from(bem)
+                .where(eq(bem.compraId, compraId));
+              if (naCompra.length === 1 && naCompra[0]?.id === bemId) return "ultimo-da-compra";
+            }
+            const excluidos = await tx.delete(bem).where(daCasa(bemId)).returning({ id: bem.id });
+            return excluidos.length > 0 ? "excluido" : "nao-encontrado";
+          }),
       };
     },
   };

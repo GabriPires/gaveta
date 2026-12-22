@@ -36,6 +36,13 @@
       "when": 1797944053111,
       "tag": "0004_autoria_do_convite",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797948746823,
+      "tag": "0005_compras",
+      "breakpoints": true
     }
   ]
 }

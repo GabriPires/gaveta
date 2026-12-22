@@ -1,8 +1,8 @@
 import type { DadosDoBem } from "@gaveta/shared";
 import { describe, expect, test } from "vitest";
+import { createBancoEmMemoria } from "#/db/banco-em-memoria.ts";
 import { createBensEmMemoria } from "#/modules/bens/repository/bens-em-memoria.ts";
 import { makeListarBens } from "#/modules/bens/use-cases/listar-bens.ts";
-import { createBancoEmMemoria } from "#/modules/casas/repository/banco-em-memoria.ts";
 import { createComodosEmMemoria } from "#/modules/casas/repository/comodos-em-memoria.ts";
 
 const assinatura = {

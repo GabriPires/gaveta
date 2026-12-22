@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
+import { createBancoEmMemoria } from "#/db/banco-em-memoria.ts";
 import { createListaDePermitidosEmMemoria } from "#/modules/acesso/repository/lista-de-permitidos-em-memoria.ts";
 import { makeAutorizarCadastro } from "#/modules/acesso/use-cases/autorizar-cadastro.ts";
-import { createBancoEmMemoria } from "#/modules/casas/repository/banco-em-memoria.ts";
 import { createCasasEmMemoria } from "#/modules/casas/repository/casas-em-memoria.ts";
 import { createConvitesEmMemoria } from "#/modules/casas/repository/convites-em-memoria.ts";
 import { prazoDoConvite } from "#/modules/casas/situacao-do-convite.ts";

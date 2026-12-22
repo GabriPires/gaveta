@@ -11,6 +11,7 @@ import {
 } from "#/test/bens.ts";
 import { criarCasasVizinhas, criarUsuarioComCasa, expectCasaNaoEncontrada } from "#/test/casas.ts";
 import { comodoCriado, removerComodo } from "#/test/comodos.ts";
+import { compraCadastrada, compraDoFogao, verCompra } from "#/test/compras.ts";
 import { ana, bruno, criarMembro } from "#/test/convites.ts";
 import { createTestApp } from "#/test/test-app.ts";
 
@@ -54,6 +55,7 @@ describe("POST /api/casas/:casaId/bens", () => {
       numeroDeSerie: "SN-0001",
       comodo: { id: cozinha, nome: "Cozinha" },
       valor: 349_900,
+      compra: null,
       autoria: autoriaDaAna,
     };
     expect(response.json()).toEqual(geladeira);
@@ -208,6 +210,19 @@ describe("GET /api/casas/:casaId/bens/:bemId", () => {
     expectCasaNaoEncontrada(await verBem(testApp, doBruno.cookies, daAna.casaId, geladeira));
   });
 
+  test("deve mostrar a loja e a data da Compra em que o Bem veio", async () => {
+    await using testApp = await createTestApp();
+    const daAna = await criarUsuarioComCasa(testApp, ana);
+    const compra = await compraCadastrada(testApp, daAna);
+
+    const response = await verBem(testApp, daAna.cookies, daAna.casaId, compra.idDoBem("Fogão"));
+
+    expect(response.json()).toMatchObject({
+      nome: "Fogão",
+      compra: { id: compra.id, loja: "Loja Exemplo", data: "2026-03-07" },
+    });
+  });
+
   test("deve mostrar sem Cômodo o Bem cujo Cômodo foi removido", async () => {
     await using testApp = await createTestApp();
     const daAna = await criarUsuarioComCasa(testApp, ana);
@@ -251,6 +266,7 @@ describe("PUT /api/casas/:casaId/bens/:bemId", () => {
       numeroDeSerie: null,
       comodo: null,
       valor: null,
+      compra: null,
       autoria: {
         ...autoriaDaAna,
         alteradoPor: { nome: "Bruno Teste" },
@@ -259,6 +275,24 @@ describe("PUT /api/casas/:casaId/bens/:bemId", () => {
     };
     expect(response.json()).toEqual(editada);
     expect((await verBem(testApp, daAna.cookies, daAna.casaId, geladeira)).json()).toEqual(editada);
+  });
+
+  test("deve manter na mesma Compra o Bem editado", async () => {
+    await using testApp = await createTestApp();
+    const daAna = await criarUsuarioComCasa(testApp, ana);
+    const compra = await compraCadastrada(testApp, daAna);
+
+    const response = await editarBem(
+      testApp,
+      daAna.cookies,
+      daAna.casaId,
+      compra.idDoBem("Fogão"),
+      {
+        nome: "Fogão 5 bocas",
+      },
+    );
+
+    expect(response.json()).toMatchObject({ nome: "Fogão 5 bocas", compra: { id: compra.id } });
   });
 
   test("deve recusar o Cômodo de outra Casa, sem mudar o Bem", async () => {
@@ -327,6 +361,28 @@ describe("DELETE /api/casas/:casaId/bens/:bemId", () => {
     const deNovo = await excluirBem(testApp, daAna.cookies, daAna.casaId, geladeira);
     expect(deNovo.statusCode).toBe(404);
     expect(deNovo.json()).toEqual(bemNaoEncontrado);
+  });
+
+  test("deve excluir um dos Bens de uma Compra, e recusar o último, que só sai com ela", async () => {
+    await using testApp = await createTestApp();
+    const daAna = await criarUsuarioComCasa(testApp, ana);
+    const { id, idDoBem } = await compraCadastrada(testApp, daAna, {
+      ...compraDoFogao,
+      bens: [{ nome: "Fogão" }, { nome: "Coifa" }],
+    });
+
+    const coifa = await excluirBem(testApp, daAna.cookies, daAna.casaId, idDoBem("Coifa"));
+    const fogao = await excluirBem(testApp, daAna.cookies, daAna.casaId, idDoBem("Fogão"));
+
+    expect(coifa.statusCode).toBe(204);
+    expect(fogao.statusCode).toBe(409);
+    expect(fogao.json()).toEqual({
+      code: codigosDosBens.ultimoBemDaCompra,
+      message: "Este é o único Bem da Compra. Para tirá-lo, exclua a Compra.",
+    });
+    expect((await verCompra(testApp, daAna.cookies, daAna.casaId, id)).json()).toMatchObject({
+      bens: [{ nome: "Fogão" }],
+    });
   });
 
   test("deve deixar intocado o Bem de outra Casa", async () => {

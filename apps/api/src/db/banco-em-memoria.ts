@@ -1,4 +1,5 @@
-import type { Papel } from "@gaveta/shared";
+import type { DadosDaCompra, DadosDoBem, Papel } from "@gaveta/shared";
+import type { Autoria } from "#/autoria/autoria.ts";
 import type { Casa } from "#/modules/casas/repository/casas-repository.ts";
 import type { Comodo } from "#/modules/casas/repository/comodos-repository.ts";
 import type { Convite } from "#/modules/casas/repository/convites-repository.ts";
@@ -17,10 +18,23 @@ export interface ComodoEmMemoria extends Comodo {
   casaId: string;
 }
 
+export interface BemEmMemoria extends DadosDoBem {
+  id: string;
+  casaId: string;
+  compraId: string | null;
+  autoria: Autoria;
+}
+
+export interface CompraEmMemoria extends DadosDaCompra {
+  id: string;
+  casaId: string;
+  autoria: Autoria;
+}
+
 /**
- * As tabelas do módulo de Casas, em memória: os adaptadores de teste do módulo
- * leem e escrevem aqui, como os do Drizzle no banco. Os Usuários ficam no
- * lugar da tabela do Better Auth.
+ * As tabelas da API, em memória, como o `schema.ts` as reúne para o Drizzle: os
+ * adaptadores de teste de cada módulo leem e escrevem aqui. Os Usuários ficam
+ * no lugar da tabela do Better Auth.
  */
 export interface BancoEmMemoria {
   usuarios: Map<string, { nome: string; email: string }>;
@@ -30,6 +44,8 @@ export interface BancoEmMemoria {
   ultimas: Map<string, string>;
   convites: ConviteEmMemoria[];
   comodos: ComodoEmMemoria[];
+  bens: BemEmMemoria[];
+  compras: CompraEmMemoria[];
 }
 
 export function createBancoEmMemoria(): BancoEmMemoria {
@@ -40,6 +56,8 @@ export function createBancoEmMemoria(): BancoEmMemoria {
     ultimas: new Map(),
     convites: [],
     comodos: [],
+    bens: [],
+    compras: [],
   };
 }
 

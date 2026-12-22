@@ -1,11 +1,30 @@
+import { useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 
-/** O aviso do que acabou de acontecer, preso à vista em que aparece. */
-export interface Aviso {
-  /** A chave da vista em que o aviso aparece. Some quando a pessoa sai dela. */
-  chave: string;
+/** O que acabou de acontecer, dito na tela em que a pessoa chega. */
+export interface AvisoDeChegada {
   texto: string;
   falha?: boolean;
+}
+
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    aviso?: AvisoDeChegada;
+  }
+}
+
+/**
+ * O aviso que veio com a navegação (`navigate({ ..., state: { aviso } })`), de uma
+ * tela para outra. É daquela visita: a próxima navegação já chega sem ele.
+ */
+export function useAvisoDeChegada(): AvisoDeChegada | null {
+  return useLocation({ select: ({ state }) => state.aviso ?? null });
+}
+
+/** O aviso do que acabou de acontecer, preso à vista em que aparece. */
+export interface Aviso extends AvisoDeChegada {
+  /** A chave da vista em que o aviso aparece. Some quando a pessoa sai dela. */
+  chave: string;
 }
 
 /**
@@ -24,7 +43,7 @@ export function useAvisoDaVista(chaveDaVista: string) {
   return { aviso: aviso?.chave === chaveDaVista ? aviso : null, avisar: setAviso };
 }
 
-export function AvisoDaVista({ aviso }: { aviso: Aviso | null }) {
+export function AvisoDaVista({ aviso }: { aviso: AvisoDeChegada | null }) {
   if (!aviso) return null;
   return aviso.falha ? (
     <p role="alert" className="rounded-[0.2rem] bg-muted px-3 py-2.5 text-meta text-destructive">

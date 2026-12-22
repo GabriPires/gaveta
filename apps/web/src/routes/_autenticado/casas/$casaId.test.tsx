@@ -4,8 +4,10 @@ import { HttpResponse, http } from "msw";
 import { describe, expect, test } from "vitest";
 import { apiDeBens, cozinha } from "@/test/bens";
 import { apartamento, apiDeCasas, casaDaPraia, sessaoDaAna } from "@/test/casas";
+import { apiDeCompras } from "@/test/compras";
 import { renderRoute } from "@/test/render-route";
 import { server } from "@/test/server";
+import { noCelular } from "@/test/tela";
 
 describe("seletor de Casa, em /casas/:casaId", () => {
   test("deve mostrar as Casas do Usuário, com a aberta marcada e o papel em cada uma", async () => {
@@ -107,13 +109,44 @@ describe("Casa, em /casas/:casaId", () => {
     ).toBeInTheDocument();
   });
 
+  test("deve abrir a Nova Compra pela lateral, no Cômodo aberto, com os Bens ainda marcados", async () => {
+    apiDeCasas();
+    apiDeCompras();
+    const { user } = renderRoute(`/casas/${casaDaPraia.id}/bens?comodo=${cozinha.id}`);
+
+    const lateral = await screen.findByRole("banner");
+    await user.click(within(lateral).getByRole("link", { name: "Nova Compra" }));
+
+    const formulario = await screen.findByRole("form", { name: "Nova Compra" });
+    expect(within(formulario).getByLabelText("Cômodo do Bem 1")).toHaveValue(cozinha.id);
+    const secoes = within(lateral).getByRole("navigation", { name: "Seções" });
+    expect(within(secoes).getByRole("link", { name: "Bens" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
+
+  test("deve abrir a Nova Compra pelo Registrar da barra do celular", async () => {
+    noCelular();
+    apiDeCasas();
+    apiDeCompras();
+    const { user } = renderRoute(`/casas/${casaDaPraia.id}`);
+
+    const barra = await screen.findByRole("navigation", { name: "Barra do celular" });
+    await user.click(within(barra).getByRole("button", { name: "Registrar" }));
+    await user.click(await screen.findByRole("menuitem", { name: /^Compra/ }));
+
+    expect(await screen.findByRole("form", { name: "Nova Compra" })).toBeInTheDocument();
+  });
+
   test("deve abrir o cadastro de um Bem pelo Registrar da barra do celular", async () => {
     apiDeCasas();
     apiDeBens();
     const { user } = renderRoute(`/casas/${casaDaPraia.id}`);
 
     const barra = await screen.findByRole("navigation", { name: "Barra do celular" });
-    await user.click(within(barra).getByRole("link", { name: "Registrar" }));
+    await user.click(within(barra).getByRole("button", { name: "Registrar" }));
+    await user.click(await screen.findByRole("menuitem", { name: /^Bem sem Compra/ }));
 
     const formulario = await screen.findByRole("form", { name: "Novo Bem" });
     expect(within(formulario).getByLabelText("Cômodo")).toHaveValue("");
@@ -125,7 +158,8 @@ describe("Casa, em /casas/:casaId", () => {
     const { user } = renderRoute(`/casas/${casaDaPraia.id}/bens?comodo=${cozinha.id}`);
 
     const barra = await screen.findByRole("navigation", { name: "Barra do celular" });
-    await user.click(within(barra).getByRole("link", { name: "Registrar" }));
+    await user.click(within(barra).getByRole("button", { name: "Registrar" }));
+    await user.click(await screen.findByRole("menuitem", { name: /^Bem sem Compra/ }));
 
     const formulario = await screen.findByRole("form", { name: "Novo Bem" });
     expect(within(formulario).getByLabelText("Cômodo")).toHaveValue(cozinha.id);

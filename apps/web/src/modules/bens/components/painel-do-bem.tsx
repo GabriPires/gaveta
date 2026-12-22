@@ -1,10 +1,12 @@
 import type { Bem } from "@gaveta/shared";
 import { CopyIcon } from "lucide-react";
 import { useState } from "react";
-import { isBemNaoEncontrado } from "@/api/bens";
+import { isBemNaoEncontrado, isUltimoBemDaCompra } from "@/api/bens";
 import { motivoDaRecusa } from "@/api/client";
+import { ListaDeDetalhe } from "@/components/lista-de-detalhe";
 import { Button } from "@/components/ui/button";
 import { frasesDaAutoria } from "@/lib/autoria";
+import { dataDoCarimbo } from "@/lib/datas";
 import { reais } from "@/lib/dinheiro";
 import { mensagemDaFalha } from "@/lib/falhas";
 import { useExcluirBem } from "@/modules/bens/hooks/use-bens";
@@ -26,16 +28,20 @@ function NumeroDeSerie({ valor }: { valor: string }) {
 }
 
 /**
- * O Bem aberto: o nome, a autoria como meta embaixo dele e a identificação.
+ * O Bem aberto: o nome, a autoria como meta embaixo dele, a identificação e a
+ * Compra que o trouxe, quando há uma.
  * O aviso da última ação entra em cima, e as ações (editar, excluir) por `children`.
  */
 export function PainelDoBem({
   bem,
   aviso,
+  abrirCompra,
   children,
 }: {
   bem: Bem;
   aviso?: React.ReactNode;
+  /** O link para a Compra que trouxe o Bem, quando há uma. */
+  abrirCompra?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   const identificacao: [string, React.ReactNode][] = [
@@ -58,15 +64,23 @@ export function PainelDoBem({
           ))}
         </div>
       </div>
-      {/* A lista de detalhe (DESIGN.md): fios entre as linhas, o rótulo numa grade de 6.5rem. */}
-      <dl className="flex flex-col divide-y border-y text-[0.95rem]">
-        {identificacao.map(([termo, valor]) => (
-          <div key={termo} className="grid grid-cols-[6.5rem_1fr] items-baseline gap-3 py-2.5">
-            <dt className="text-muted-foreground">{termo}</dt>
-            <dd className="min-w-0">{valor}</dd>
+      <ListaDeDetalhe linhas={identificacao} />
+      {bem.compra && (
+        <section aria-labelledby="titulo-da-compra-do-bem" className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <h3 id="titulo-da-compra-do-bem" className="text-title">
+              Compra
+            </h3>
+            {abrirCompra}
           </div>
-        ))}
-      </dl>
+          <ListaDeDetalhe
+            linhas={[
+              ["Loja", bem.compra.loja],
+              ["Data", dataDoCarimbo(bem.compra.data)],
+            ]}
+          />
+        </section>
+      )}
       {children}
     </section>
   );
@@ -95,7 +109,9 @@ export function AcoesDoBem({
   const excluir = useExcluirBem(casaId);
   const falha =
     excluir.isError && !isBemNaoEncontrado(excluir.error)
-      ? mensagemDaFalha(motivoDaRecusa(excluir.error), "excluir o Bem")
+      ? isUltimoBemDaCompra(excluir.error)
+        ? `${bem.nome} é o único Bem desta Compra. Para tirá-lo, exclua a Compra.`
+        : mensagemDaFalha(motivoDaRecusa(excluir.error), "excluir o Bem")
       : null;
 
   return (

@@ -1,6 +1,6 @@
 import type { Papel } from "@gaveta/shared";
 import { describe, expect, test } from "vitest";
-import { createBancoEmMemoria } from "#/modules/casas/repository/banco-em-memoria.ts";
+import { createBancoEmMemoria } from "#/db/banco-em-memoria.ts";
 import { createCasasEmMemoria } from "#/modules/casas/repository/casas-em-memoria.ts";
 import { makeListarMembros } from "#/modules/casas/use-cases/listar-membros.ts";
 
