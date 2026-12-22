@@ -18,6 +18,7 @@ import { Route as EsqueciASenhaRouteImport } from './routes/esqueci-a-senha'
 import { Route as NovaSenhaRouteImport } from './routes/nova-senha'
 import { Route as SaudeRouteImport } from './routes/saude'
 import { Route as AutenticadoIndexRouteImport } from './routes/_autenticado/index'
+import { Route as PrototipoComprasRouteImport } from './routes/prototipo/compras'
 import { Route as AutenticadoCasasCasaIdRouteImport } from './routes/_autenticado/casas/$casaId'
 import { Route as AutenticadoCasasNovaRouteImport } from './routes/_autenticado/casas/nova'
 import { Route as AutenticadoCasasCasaIdIndexRouteImport } from './routes/_autenticado/casas/$casaId/index'
@@ -70,6 +71,11 @@ const AutenticadoIndexRoute = AutenticadoIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AutenticadoRoute,
 } as any)
+const PrototipoComprasRoute = PrototipoComprasRouteImport.update({
+  id: '/prototipo/compras',
+  path: '/prototipo/compras',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AutenticadoCasasCasaIdRoute = AutenticadoCasasCasaIdRouteImport.update({
   id: '/casas/$casaId',
   path: '/casas/$casaId',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/esqueci-a-senha': typeof EsqueciASenhaRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/saude': typeof SaudeRoute
+  '/prototipo/compras': typeof PrototipoComprasRoute
   '/casas/$casaId': typeof AutenticadoCasasCasaIdRouteWithChildren
   '/casas/nova': typeof AutenticadoCasasNovaRoute
   '/casas/$casaId/administracao': typeof AutenticadoCasasCasaIdAdministracaoRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/esqueci-a-senha': typeof EsqueciASenhaRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/saude': typeof SaudeRoute
+  '/prototipo/compras': typeof PrototipoComprasRoute
   '/': typeof AutenticadoIndexRoute
   '/casas/nova': typeof AutenticadoCasasNovaRoute
   '/casas/$casaId/administracao': typeof AutenticadoCasasCasaIdAdministracaoRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/esqueci-a-senha': typeof EsqueciASenhaRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/saude': typeof SaudeRoute
+  '/prototipo/compras': typeof PrototipoComprasRoute
   '/_autenticado/': typeof AutenticadoIndexRoute
   '/_autenticado/casas/$casaId': typeof AutenticadoCasasCasaIdRouteWithChildren
   '/_autenticado/casas/nova': typeof AutenticadoCasasNovaRoute
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/esqueci-a-senha'
     | '/nova-senha'
     | '/saude'
+    | '/prototipo/compras'
     | '/casas/$casaId'
     | '/casas/nova'
     | '/casas/$casaId/administracao'
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
     | '/esqueci-a-senha'
     | '/nova-senha'
     | '/saude'
+    | '/prototipo/compras'
     | '/'
     | '/casas/nova'
     | '/casas/$casaId/administracao'
@@ -207,6 +218,7 @@ export interface FileRouteTypes {
     | '/esqueci-a-senha'
     | '/nova-senha'
     | '/saude'
+    | '/prototipo/compras'
     | '/_autenticado/'
     | '/_autenticado/casas/$casaId'
     | '/_autenticado/casas/nova'
@@ -226,6 +238,7 @@ export interface RootRouteChildren {
   EsqueciASenhaRoute: typeof EsqueciASenhaRoute
   NovaSenhaRoute: typeof NovaSenhaRoute
   SaudeRoute: typeof SaudeRoute
+  PrototipoComprasRoute: typeof PrototipoComprasRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -292,6 +305,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AutenticadoIndexRouteImport
       parentRoute: typeof AutenticadoRoute
+    }
+    '/prototipo/compras': {
+      id: '/prototipo/compras'
+      path: '/prototipo/compras'
+      fullPath: '/prototipo/compras'
+      preLoaderRoute: typeof PrototipoComprasRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_autenticado/casas/$casaId': {
       id: '/_autenticado/casas/$casaId'
@@ -394,6 +414,7 @@ const rootRouteChildren: RootRouteChildren = {
   EsqueciASenhaRoute: EsqueciASenhaRoute,
   NovaSenhaRoute: NovaSenhaRoute,
   SaudeRoute: SaudeRoute,
+  PrototipoComprasRoute: PrototipoComprasRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
