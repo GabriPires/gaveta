@@ -193,7 +193,7 @@ Uma paleta de papéis e tintas: neutros frios de papel ofício, um pardo quente 
 - **Pardo Apagado** (`pardo-apagado`, `--sidebar-ring`): anel de foco sobre o pardo. Ícones secundários sobre o pardo (Preferências) usam a tinta do pardo a 70%.
 
 ### Tertiary: as tintas do carimbo
-- **Tinta Violeta** (`tinta-violeta`): em dia, pago, coberto. "Pago", "Coberto até", "Confere", o datador de hoje e o Convite que vale ("Vale até") ou foi aceito.
+- **Tinta Violeta** (`tinta-violeta`): em dia, pago, coberto. "Pago", "Coberto até", o datador de hoje e o Convite que vale ("Vale até") ou foi aceito.
 - **Tinta Ocre** (`tinta-ocre`): vence logo ou a Garantia está acabando. "Vence hoje", "Em N dias", "Acaba em".
 - **Tinta Vermelha** (`tinta-vermelha`): passou do prazo. "Atrasada", "Vencida", o Convite que "Expirou". O `--destructive` do tema aponta para ela.
 - **Tinta Cinza** (`tinta-cinza`): sem prazo. "Sem garantia", o Convite "Cancelado".
@@ -339,7 +339,6 @@ O carimbo datado. Marca o que tem prazo e o que foi resolvido, com a data e, qua
 | Garantia do Bem | acabando | ocre | ACABA EM / N DIAS |
 | Garantia do Bem | vencida | vermelha | VENCIDA / 14 MAR 2025 |
 | Garantia do Bem | sem garantia | cinza | SEM GARANTIA |
-| Compra | soma dos Bens confere com o total | violeta | CONFERE |
 | Hoje | datador | violeta | 03 DEZ 2026 (celular) ou HOJE / 03 DEZ 2026 (desktop) |
 | E-mail | confirmado pelo link do cadastro | violeta | E-MAIL CONFIRMADO / 03 DEZ 2026 (grande, na tela de confirmação) |
 | Senha | criada pelo link de "Esqueci a senha" | violeta | SENHA NOVA / 03 DEZ 2026 (grande, na tela da nova senha) |
