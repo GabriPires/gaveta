@@ -1,11 +1,12 @@
 import type { Casa, CasaDaLista, Sessao } from "@gaveta/shared";
-import { Link, type LinkProps } from "@tanstack/react-router";
+import { Link, type LinkProps, useMatchRoute } from "@tanstack/react-router";
+import { cn } from "cn";
 import {
   ArmchairIcon,
+  HouseIcon,
   LayoutListIcon,
   LogOutIcon,
   type LucideIcon,
-  MailIcon,
   SettingsIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -18,16 +19,27 @@ import { BarraDoCelular } from "@/modules/casas/components/barra-do-celular";
 import { SeletorDeCasa } from "@/modules/casas/components/seletor-de-casa";
 import { useUsarCasa } from "@/modules/casas/hooks/use-usar-casa";
 
+const itemAtivo = "-mr-3 bg-background text-foreground hover:bg-background";
+
 function ItemDaLateral({
   icone: Icone,
+  ativo,
   children,
   ...link
-}: LinkProps & { icone: LucideIcon; children: React.ReactNode }) {
+}: LinkProps & {
+  icone: LucideIcon;
+  /** Uma tela que se abre por esta seção está aberta, em outro endereço. */
+  ativo?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <Link
       {...link}
-      className="flex h-10 items-center gap-3 rounded-l-md rounded-r-sm px-3 text-[0.95rem] font-[560] outline-none hover:bg-sidebar-accent focus-visible:ring-3 focus-visible:ring-sidebar-ring/50"
-      activeProps={{ className: "-mr-3 bg-background text-foreground hover:bg-background" }}
+      className={cn(
+        "flex h-10 items-center gap-3 rounded-l-md rounded-r-sm px-3 text-[0.95rem] font-[560] outline-none hover:bg-sidebar-accent focus-visible:ring-3 focus-visible:ring-sidebar-ring/50",
+        ativo && itemAtivo,
+      )}
+      activeProps={{ className: itemAtivo }}
     >
       <Icone className="size-[1.1rem]" />
       {children}
@@ -63,6 +75,7 @@ export function CasaLayout({
   const onSair = () => sair.mutate();
   const { mutate: usar } = useUsarCasa();
   useEffect(() => usar(casa.id), [usar, casa.id]);
+  const nosConvites = useMatchRoute()({ to: "/casas/$casaId/convites" }) !== false;
   const [cabecalho, setCabecalho] = useState<HTMLElement | null>(null);
 
   return (
@@ -90,15 +103,14 @@ export function CasaLayout({
           <ItemDaLateral to="/casas/$casaId/bens" params={{ casaId: casa.id }} icone={ArmchairIcon}>
             Bens
           </ItemDaLateral>
-          {casa.papel === "administrador" && (
-            <ItemDaLateral
-              to="/casas/$casaId/convites"
-              params={{ casaId: casa.id }}
-              icone={MailIcon}
-            >
-              Convites
-            </ItemDaLateral>
-          )}
+          <ItemDaLateral
+            to="/casas/$casaId/administracao"
+            params={{ casaId: casa.id }}
+            icone={HouseIcon}
+            ativo={nosConvites}
+          >
+            Casa
+          </ItemDaLateral>
         </nav>
         <div className="mt-auto hidden items-center justify-between gap-2 px-2 text-[0.9rem] lg:flex">
           <span className="flex min-w-0 items-center gap-2 font-[560]">

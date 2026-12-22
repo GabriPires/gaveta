@@ -2,6 +2,8 @@ import {
   type Casa,
   type CasaDaLista,
   codigosDasCasas,
+  type DadosDaCasa,
+  type ExclusaoDaCasa,
   type NovaCasa,
   type RespostaCasas,
   type RespostaSessao,
@@ -43,9 +45,26 @@ export function apiDeCasas({
   ultimaCasaId = casas[0]?.id ?? null,
   hoje = "2026-03-09",
 }: ApiDeCasasOptions = {}) {
-  const estado: RespostaCasas = { casas: [...casas], ultimaCasaId };
-  const pedidos = { usos: [] as string[], criadas: [] as NovaCasa[] };
-  const verCasa = (casa: CasaDaLista): Casa => ({ ...casa, fuso: "America/Sao_Paulo", hoje });
+  const estado: RespostaCasas = { casas: casas.map((casa) => ({ ...casa })), ultimaCasaId };
+  const fusos = new Map<string, string>();
+  const pedidos = {
+    usos: [] as string[],
+    criadas: [] as NovaCasa[],
+    editadas: [] as DadosDaCasa[],
+    excluidas: [] as ExclusaoDaCasa[],
+    /** As Casas de que a Ana saiu. */
+    saidas: [] as string[],
+    /** As Casas da API simulada, vivas, para o teste mexer nelas. */
+    estado,
+  };
+  const verCasa = (casa: CasaDaLista): Casa => ({
+    ...casa,
+    fuso: fusos.get(casa.id) ?? "America/Sao_Paulo",
+    hoje,
+  });
+  const tirar = (casaId: string) => {
+    estado.casas = estado.casas.filter((casa) => casa.id !== casaId);
+  };
 
   server.use(
     http.get("/api/auth/get-session", () => HttpResponse.json(sessaoDaAna)),
@@ -64,6 +83,34 @@ export function apiDeCasas({
       const casaId = String(params.casaId);
       pedidos.usos.push(casaId);
       estado.ultimaCasaId = casaId;
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.put("/api/casas/:casaId", async ({ params, request }) => {
+      const dados = (await request.json()) as DadosDaCasa;
+      pedidos.editadas.push(dados);
+      const casa = estado.casas.find((c) => c.id === params.casaId);
+      if (!casa) return new HttpResponse(null, { status: 404 });
+      casa.nome = dados.nome;
+      fusos.set(casa.id, dados.fuso);
+      return HttpResponse.json(verCasa(casa));
+    }),
+    http.delete("/api/casas/:casaId", async ({ params, request }) => {
+      const pedido = (await request.json()) as ExclusaoDaCasa;
+      pedidos.excluidas.push(pedido);
+      const casa = estado.casas.find((c) => c.id === params.casaId);
+      if (casa?.nome !== pedido.nome) {
+        return HttpResponse.json(
+          { code: codigosDasCasas.nomeNaoConfere, message: "O nome não é o da Casa." },
+          { status: 422 },
+        );
+      }
+      tirar(casa.id);
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.delete("/api/casas/:casaId/participacao", ({ params }) => {
+      const casaId = String(params.casaId);
+      pedidos.saidas.push(casaId);
+      tirar(casaId);
       return new HttpResponse(null, { status: 204 });
     }),
     http.post("/api/casas", async ({ request }) => {

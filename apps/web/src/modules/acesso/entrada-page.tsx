@@ -22,7 +22,14 @@ function mensagemDaRecusa(motivo: string): string {
   }
 }
 
-export function EntradaPage({ redirect }: { redirect?: string }) {
+export function EntradaPage({
+  redirect,
+  acessoExcluido,
+}: {
+  redirect?: string;
+  /** Quem chega aqui acabou de excluir o acesso. */
+  acessoExcluido?: boolean;
+}) {
   const navigate = useNavigate();
   const entrar = useEntrar();
   const form = useForm({
@@ -41,6 +48,11 @@ export function EntradaPage({ redirect }: { redirect?: string }) {
     <EnvelopeAberto>
       <form className="flex flex-col gap-6" onSubmit={onSubmit} noValidate>
         <TituloDoEnvelope>Entrar</TituloDoEnvelope>
+        {acessoExcluido && !entrar.isError && (
+          <p role="status" className="rounded-[0.2rem] bg-muted px-3 py-2.5 text-meta">
+            O seu acesso foi excluído.
+          </p>
+        )}
         <FieldGroup>
           <Field data-invalid={errors.email ? true : undefined}>
             <FieldLabel htmlFor="entrada-email">E-mail</FieldLabel>

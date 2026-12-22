@@ -5,25 +5,15 @@ import { ArrowLeftIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { motivoDaRecusa } from "@/api/client";
 import { Carimbo } from "@/components/carimbo";
-import { botaoDoCabecalho, CabecalhoDoCelular, rodapeDoCelular } from "@/components/celular";
+import { botaoDoCabecalho, CabecalhoDoCelular } from "@/components/celular";
+import { Secao } from "@/components/secao";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { dataDoCarimbo, hojeDeQuemVe } from "@/lib/datas";
+import { ExclusaoDoAcesso } from "@/modules/acesso/components/exclusao-do-acesso";
 import { useTrocarSenha } from "@/modules/acesso/hooks/use-trocar-senha";
-
-function mensagemDaRecusa(motivo: string): string {
-  switch (motivo) {
-    case "MUITAS_TENTATIVAS":
-      return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";
-    case "SEM_CONEXAO":
-      return "Não foi possível falar com o Gaveta. Confira a conexão e tente de novo.";
-    case "UNAUTHORIZED":
-      return "A sua sessão terminou. Entre de novo para trocar a senha.";
-    default:
-      return "Não foi possível trocar a senha. Tente de novo.";
-  }
-}
+import { mensagemDaRecusa } from "@/modules/acesso/recusa-da-senha";
 
 function SecaoSenha() {
   const trocar = useTrocarSenha();
@@ -50,18 +40,10 @@ function SecaoSenha() {
   const motivo = trocar.isError ? motivoDaRecusa(trocar.error) : undefined;
 
   return (
-    <section
-      aria-labelledby="preferencias-senha"
-      className="grid gap-4 border-t pt-6 lg:grid-cols-[16rem_minmax(0,26rem)] lg:gap-10"
+    <Secao
+      titulo="Senha"
+      descricao="Ao trocar, o Gaveta sai dos outros aparelhos em que você está conectado. Este continua."
     >
-      <div className="flex flex-col gap-1.5">
-        <h2 id="preferencias-senha" className="text-title">
-          Senha
-        </h2>
-        <p className="text-meta text-muted-foreground">
-          Ao trocar, o Gaveta sai dos outros aparelhos em que você está conectado. Este continua.
-        </p>
-      </div>
       {trocar.isSuccess ? (
         <div className="flex flex-col items-start gap-3">
           <Carimbo
@@ -118,29 +100,27 @@ function SecaoSenha() {
           </FieldGroup>
           {motivo && motivo !== "INVALID_PASSWORD" && (
             <p role="alert" className="text-meta text-destructive">
-              {mensagemDaRecusa(motivo)}
+              {mensagemDaRecusa(motivo, "trocar a senha")}
             </p>
           )}
-          <div className={rodapeDoCelular}>
-            <Button
-              type="submit"
-              size="lg"
-              className="h-10 max-lg:h-11 max-lg:w-full"
-              disabled={trocar.isPending}
-            >
-              {trocar.isPending ? "Trocando…" : "Trocar a senha"}
-            </Button>
-          </div>
+          <Button
+            type="submit"
+            size="lg"
+            className="h-10 self-start max-lg:h-11 max-lg:w-full"
+            disabled={trocar.isPending}
+          >
+            {trocar.isPending ? "Trocando…" : "Trocar a senha"}
+          </Button>
         </form>
       )}
-    </section>
+    </Secao>
   );
 }
 
 /**
  * As Preferências do Usuário (a variante A do ticket #6, "Preferências"), na
- * casca da Casa aberta. Nascem com a troca de senha; os Lembretes e a exclusão
- * do acesso entram aqui depois. No desktop, abrem pelo pé da lateral; no
+ * casca da Casa aberta: a troca de senha e a exclusão do acesso. Os Lembretes
+ * entram aqui depois. No desktop, abrem pelo pé da lateral; no
  * celular, pelo menu do seletor de Casa.
  */
 export function PreferenciasPage({
@@ -151,7 +131,7 @@ export function PreferenciasPage({
   usuario: Sessao["usuario"];
 }) {
   return (
-    <div className="flex flex-col gap-8 px-4 py-6 max-lg:pb-24 lg:px-10 lg:py-8">
+    <div className="flex flex-col gap-8 px-4 py-6 max-lg:pb-10 lg:px-10 lg:py-8">
       <CabecalhoDoCelular>
         <Link
           to="/casas/$casaId"
@@ -170,6 +150,12 @@ export function PreferenciasPage({
         </p>
       </div>
       <SecaoSenha />
+      <Secao
+        titulo="Excluir o acesso"
+        descricao="Você sai de todas as Casas, e o seu e-mail e a sua senha são apagados. Os registros que você criou continuam nas Casas, com o seu nome."
+      >
+        <ExclusaoDoAcesso />
+      </Secao>
     </div>
   );
 }
