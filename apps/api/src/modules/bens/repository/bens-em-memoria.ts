@@ -1,22 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { type DadosDoBem, semComodo } from "@gaveta/shared";
-import type { Autoria } from "#/autoria/autoria.ts";
+import { semComodo } from "@gaveta/shared";
+import type { BancoEmMemoria, BemEmMemoria } from "#/db/banco-em-memoria.ts";
 import type { Bem, BensRepository } from "#/modules/bens/repository/bens-repository.ts";
-import type { BancoEmMemoria } from "#/modules/casas/repository/banco-em-memoria.ts";
-
-interface BemEmMemoria extends DadosDoBem {
-  id: string;
-  casaId: string;
-  autoria: Autoria;
-}
 
 /**
- * O adaptador de teste dos Bens. Os Bens ficam numa lista própria, e os
- * Cômodos vêm do banco em memória das Casas: o Bem cujo Cômodo foi removido
- * deixa de achá-lo e fica sem Cômodo, como no banco (on delete set null).
+ * O adaptador de teste dos Bens. O Bem cujo Cômodo foi removido deixa de
+ * achá-lo e fica sem Cômodo, como no banco (on delete set null).
  */
 export function createBensEmMemoria(banco: BancoEmMemoria): BensRepository {
-  const bens: BemEmMemoria[] = [];
+  const { bens } = banco;
 
   return {
     forCasa: (casaId) => {

@@ -1,8 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  type BancoEmMemoria,
-  createBancoEmMemoria,
-} from "#/modules/casas/repository/banco-em-memoria.ts";
+import { type BancoEmMemoria, createBancoEmMemoria } from "#/db/banco-em-memoria.ts";
 import { createCasasEmMemoria } from "#/modules/casas/repository/casas-em-memoria.ts";
 import { makePreverSaidaDasCasas } from "#/modules/casas/use-cases/prever-saida-das-casas.ts";
 

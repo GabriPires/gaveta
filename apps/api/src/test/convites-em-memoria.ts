@@ -1,5 +1,5 @@
+import { createBancoEmMemoria } from "#/db/banco-em-memoria.ts";
 import { createEnvioDeEmailEmMemoria } from "#/email/envio-de-email-em-memoria.ts";
-import { createBancoEmMemoria } from "#/modules/casas/repository/banco-em-memoria.ts";
 import { createCasasEmMemoria } from "#/modules/casas/repository/casas-em-memoria.ts";
 import { createConvitesEmMemoria } from "#/modules/casas/repository/convites-em-memoria.ts";
 import type { QuemConvida } from "#/modules/casas/use-cases/convidar.ts";

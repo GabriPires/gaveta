@@ -1,8 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type {
-  BancoEmMemoria,
-  ComodoEmMemoria,
-} from "#/modules/casas/repository/banco-em-memoria.ts";
+import type { BancoEmMemoria, ComodoEmMemoria } from "#/db/banco-em-memoria.ts";
 import type { Comodo, ComodosRepository } from "#/modules/casas/repository/comodos-repository.ts";
 
 const semCasa = ({ casaId: _, ...comodo }: ComodoEmMemoria): Comodo => ({

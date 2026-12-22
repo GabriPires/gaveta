@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { createBancoEmMemoria } from "#/modules/casas/repository/banco-em-memoria.ts";
+import { createBancoEmMemoria } from "#/db/banco-em-memoria.ts";
 import { createCasasEmMemoria } from "#/modules/casas/repository/casas-em-memoria.ts";
 import { testarComodosRepository } from "#/modules/casas/repository/comodos-contract.ts";
 import { createComodosEmMemoria } from "#/modules/casas/repository/comodos-em-memoria.ts";

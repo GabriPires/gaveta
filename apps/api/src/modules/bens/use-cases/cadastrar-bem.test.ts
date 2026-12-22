@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
+import { createBancoEmMemoria } from "#/db/banco-em-memoria.ts";
 import { createBensEmMemoria } from "#/modules/bens/repository/bens-em-memoria.ts";
 import { makeCadastrarBem } from "#/modules/bens/use-cases/cadastrar-bem.ts";
-import { createBancoEmMemoria } from "#/modules/casas/repository/banco-em-memoria.ts";
 import { createRelogioFixo } from "#/tempo/relogio-fixo.ts";
 
 const ana = { id: "usuario-ana", nome: "Ana Teste" };
