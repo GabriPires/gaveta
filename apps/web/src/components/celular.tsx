@@ -17,6 +17,10 @@ export function CabecalhoDoCelular({ children }: { children: React.ReactNode }) 
 export const botaoDoCabecalho =
   "flex size-11 shrink-0 items-center justify-center rounded-sm outline-none hover:bg-sidebar-accent focus-visible:ring-3 focus-visible:ring-sidebar-ring/50 [&_svg]:size-5";
 
-/** No celular, a ação principal fica fixa no pé, de largura cheia (DESIGN.md). */
+/**
+ * No celular, a ação principal fica fixa no pé, de largura cheia (DESIGN.md). A
+ * classe `rodape-do-celular` marca a tela: a barra inferior some enquanto ela
+ * está aberta.
+ */
 export const rodapeDoCelular =
-  "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:border-t max-lg:bg-card max-lg:p-3";
+  "rodape-do-celular max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:border-t max-lg:bg-card max-lg:p-3";

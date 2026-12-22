@@ -9,6 +9,9 @@ export default defineProject((env) =>
         name: "web",
         environment: "jsdom",
         setupFiles: ["./src/test/setup.ts"],
+        // Os instantes aparecem no fuso de quem vê (ADR 0013): os testes veem de São Paulo, em
+        // qualquer máquina, para a hora mostrada não depender de onde rodam.
+        env: { TZ: "America/Sao_Paulo" },
       },
     }),
   ),

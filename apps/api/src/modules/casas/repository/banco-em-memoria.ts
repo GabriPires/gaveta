@@ -1,5 +1,6 @@
 import type { Papel } from "@gaveta/shared";
 import type { Casa } from "#/modules/casas/repository/casas-repository.ts";
+import type { Comodo } from "#/modules/casas/repository/comodos-repository.ts";
 import type { Convite } from "#/modules/casas/repository/convites-repository.ts";
 
 export interface MembroEmMemoria {
@@ -10,6 +11,10 @@ export interface MembroEmMemoria {
 
 export interface ConviteEmMemoria extends Convite {
   tokenHash: string;
+}
+
+export interface ComodoEmMemoria extends Comodo {
+  casaId: string;
 }
 
 /**
@@ -24,10 +29,18 @@ export interface BancoEmMemoria {
   /** A última Casa de cada Usuário. */
   ultimas: Map<string, string>;
   convites: ConviteEmMemoria[];
+  comodos: ComodoEmMemoria[];
 }
 
 export function createBancoEmMemoria(): BancoEmMemoria {
-  return { usuarios: new Map(), casas: new Map(), membros: [], ultimas: new Map(), convites: [] };
+  return {
+    usuarios: new Map(),
+    casas: new Map(),
+    membros: [],
+    ultimas: new Map(),
+    convites: [],
+    comodos: [],
+  };
 }
 
 export function membroDe(banco: BancoEmMemoria, casaId: string, usuarioId: string) {

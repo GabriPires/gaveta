@@ -1,12 +1,20 @@
 import type { Casa, CasaDaLista, Sessao } from "@gaveta/shared";
 import { Link, type LinkProps } from "@tanstack/react-router";
-import { LayoutListIcon, LogOutIcon, type LucideIcon, MailIcon, SettingsIcon } from "lucide-react";
+import {
+  ArmchairIcon,
+  LayoutListIcon,
+  LogOutIcon,
+  type LucideIcon,
+  MailIcon,
+  SettingsIcon,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { LugarDoCabecalhoDoCelular } from "@/components/celular";
 import { Datador } from "@/components/datador";
 import { Marca } from "@/components/marca";
 import { Button } from "@/components/ui/button";
 import { useSair } from "@/modules/acesso/hooks/use-sair";
+import { BarraDoCelular } from "@/modules/casas/components/barra-do-celular";
 import { SeletorDeCasa } from "@/modules/casas/components/seletor-de-casa";
 import { useUsarCasa } from "@/modules/casas/hooks/use-usar-casa";
 
@@ -35,8 +43,9 @@ const semCabecalhoProprio =
  * A casca das telas de uma Casa (DESIGN.md): no desktop, a lateral parda com a
  * marca, o seletor de Casa, as seções e o Usuário no pé; no celular, o
  * cabeçalho pardo com o seletor e o datador com o "hoje" da Casa. As
- * Preferências do Usuário abrem pelo pé da lateral e, no celular, pelo seletor. As outras
- * seções e a barra inferior do celular chegam com as suas telas. A Casa aberta
+ * Preferências do Usuário abrem pelo pé da lateral e, no celular, pelo seletor. No
+ * celular, a barra inferior leva às seções e ao Registrar. As outras seções chegam
+ * com as suas telas. A Casa aberta
  * vira a última usada, onde o Gaveta abre da próxima vez.
  */
 export function CasaLayout({
@@ -57,7 +66,7 @@ export function CasaLayout({
   const [cabecalho, setCabecalho] = useState<HTMLElement | null>(null);
 
   return (
-    <div className="min-h-svh lg:grid lg:grid-cols-[15rem_1fr]">
+    <div className="group/casa min-h-svh lg:grid lg:grid-cols-[15rem_1fr]">
       <header className="group/casca sticky top-0 z-20 flex h-14 items-center justify-between gap-3 bg-sidebar px-4 text-sidebar-foreground lg:h-svh lg:flex-col lg:items-stretch lg:justify-start lg:gap-6 lg:px-3 lg:py-5">
         <div
           ref={setCabecalho}
@@ -77,6 +86,9 @@ export function CasaLayout({
             icone={LayoutListIcon}
           >
             Painel
+          </ItemDaLateral>
+          <ItemDaLateral to="/casas/$casaId/bens" params={{ casaId: casa.id }} icone={ArmchairIcon}>
+            Bens
           </ItemDaLateral>
           {casa.papel === "administrador" && (
             <ItemDaLateral
@@ -122,8 +134,11 @@ export function CasaLayout({
         </div>
       </header>
       <LugarDoCabecalhoDoCelular value={cabecalho}>
-        <main className="min-w-0">{children}</main>
+        <main className="min-w-0 max-lg:pb-16 max-lg:group-has-[.rodape-do-celular]/casa:pb-0">
+          {children}
+        </main>
       </LugarDoCabecalhoDoCelular>
+      <BarraDoCelular casaId={casa.id} />
     </div>
   );
 }

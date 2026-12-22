@@ -1,7 +1,8 @@
 import type { RespostaSessao } from "@gaveta/shared";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { describe, expect, test } from "vitest";
+import { apiDeBens, cozinha } from "@/test/bens";
 import { apartamento, apiDeCasas, casaDaPraia, sessaoDaAna } from "@/test/casas";
 import { renderRoute } from "@/test/render-route";
 import { server } from "@/test/server";
@@ -91,5 +92,42 @@ describe("Casa, em /casas/:casaId", () => {
 
     expect(await screen.findByRole("heading", { name: "Entrar" })).toBeInTheDocument();
     expect(sessao).toBeNull();
+  });
+
+  test("deve abrir os Bens pela lateral", async () => {
+    apiDeCasas();
+    apiDeBens();
+    const { user } = renderRoute(`/casas/${casaDaPraia.id}`);
+
+    const secoes = await screen.findByRole("navigation", { name: "Seções" });
+    await user.click(within(secoes).getByRole("link", { name: "Bens" }));
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Todos os Bens" }),
+    ).toBeInTheDocument();
+  });
+
+  test("deve abrir o cadastro de um Bem pelo Registrar da barra do celular", async () => {
+    apiDeCasas();
+    apiDeBens();
+    const { user } = renderRoute(`/casas/${casaDaPraia.id}`);
+
+    const barra = await screen.findByRole("navigation", { name: "Barra do celular" });
+    await user.click(within(barra).getByRole("link", { name: "Registrar" }));
+
+    const formulario = await screen.findByRole("form", { name: "Novo Bem" });
+    expect(within(formulario).getByLabelText("Cômodo")).toHaveValue("");
+  });
+
+  test("deve registrar o Bem no Cômodo aberto quando o Registrar é tocado dentro dele", async () => {
+    apiDeCasas();
+    apiDeBens();
+    const { user } = renderRoute(`/casas/${casaDaPraia.id}/bens?comodo=${cozinha.id}`);
+
+    const barra = await screen.findByRole("navigation", { name: "Barra do celular" });
+    await user.click(within(barra).getByRole("link", { name: "Registrar" }));
+
+    const formulario = await screen.findByRole("form", { name: "Novo Bem" });
+    expect(within(formulario).getByLabelText("Cômodo")).toHaveValue(cozinha.id);
   });
 });
