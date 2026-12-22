@@ -13,7 +13,7 @@ describe("convidar", () => {
 
     expect(convite).toMatchObject({
       email: "bruno@exemplo.com",
-      convidadoPorId: "usuario-ana",
+      convidadoPor: { id: "usuario-ana", nome: "Ana Teste" },
       enviadoEm: Temporal.Instant.from("2026-03-10T12:00:00Z"),
       expiraEm: Temporal.Instant.from("2026-03-17T12:00:00Z"),
     });

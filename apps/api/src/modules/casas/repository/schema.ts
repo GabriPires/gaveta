@@ -11,7 +11,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import { colunasDeAutoria } from "#/db/colunas-de-autoria.ts";
+import { colunasDeAutoria, colunasDoAutor } from "#/db/colunas-de-autoria.ts";
 import { user } from "#/modules/acesso/repository/schema.ts";
 
 export const papel = pgEnum("papel", papeis);
@@ -44,6 +44,9 @@ export const membro = pgTable(
 
 const instante = (name: string) => timestamp(name, { withTimezone: true });
 
+/** O Administrador que mandou o link que vale agora. */
+const convidadoPor = colunasDoAutor("convidado_por");
+
 /**
  * O pedido de um Administrador para alguém entrar na Casa. Do token do link,
  * só o hash fica aqui. Aberto é o Convite nem aceito nem cancelado; um e-mail
@@ -58,10 +61,8 @@ export const convite = pgTable(
       .references(() => casa.id, { onDelete: "cascade" }),
     /** Em minúsculas, como o Better Auth guarda o e-mail do Usuário. */
     email: text("email").notNull(),
-    /** O Administrador que mandou o link que vale agora. */
-    convidadoPorId: text("convidado_por_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+    convidadoPorId: convidadoPor.id,
+    convidadoPorNome: convidadoPor.nome,
     /** O SHA-256 do token, em hexadecimal. */
     tokenHash: text("token_hash").notNull().unique(),
     enviadoEm: instante("enviado_em").notNull(),

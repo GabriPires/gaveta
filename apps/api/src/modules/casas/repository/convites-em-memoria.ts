@@ -9,10 +9,6 @@ import type {
   ConvitesRepository,
 } from "#/modules/casas/repository/convites-repository.ts";
 
-function semToken({ tokenHash: _, ...convite }: ConviteEmMemoria): Convite {
-  return { ...convite };
-}
-
 const aberto = (convite: Convite) => convite.aceitoEm === null && convite.canceladoEm === null;
 
 const pendenteEm = (convite: Convite, agora: Temporal.Instant) =>
@@ -20,12 +16,21 @@ const pendenteEm = (convite: Convite, agora: Temporal.Instant) =>
 
 /** O adaptador de teste dos Convites, sobre o banco em memória das Casas. */
 export function createConvitesEmMemoria(banco: BancoEmMemoria): ConvitesRepository {
+  // Quem excluiu o acesso deixa o nome no Convite, sem o id, como no banco (on delete set null).
+  const semToken = ({ tokenHash: _, convidadoPor, ...convite }: ConviteEmMemoria): Convite => ({
+    ...convite,
+    convidadoPor: {
+      id: convidadoPor.id !== null && banco.usuarios.has(convidadoPor.id) ? convidadoPor.id : null,
+      nome: convidadoPor.nome,
+    },
+  });
+
   return {
     forCasa: (casaId) => {
       const abertoDaCasa = (conviteId: string) =>
         banco.convites.find((c) => c.id === conviteId && c.casaId === casaId && aberto(c));
       return {
-        criar: async (email, { tokenHash, convidadoPorId, enviadoEm, expiraEm }) => {
+        criar: async (email, { tokenHash, convidadoPor, enviadoEm, expiraEm }) => {
           // Na mesma ordem do adaptador do Drizzle: ser Membro vem antes do Convite aberto.
           const membros = banco.membros.filter((membro) => membro.casaId === casaId);
           if (membros.some((membro) => banco.usuarios.get(membro.usuarioId)?.email === email)) {
@@ -37,7 +42,7 @@ export function createConvitesEmMemoria(banco: BancoEmMemoria): ConvitesReposito
             id: randomUUID(),
             casaId,
             email,
-            convidadoPorId,
+            convidadoPor,
             enviadoEm,
             expiraEm,
             aceitoEm: null,
@@ -52,10 +57,10 @@ export function createConvitesEmMemoria(banco: BancoEmMemoria): ConvitesReposito
             .filter((c) => c.casaId === casaId && aberto(c))
             .toSorted((a, b) => Temporal.Instant.compare(b.enviadoEm, a.enviadoEm))
             .map(semToken),
-        reenviar: async (conviteId, { tokenHash, convidadoPorId, enviadoEm, expiraEm }) => {
+        reenviar: async (conviteId, { tokenHash, convidadoPor, enviadoEm, expiraEm }) => {
           const convite = abertoDaCasa(conviteId);
           if (!convite) return null;
-          Object.assign(convite, { tokenHash, convidadoPorId, enviadoEm, expiraEm });
+          Object.assign(convite, { tokenHash, convidadoPor, enviadoEm, expiraEm });
           return semToken(convite);
         },
         cancelar: async (conviteId, canceladoEm) => {
@@ -84,7 +89,6 @@ export function createConvitesEmMemoria(banco: BancoEmMemoria): ConvitesReposito
       return {
         ...semToken(convite),
         nomeDaCasa: banco.casas.get(convite.casaId)?.nome ?? "",
-        nomeDeQuemConvidou: banco.usuarios.get(convite.convidadoPorId)?.nome ?? "",
         temAcesso: usuarios.some((usuario) => usuario.email === convite.email),
       };
     },

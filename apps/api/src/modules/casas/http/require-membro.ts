@@ -1,5 +1,6 @@
-import { codigosDasCasas, paramsDaCasaSchema } from "@gaveta/shared";
+import { paramsDaCasaSchema } from "@gaveta/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
+import { casaNaoEncontrada } from "#/modules/casas/http/casa-nao-encontrada.ts";
 import type { CasaDoMembro, CasasRepository } from "#/modules/casas/repository/casas-repository.ts";
 
 declare module "fastify" {
@@ -29,12 +30,7 @@ export function requireMembro(app: FastifyInstance, casas: CasasRepository) {
     const casa = params.success
       ? await casas.forCasa(params.data.casaId).doMembro(request.usuario.id)
       : null;
-    if (!casa) {
-      return reply.code(404).send({
-        code: codigosDasCasas.casaNaoEncontrada,
-        message: "Casa não encontrada.",
-      });
-    }
+    if (!casa) return reply.code(404).send(casaNaoEncontrada);
     casasDasRequisicoes.set(request, casa);
   });
 }

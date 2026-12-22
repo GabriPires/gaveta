@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { situacoesDaSaida } from "./membros.ts";
 
 /** Os códigos de erro do acesso que a API devolve além dos do Better Auth. */
 export const codigosDoAcesso = {
@@ -6,6 +7,8 @@ export const codigosDoAcesso = {
   cadastroSoPorConvite: "CADASTRO_SO_POR_CONVITE",
   /** A rota exige sessão, e a requisição não tem uma válida. */
   semSessao: "SEM_SESSAO",
+  /** Excluir o acesso apagaria uma Casa que a pessoa não confirmou. */
+  casasPorConfirmar: "CASAS_POR_CONFIRMAR",
 } as const;
 
 /** O tamanho da senha, o mesmo no formulário e no Better Auth. */
@@ -61,6 +64,27 @@ export const trocaDeSenhaSchema = senhaNovaRepetida
   .refine(repeticaoConfere, repeticaoNaoConfere);
 
 export type TrocaDeSenha = z.output<typeof trocaDeSenhaSchema>;
+
+/**
+ * O corpo de POST /api/auth/excluir-acesso: a senha, e as Casas em que o
+ * Usuário está sozinho, que são excluídas junto e ele confirma uma a uma.
+ */
+export const exclusaoDoAcessoSchema = z.object({
+  senha: z.string().min(1, "Informe a sua senha."),
+  casasConfirmadas: z.array(z.uuid()),
+});
+
+export type ExclusaoDoAcesso = z.output<typeof exclusaoDoAcessoSchema>;
+
+/**
+ * A resposta de GET /api/acesso/exclusao: cada Casa do Usuário, em ordem
+ * alfabética, e o que a exclusão do acesso faria com ela.
+ */
+export const respostaExclusaoDoAcessoSchema = z.object({
+  casas: z.array(z.object({ id: z.uuid(), nome: z.string(), situacao: z.enum(situacoesDaSaida) })),
+});
+
+export type RespostaExclusaoDoAcesso = z.infer<typeof respostaExclusaoDoAcessoSchema>;
 
 /**
  * A resposta de GET /api/auth/get-session, no formato do Better Auth (ADR 0008):

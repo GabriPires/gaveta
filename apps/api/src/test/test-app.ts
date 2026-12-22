@@ -12,6 +12,7 @@ import { createBensDrizzle } from "#/modules/bens/repository/bens-drizzle.ts";
 import { createCasasDrizzle } from "#/modules/casas/repository/casas-drizzle.ts";
 import { createComodosDrizzle } from "#/modules/casas/repository/comodos-drizzle.ts";
 import { createConvitesDrizzle } from "#/modules/casas/repository/convites-drizzle.ts";
+import { makeSairDasCasas } from "#/modules/casas/use-cases/sair-das-casas.ts";
 import { createRelogioFixo, type RelogioFixo } from "#/tempo/relogio-fixo.ts";
 import { createTestDatabase } from "#/test/test-database.ts";
 
@@ -44,6 +45,7 @@ export async function createTestApp(options: TestAppOptions = {}) {
   const logger = options.logger ?? pino({ level: "silent" });
   const envioDeEmail = options.envioDeEmail ?? createEnvioDeEmailEmMemoria();
   const listaDePermitidos = createListaDePermitidosDrizzle(db);
+  const casas = createCasasDrizzle(db);
   const convites = createConvitesDrizzle(db);
   const auth = createAuth({
     db,
@@ -51,6 +53,7 @@ export async function createTestApp(options: TestAppOptions = {}) {
     secret: "segredo-dos-testes-com-32-caracteres-ou-mais",
     envioDeEmail,
     autorizarCadastro: makeAutorizarCadastro({ listaDePermitidos, convites, relogio }),
+    sairDasCasas: makeSairDasCasas({ casas }),
     logger,
   });
   const app = createApp({
@@ -60,7 +63,7 @@ export async function createTestApp(options: TestAppOptions = {}) {
     envioDeEmail,
     baseUrl,
     auth,
-    casas: createCasasDrizzle(db),
+    casas,
     convites,
     comodos: createComodosDrizzle(db),
     bens: createBensDrizzle(db),

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { closeDb } from "#/db/db.ts";
 import { user } from "#/modules/acesso/repository/schema.ts";
 import { createCasasDrizzle } from "#/modules/casas/repository/casas-drizzle.ts";
@@ -15,6 +16,9 @@ testarConvitesRepository("Drizzle", async () => {
       const id = randomUUID();
       await db.insert(user).values({ id, name: nome, email });
       return id;
+    },
+    excluirUsuario: async (usuarioId) => {
+      await db.delete(user).where(eq(user.id, usuarioId));
     },
     [Symbol.asyncDispose]: () => closeDb(db),
   };

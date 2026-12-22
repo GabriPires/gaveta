@@ -1,21 +1,26 @@
 import { randomUUID } from "node:crypto";
-import { codigosDoAcesso } from "@gaveta/shared";
+import { codigosDasCasas, codigosDoAcesso } from "@gaveta/shared";
 import { describe, expect, test } from "vitest";
+import { createBensDrizzle } from "#/modules/bens/repository/bens-drizzle.ts";
+import { createComodosDrizzle } from "#/modules/casas/repository/comodos-drizzle.ts";
 import { createRelogioFixo } from "#/tempo/relogio-fixo.ts";
 import { criarUsuarioConfirmado } from "#/test/acesso.ts";
-import { criarCasa, criarCasasVizinhas, expectCasaNaoEncontrada } from "#/test/casas.ts";
+import { bemCadastrado } from "#/test/bens.ts";
+import {
+  criarCasa,
+  criarCasasVizinhas,
+  editarCasa,
+  excluirCasa,
+  expectCasaNaoEncontrada,
+  listarCasas,
+  verCasa,
+} from "#/test/casas.ts";
+import { comodoCriado } from "#/test/comodos.ts";
+import { anaConvidaOBruno, criarMembro, verConvite } from "#/test/convites.ts";
 import { createTestApp, type TestApp } from "#/test/test-app.ts";
-
-function verCasa(testApp: TestApp, cookies: Record<string, string>, casaId: string) {
-  return testApp.app.inject({ method: "GET", url: `/api/casas/${casaId}`, cookies });
-}
 
 function usarCasa(testApp: TestApp, cookies: Record<string, string>, casaId: string) {
   return testApp.app.inject({ method: "PUT", url: `/api/casas/${casaId}/uso`, cookies });
-}
-
-function listarCasas(testApp: TestApp, cookies: Record<string, string>) {
-  return testApp.app.inject({ method: "GET", url: "/api/casas", cookies });
 }
 
 describe("POST /api/casas", () => {
@@ -156,5 +161,153 @@ describe("PUT /api/casas/:casaId/uso", () => {
 
     expect((await listarCasas(testApp, bruno.cookies)).json().ultimaCasaId).toBe(bruno.casaId);
     expect((await listarCasas(testApp, ana.cookies)).json().ultimaCasaId).toBe(ana.casaId);
+  });
+});
+
+describe("PUT /api/casas/:casaId", () => {
+  test("deve renomear a Casa e mudar o fuso, e o hoje dela segue o fuso novo", async () => {
+    // 0h30 de 10 de março em São Paulo, e ainda 9 de março em Manaus.
+    await using testApp = await createTestApp({
+      relogio: createRelogioFixo("2026-03-10T03:30:00Z"),
+    });
+    const { ana } = await criarCasasVizinhas(testApp);
+    expect((await verCasa(testApp, ana.cookies, ana.casaId)).json().hoje).toBe("2026-03-10");
+
+    const response = await editarCasa(testApp, ana.cookies, ana.casaId, {
+      nome: "  Casa do Mato ",
+      fuso: "America/Manaus",
+    });
+
+    expect(response.statusCode).toBe(200);
+    const esperada = {
+      id: ana.casaId,
+      nome: "Casa do Mato",
+      fuso: "America/Manaus",
+      papel: "administrador",
+      hoje: "2026-03-09",
+    };
+    expect(response.json()).toEqual(esperada);
+    expect((await verCasa(testApp, ana.cookies, ana.casaId)).json()).toEqual(esperada);
+  });
+
+  test("deve recusar o nome em branco e o fuso que não é um identificador IANA", async () => {
+    await using testApp = await createTestApp();
+    const { ana } = await criarCasasVizinhas(testApp);
+    const editar = (dados: object) => editarCasa(testApp, ana.cookies, ana.casaId, dados);
+
+    for (const dados of [
+      { nome: "  ", fuso: "America/Manaus" },
+      { nome: "Casa do Mato", fuso: "Horário de Brasília" },
+      { nome: "Casa do Mato", fuso: "-03:00" },
+      { nome: "Casa do Mato", fuso: "" },
+      { nome: "Casa do Mato" },
+    ]) {
+      expect((await editar(dados)).statusCode).toBe(400);
+    }
+
+    expect((await verCasa(testApp, ana.cookies, ana.casaId)).json()).toMatchObject({
+      nome: "Casa da Praia",
+      fuso: "America/Sao_Paulo",
+    });
+  });
+
+  test("deve recusar o pedido de um Membro", async () => {
+    await using testApp = await createTestApp();
+    const { ana } = await criarCasasVizinhas(testApp);
+    const carla = await criarMembro(testApp, ana, {
+      nome: "Carla Teste",
+      email: "carla@exemplo.com",
+    });
+
+    const response = await editarCasa(testApp, carla.cookies, ana.casaId, {
+      nome: "Casa da Carla",
+      fuso: "America/Manaus",
+    });
+
+    expect(response.statusCode).toBe(403);
+    expect(response.json()).toMatchObject({ code: codigosDasCasas.soAdministrador });
+    expect((await verCasa(testApp, ana.cookies, ana.casaId)).json().nome).toBe("Casa da Praia");
+  });
+
+  test("deve deixar intocada a Casa de outra pessoa", async () => {
+    await using testApp = await createTestApp();
+    const { ana, bruno } = await criarCasasVizinhas(testApp);
+
+    expectCasaNaoEncontrada(
+      await editarCasa(testApp, bruno.cookies, ana.casaId, {
+        nome: "Casa do Bruno",
+        fuso: "America/Manaus",
+      }),
+    );
+
+    expect((await verCasa(testApp, ana.cookies, ana.casaId)).json().nome).toBe("Casa da Praia");
+  });
+});
+
+describe("DELETE /api/casas/:casaId", () => {
+  test("deve excluir a Casa com todos os registros, para todos os Membros", async () => {
+    await using testApp = await createTestApp();
+    const ana = await anaConvidaOBruno(testApp);
+    const carla = await criarMembro(testApp, ana, {
+      nome: "Carla Teste",
+      email: "carla@exemplo.com",
+    });
+    const cozinha = await comodoCriado(testApp, ana, "Cozinha");
+    await bemCadastrado(testApp, ana, { nome: "Geladeira", comodoId: cozinha });
+
+    const response = await excluirCasa(testApp, ana.cookies, ana.casaId, " Casa da Praia ");
+
+    expect(response.statusCode).toBe(204);
+    expectCasaNaoEncontrada(await verCasa(testApp, ana.cookies, ana.casaId));
+    expect((await listarCasas(testApp, carla.cookies)).json()).toEqual({
+      casas: [],
+      ultimaCasaId: null,
+    });
+    // O link do Convite que esperava resposta deixa de existir.
+    expect((await verConvite(testApp, ana.token)).statusCode).toBe(404);
+    // Pela API, a Casa responde 404 com ou sem registros: quem diz que eles se foram é o repositório.
+    expect(await createBensDrizzle(testApp.db).forCasa(ana.casaId).todos()).toEqual([]);
+    expect(await createComodosDrizzle(testApp.db).forCasa(ana.casaId).todos()).toEqual([]);
+  });
+
+  test("deve recusar a exclusão sem o nome da Casa, ou com o nome errado", async () => {
+    await using testApp = await createTestApp();
+    const { ana } = await criarCasasVizinhas(testApp);
+
+    const nomeErrado = await excluirCasa(testApp, ana.cookies, ana.casaId, "Casa da praia");
+    const semNome = await testApp.app.inject({
+      method: "DELETE",
+      url: `/api/casas/${ana.casaId}`,
+      cookies: ana.cookies,
+    });
+
+    expect(nomeErrado.statusCode).toBe(422);
+    expect(nomeErrado.json()).toMatchObject({ code: codigosDasCasas.nomeNaoConfere });
+    expect(semNome.statusCode).toBe(400);
+    expect((await verCasa(testApp, ana.cookies, ana.casaId)).statusCode).toBe(200);
+  });
+
+  test("deve recusar o pedido de um Membro", async () => {
+    await using testApp = await createTestApp();
+    const { ana } = await criarCasasVizinhas(testApp);
+    const carla = await criarMembro(testApp, ana, {
+      nome: "Carla Teste",
+      email: "carla@exemplo.com",
+    });
+
+    const response = await excluirCasa(testApp, carla.cookies, ana.casaId, "Casa da Praia");
+
+    expect(response.statusCode).toBe(403);
+    expect(response.json()).toMatchObject({ code: codigosDasCasas.soAdministrador });
+    expect((await verCasa(testApp, ana.cookies, ana.casaId)).statusCode).toBe(200);
+  });
+
+  test("deve deixar intocada a Casa de outra pessoa", async () => {
+    await using testApp = await createTestApp();
+    const { ana, bruno } = await criarCasasVizinhas(testApp);
+
+    expectCasaNaoEncontrada(await excluirCasa(testApp, bruno.cookies, ana.casaId, "Casa da Praia"));
+
+    expect((await verCasa(testApp, ana.cookies, ana.casaId)).statusCode).toBe(200);
   });
 });

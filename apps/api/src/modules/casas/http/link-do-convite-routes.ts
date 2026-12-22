@@ -76,7 +76,7 @@ export function linkDoConviteRoutes({
         if (!convite) return reply.code(404).send(conviteNaoEncontrado);
         return {
           casa: { nome: convite.nomeDaCasa },
-          convidadoPor: { nome: convite.nomeDeQuemConvidou },
+          convidadoPor: { nome: convite.convidadoPor.nome },
           email: convite.email,
           situacao: convite.situacao,
           expiraEm: convite.expiraEm.toString(),

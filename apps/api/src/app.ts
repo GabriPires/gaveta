@@ -6,6 +6,7 @@ import { saudeRoutes } from "#/http/saude-routes.ts";
 import { spaRoutes } from "#/http/spa-routes.ts";
 import type { Auth } from "#/modules/acesso/auth.ts";
 import { authRoutes } from "#/modules/acesso/http/auth-routes.ts";
+import { exclusaoDoAcessoRoutes } from "#/modules/acesso/http/exclusao-do-acesso-routes.ts";
 import { requireUsuario } from "#/modules/acesso/http/require-usuario.ts";
 import { bensRoutes } from "#/modules/bens/http/bens-routes.ts";
 import type { BensRepository } from "#/modules/bens/repository/bens-repository.ts";
@@ -16,6 +17,7 @@ import {
   aceiteDoConviteRoutes,
   linkDoConviteRoutes,
 } from "#/modules/casas/http/link-do-convite-routes.ts";
+import { membrosRoutes } from "#/modules/casas/http/membros-routes.ts";
 import { requireMembro } from "#/modules/casas/http/require-membro.ts";
 import type { CasasRepository } from "#/modules/casas/repository/casas-repository.ts";
 import type { ComodosRepository } from "#/modules/casas/repository/comodos-repository.ts";
@@ -82,6 +84,7 @@ export function createApp(deps: Deps) {
   app.register(
     async (api) => {
       requireUsuario(api, deps.auth);
+      api.register(exclusaoDoAcessoRoutes(deps));
       api.register(casasRoutes(deps));
       api.register(aceiteDoConviteRoutes(deps));
       // O que é de uma Casa fica sob /casas/:casaId, só para os Membros dela (ADR 0007).
@@ -90,6 +93,7 @@ export function createApp(deps: Deps) {
         async (casa) => {
           requireMembro(casa, deps.casas);
           casa.register(casaRoutes(deps));
+          casa.register(membrosRoutes(deps));
           casa.register(convitesRoutes(deps));
           casa.register(comodosRoutes(deps));
           casa.register(bensRoutes(deps));

@@ -1,11 +1,13 @@
+import type { Assinante, Autor } from "#/autoria/autoria.ts";
+
 export interface Convite {
   /** Um UUID. */
   id: string;
   casaId: string;
   /** Em minúsculas, como o Gaveta compara (`normalizarEmail`). */
   email: string;
-  /** O Administrador que mandou o link que vale agora. */
-  convidadoPorId: string;
+  /** O Administrador que mandou o link que vale agora, com o nome que tinha ao mandar (ADR 0014). */
+  convidadoPor: Autor;
   /** O instante do último envio. */
   enviadoEm: Temporal.Instant;
   /** Até quando o link do último envio vale. */
@@ -17,7 +19,6 @@ export interface Convite {
 /** O Convite achado pelo link, com o que a tela de aceite mostra. */
 export interface ConviteDoLink extends Convite {
   nomeDaCasa: string;
-  nomeDeQuemConvidou: string;
   /** Já existe um Usuário com o e-mail do Convite. */
   temAcesso: boolean;
 }
@@ -26,7 +27,7 @@ export interface ConviteDoLink extends Convite {
 export interface EnvioDoConvite {
   /** O SHA-256 do token do link. O token mesmo só vai no e-mail, e nunca para o banco. */
   tokenHash: string;
-  convidadoPorId: string;
+  convidadoPor: Assinante;
   enviadoEm: Temporal.Instant;
   expiraEm: Temporal.Instant;
 }

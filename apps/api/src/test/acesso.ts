@@ -91,6 +91,26 @@ export function trocarSenha(
   });
 }
 
+/** O que a exclusão do acesso faria com cada Casa do Usuário da sessão. */
+export function verExclusaoDoAcesso(testApp: TestApp, cookies: Record<string, string>) {
+  return testApp.app.inject({ method: "GET", url: "/api/acesso/exclusao", cookies });
+}
+
+/** Exclui o acesso de quem está com a sessão aberta. */
+export function excluirAcesso(
+  testApp: TestApp,
+  cookies: Record<string, string>,
+  { senha = senhaDeTeste, casasConfirmadas = [] as string[] } = {},
+) {
+  return testApp.app.inject({
+    method: "POST",
+    url: "/api/auth/excluir-acesso",
+    headers: { origin: testApp.baseUrl },
+    cookies,
+    payload: { senha, casasConfirmadas },
+  });
+}
+
 type Resposta = Awaited<ReturnType<TestApp["app"]["inject"]>>;
 
 /**

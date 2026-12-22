@@ -56,7 +56,7 @@ describe("reenviarConvite", () => {
       conviteId: convite.id,
     });
 
-    expect(reenviado?.convidadoPorId).toBe("usuario-carla");
+    expect(reenviado?.convidadoPor).toEqual({ id: "usuario-carla", nome: "Carla Teste" });
     expect(montagem.envioDeEmail.enviados.at(-1)?.texto).toContain("Carla Teste convidou você");
   });
 

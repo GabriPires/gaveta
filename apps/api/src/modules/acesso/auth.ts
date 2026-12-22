@@ -7,6 +7,7 @@ import type { Db } from "#/db/db.ts";
 import type { EnvioDeEmail } from "#/email/envio-de-email.ts";
 import { emailDeConfirmacao } from "#/modules/acesso/email-de-confirmacao.ts";
 import { emailDeNovaSenha } from "#/modules/acesso/email-de-nova-senha.ts";
+import { caminhoDaExclusao, exclusaoDoAcesso } from "#/modules/acesso/exclusao-do-acesso.ts";
 import {
   account,
   rateLimit,
@@ -18,6 +19,7 @@ import type {
   Autorizacao,
   PedidoDeCadastro,
 } from "#/modules/acesso/use-cases/autorizar-cadastro.ts";
+import type { makeSairDasCasas } from "#/modules/casas/use-cases/sair-das-casas.ts";
 
 const segundosPorHora = 60 * 60;
 const segundosPorDia = 24 * segundosPorHora;
@@ -45,6 +47,8 @@ export interface AuthDeps {
   envioDeEmail: EnvioDeEmail;
   /** A regra de entrada: se o e-mail pode criar um Usuário, e se ele já sai confirmado. */
   autorizarCadastro: (pedido: PedidoDeCadastro) => Promise<Autorizacao>;
+  /** Tira de todas as Casas o Usuário que exclui o acesso, antes de ele ser apagado. */
+  sairDasCasas: ReturnType<typeof makeSairDasCasas>;
   logger: Logger;
 }
 
@@ -55,6 +59,7 @@ export function createAuth({
   secret,
   envioDeEmail,
   autorizarCadastro,
+  sairDasCasas,
   logger,
 }: AuthDeps) {
   return betterAuth({
@@ -114,6 +119,7 @@ export function createAuth({
         "/sign-in/email": { window: 5 * 60, max: 5 },
         // A senha atual se adivinha como a da entrada, e com a mesma espera.
         "/change-password": { window: 5 * 60, max: 5 },
+        [caminhoDaExclusao]: { window: 5 * 60, max: 5 },
         // Três links por minuto: ninguém enche a caixa de e-mail de outra pessoa.
         "/request-password-reset": { window: 60, max: 3 },
       },
@@ -147,6 +153,7 @@ export function createAuth({
         },
       },
     },
+    plugins: [exclusaoDoAcesso(sairDasCasas)],
     advanced: {
       cookiePrefix: "gaveta",
       // Na rede de casa o acesso é por http, e o cookie não pode exigir https (ADR 0004).

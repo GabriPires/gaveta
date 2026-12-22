@@ -25,7 +25,7 @@ async function montar() {
   const convidar = async (email: string, token: string) => {
     const convite = await convites.forCasa(casa.id).criar(email, {
       tokenHash: hashDoToken(token),
-      convidadoPorId: "usuario-ana",
+      convidadoPor: { id: "usuario-ana", nome: "Ana Teste" },
       enviadoEm,
       expiraEm: prazoDoConvite(enviadoEm),
     });

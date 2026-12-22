@@ -14,6 +14,9 @@ testarConvitesRepository("em memória", async () => {
       banco.usuarios.set(id, { nome, email });
       return id;
     },
+    excluirUsuario: async (usuarioId) => {
+      banco.usuarios.delete(usuarioId);
+    },
     [Symbol.asyncDispose]: async () => {},
   };
 });

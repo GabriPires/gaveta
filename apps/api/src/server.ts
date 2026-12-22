@@ -10,12 +10,14 @@ import { createBensDrizzle } from "#/modules/bens/repository/bens-drizzle.ts";
 import { createCasasDrizzle } from "#/modules/casas/repository/casas-drizzle.ts";
 import { createComodosDrizzle } from "#/modules/casas/repository/comodos-drizzle.ts";
 import { createConvitesDrizzle } from "#/modules/casas/repository/convites-drizzle.ts";
+import { makeSairDasCasas } from "#/modules/casas/use-cases/sair-das-casas.ts";
 import { relogioDoSistema } from "#/tempo/relogio.ts";
 
 const env = loadEnvOrExit(process.env);
 const logger = pino({ level: env.LOG_LEVEL });
 const db = createDb(env.DATABASE_URL, logger);
 const envioDeEmail = createEnvioDeEmailSmtp({ url: env.SMTP_URL, remetente: env.EMAIL_FROM });
+const casas = createCasasDrizzle(db);
 const convites = createConvitesDrizzle(db);
 const auth = createAuth({
   db,
@@ -27,6 +29,7 @@ const auth = createAuth({
     convites,
     relogio: relogioDoSistema,
   }),
+  sairDasCasas: makeSairDasCasas({ casas }),
   logger,
 });
 const app = createApp({
@@ -36,7 +39,7 @@ const app = createApp({
   envioDeEmail,
   baseUrl: env.BASE_URL,
   auth,
-  casas: createCasasDrizzle(db),
+  casas,
   convites,
   comodos: createComodosDrizzle(db),
   bens: createBensDrizzle(db),

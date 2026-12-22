@@ -4,8 +4,11 @@ import { user } from "#/modules/acesso/repository/schema.ts";
 
 const instante = (name: string) => timestamp(name, { withTimezone: true });
 
-/** Quem fez, guardado como o id e o nome que o Usuário tinha ao fazer (ADR 0014). */
-const autor = (prefixo: string) => ({
+/**
+ * Quem fez, guardado como o id e o nome que o Usuário tinha ao fazer (ADR 0014).
+ * Sem o Usuário (quando ele exclui o acesso), o id vira `null`, e o nome fica.
+ */
+export const colunasDoAutor = (prefixo: string) => ({
   id: text(`${prefixo}_id`).references(() => user.id, { onDelete: "set null" }),
   nome: text(`${prefixo}_nome`).notNull(),
 });
@@ -16,8 +19,8 @@ const autor = (prefixo: string) => ({
  * o id vira `null`, e o nome fica.
  */
 export function colunasDeAutoria() {
-  const criadoPor = autor("criado_por");
-  const alteradoPor = autor("alterado_por");
+  const criadoPor = colunasDoAutor("criado_por");
+  const alteradoPor = colunasDoAutor("alterado_por");
   return {
     criadoPorId: criadoPor.id,
     criadoPorNome: criadoPor.nome,
