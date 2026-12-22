@@ -44,6 +44,7 @@ export async function createTestApp(options: TestAppOptions = {}) {
   const logger = options.logger ?? pino({ level: "silent" });
   const envioDeEmail = options.envioDeEmail ?? createEnvioDeEmailEmMemoria();
   const listaDePermitidos = createListaDePermitidosDrizzle(db);
+  const casas = createCasasDrizzle(db);
   const convites = createConvitesDrizzle(db);
   const auth = createAuth({
     db,
@@ -51,6 +52,7 @@ export async function createTestApp(options: TestAppOptions = {}) {
     secret: "segredo-dos-testes-com-32-caracteres-ou-mais",
     envioDeEmail,
     autorizarCadastro: makeAutorizarCadastro({ listaDePermitidos, convites, relogio }),
+    casas,
     logger,
   });
   const app = createApp({
@@ -60,7 +62,7 @@ export async function createTestApp(options: TestAppOptions = {}) {
     envioDeEmail,
     baseUrl,
     auth,
-    casas: createCasasDrizzle(db),
+    casas,
     convites,
     comodos: createComodosDrizzle(db),
     bens: createBensDrizzle(db),

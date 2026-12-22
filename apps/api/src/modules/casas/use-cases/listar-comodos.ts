@@ -1,6 +1,5 @@
 import type { Comodo, ComodosRepository } from "#/modules/casas/repository/comodos-repository.ts";
-
-const porNome = new Intl.Collator("pt-BR", { sensitivity: "base" });
+import { porNome } from "#/texto/por-nome.ts";
 
 export function makeListarComodos({ comodos }: { comodos: ComodosRepository }) {
   /** Os Cômodos da Casa, pelo nome. */

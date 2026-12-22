@@ -16,6 +16,7 @@ const env = loadEnvOrExit(process.env);
 const logger = pino({ level: env.LOG_LEVEL });
 const db = createDb(env.DATABASE_URL, logger);
 const envioDeEmail = createEnvioDeEmailSmtp({ url: env.SMTP_URL, remetente: env.EMAIL_FROM });
+const casas = createCasasDrizzle(db);
 const convites = createConvitesDrizzle(db);
 const auth = createAuth({
   db,
@@ -27,6 +28,7 @@ const auth = createAuth({
     convites,
     relogio: relogioDoSistema,
   }),
+  casas,
   logger,
 });
 const app = createApp({
@@ -36,7 +38,7 @@ const app = createApp({
   envioDeEmail,
   baseUrl: env.BASE_URL,
   auth,
-  casas: createCasasDrizzle(db),
+  casas,
   convites,
   comodos: createComodosDrizzle(db),
   bens: createBensDrizzle(db),

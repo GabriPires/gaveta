@@ -2,6 +2,8 @@ import {
   type Casa,
   casaSchema,
   codigosDasCasas,
+  type DadosDaCasa,
+  type ExclusaoDaCasa,
   type NovaCasa,
   type RespostaCasas,
   respostaCasasSchema,
@@ -23,6 +25,17 @@ export async function getCasa(casaId: string): Promise<Casa> {
 export async function criarCasa(nova: NovaCasa): Promise<Casa> {
   const response = await api.post("/casas", nova);
   return casaSchema.parse(response.data);
+}
+
+/** Troca o nome e o fuso da Casa. Só para o Administrador. */
+export async function editarCasa(casaId: string, dados: DadosDaCasa): Promise<Casa> {
+  const response = await api.put(`/casas/${encodeURIComponent(casaId)}`, dados);
+  return casaSchema.parse(response.data);
+}
+
+/** Exclui a Casa com todos os registros dela. A API confere o nome digitado. */
+export async function excluirCasa(casaId: string, pedido: ExclusaoDaCasa): Promise<void> {
+  await api.delete(`/casas/${encodeURIComponent(casaId)}`, { data: pedido });
 }
 
 /** Guarda a Casa como a última usada, onde o Gaveta abre da próxima vez. */

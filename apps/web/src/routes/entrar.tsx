@@ -10,8 +10,11 @@ export const Route = createFileRoute("/entrar")({
       .regex(/^\/(?![/\\])/)
       .optional()
       .catch(undefined),
+    /** Quem chega aqui acabou de excluir o acesso. */
+    acessoExcluido: z.boolean().optional().catch(undefined),
   }),
   component: function EntrarRoute() {
-    return <EntradaPage redirect={Route.useSearch().redirect} />;
+    const { redirect, acessoExcluido } = Route.useSearch();
+    return <EntradaPage redirect={redirect} acessoExcluido={acessoExcluido} />;
   },
 });

@@ -1,6 +1,6 @@
-import type { Casa, CasaDaLista, Papel } from "@gaveta/shared";
+import type { Casa, CasaDaLista } from "@gaveta/shared";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronsUpDownIcon, LogOutIcon, MailIcon, PlusIcon, SettingsIcon } from "lucide-react";
+import { ChevronsUpDownIcon, HouseIcon, LogOutIcon, PlusIcon, SettingsIcon } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,13 +11,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-const nomeDoPapel: Record<Papel, string> = { administrador: "Administrador", membro: "Membro" };
+import { nomeDoPapel } from "@/modules/casas/nome-do-papel";
 
 /**
  * O seletor de Casa da casca (a variante A do ticket #7): o nome da Casa aberta,
- * que abre um menu com as Casas do Usuário, os Convites (para o Administrador),
- * as Preferências, "Nova Casa" e "Sair". Trocar de Casa é trocar de endereço, e
+ * que abre um menu com as Casas do Usuário, a administração da Casa aberta, as
+ * Preferências, "Nova Casa" e "Sair". Trocar de Casa é trocar de endereço, e
  * cada tela passa a mostrar só os dados da Casa escolhida.
  */
 export function SeletorDeCasa({
@@ -55,16 +54,14 @@ export function SeletorDeCasa({
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          {/* No celular, sem a lateral, os Convites da Casa abrem por aqui. */}
-          {casa.papel === "administrador" && (
-            <DropdownMenuItem
-              render={<Link to="/casas/$casaId/convites" params={{ casaId: casa.id }} />}
-              className="min-h-10 pl-2.5"
-            >
-              <MailIcon />
-              Convites
-            </DropdownMenuItem>
-          )}
+          {/* No celular, sem a lateral, a Casa e os Membros dela abrem por aqui. */}
+          <DropdownMenuItem
+            render={<Link to="/casas/$casaId/administracao" params={{ casaId: casa.id }} />}
+            className="min-h-10 pl-2.5"
+          >
+            <HouseIcon />
+            Casa
+          </DropdownMenuItem>
           {/* No celular, sem o pé da lateral, as Preferências também abrem por aqui. */}
           <DropdownMenuItem
             render={<Link to="/casas/$casaId/preferencias" params={{ casaId: casa.id }} />}

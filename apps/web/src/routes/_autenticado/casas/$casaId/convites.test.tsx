@@ -133,25 +133,10 @@ describe("Convites, em /casas/:casaId/convites", () => {
     expect(screen.queryByRole("link", { name: /bruno@exemplo\.com/ })).not.toBeInTheDocument();
   });
 
-  test("deve chegar aos Convites pelo menu do seletor de Casa", async () => {
-    apiDeCasas();
-    apiDeConvites();
-    const { user } = renderRoute(`/casas/${casaDaPraia.id}`);
-
-    await user.click(await screen.findByRole("button", { name: /Casa da Praia/ }));
-    await user.click(await screen.findByRole("menuitem", { name: "Convites" }));
-
-    expect(await screen.findByRole("heading", { name: "Convites" })).toBeInTheDocument();
-  });
-
   test("deve deixar os Convites de fora para o Membro, que não convida", async () => {
     apiDeCasas();
-    const { user } = renderRoute(`/casas/${apartamento.id}/convites`);
+    renderRoute(`/casas/${apartamento.id}/convites`);
 
     expect(await screen.findByRole("heading", { name: "Painel" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Convites" })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /Apartamento Centro/ }));
-    expect(await screen.findByRole("menuitem", { name: "Nova Casa" })).toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: "Convites" })).not.toBeInTheDocument();
   });
 });

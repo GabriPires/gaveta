@@ -6,4 +6,5 @@ export * from "./comodos.ts";
 export * from "./convites.ts";
 export * from "./dinheiro.ts";
 export * from "./erro.ts";
+export * from "./membros.ts";
 export * from "./saude.ts";

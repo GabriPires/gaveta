@@ -1,7 +1,6 @@
 import type { FiltroDosBens } from "@gaveta/shared";
 import type { Bem, BensRepository } from "#/modules/bens/repository/bens-repository.ts";
-
-const porNome = new Intl.Collator("pt-BR", { sensitivity: "base" });
+import { porNome } from "#/texto/por-nome.ts";
 
 export function makeListarBens({ bens }: { bens: BensRepository }) {
   /** Os Bens da Casa, pelo nome, só os de um Cômodo ou os sem Cômodo quando o filtro pede. */

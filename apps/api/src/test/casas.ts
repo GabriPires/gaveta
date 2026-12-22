@@ -12,6 +12,33 @@ export function criarCasa(testApp: TestApp, cookies: Cookies, nome: string) {
   return testApp.app.inject({ method: "POST", url: "/api/casas", cookies, payload: { nome } });
 }
 
+export function verCasa(testApp: TestApp, cookies: Cookies, casaId: string) {
+  return testApp.app.inject({ method: "GET", url: `/api/casas/${casaId}`, cookies });
+}
+
+export function listarCasas(testApp: TestApp, cookies: Cookies) {
+  return testApp.app.inject({ method: "GET", url: "/api/casas", cookies });
+}
+
+export function editarCasa(testApp: TestApp, cookies: Cookies, casaId: string, dados: object) {
+  return testApp.app.inject({
+    method: "PUT",
+    url: `/api/casas/${casaId}`,
+    cookies,
+    payload: dados,
+  });
+}
+
+/** Exclui a Casa, com o nome digitado para confirmar. */
+export function excluirCasa(testApp: TestApp, cookies: Cookies, casaId: string, nome: string) {
+  return testApp.app.inject({
+    method: "DELETE",
+    url: `/api/casas/${casaId}`,
+    cookies,
+    payload: { nome },
+  });
+}
+
 /**
  * Um Usuário confirmado, já com uma sessão e com uma Casa de que é o
  * Administrador. O ponto de partida dos testes de registros de uma Casa.

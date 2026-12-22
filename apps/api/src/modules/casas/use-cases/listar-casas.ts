@@ -2,8 +2,7 @@ import type {
   CasasDoUsuario,
   CasasRepository,
 } from "#/modules/casas/repository/casas-repository.ts";
-
-const porNome = new Intl.Collator("pt-BR", { sensitivity: "base" });
+import { porNome } from "#/texto/por-nome.ts";
 
 export function makeListarCasas({ casas }: { casas: CasasRepository }) {
   /** As Casas de que o Usuário é Membro, pelo nome, e a última que ele usou. */

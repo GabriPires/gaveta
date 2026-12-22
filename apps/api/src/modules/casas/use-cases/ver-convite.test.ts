@@ -14,7 +14,7 @@ describe("verConvite", () => {
     expect(await verConvite(token)).toMatchObject({
       email: "bruno@exemplo.com",
       nomeDaCasa: "Casa da Praia",
-      nomeDeQuemConvidou: "Ana Teste",
+      convidadoPor: { nome: "Ana Teste" },
       situacao: "pendente",
     });
     montagem.relogio.avancar({ hours: 7 * 24 });

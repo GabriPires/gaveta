@@ -38,7 +38,7 @@ export async function enviarConvite<Recusa extends string | null>(
   const enviadoEm = relogio.agora();
   const convite = await gravar({
     tokenHash,
-    convidadoPorId: administrador.id,
+    convidadoPor: { id: administrador.id, nome: administrador.nome },
     enviadoEm,
     expiraEm: prazoDoConvite(enviadoEm),
   });

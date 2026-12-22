@@ -244,9 +244,9 @@ export function ConvitesPage({
         {vista === "lista" && (
           <CabecalhoDoCelular>
             <Link
-              to="/casas/$casaId"
+              to="/casas/$casaId/administracao"
               params={{ casaId: casa.id }}
-              aria-label="Voltar para o Painel"
+              aria-label="Voltar para a Casa"
               className={botaoDoCabecalho}
             >
               <ArrowLeftIcon />

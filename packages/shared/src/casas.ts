@@ -14,6 +14,8 @@ export const codigosDasCasas = {
   casaNaoEncontrada: "CASA_NAO_ENCONTRADA",
   /** O Membro pediu o que só o Administrador faz, como convidar. */
   soAdministrador: "SO_ADMINISTRADOR",
+  /** O nome digitado para excluir a Casa não é o dela. */
+  nomeNaoConfere: "NOME_NAO_CONFERE",
 } as const;
 
 export const tamanhoDoNomeDaCasa = { max: 80 } as const;
@@ -34,6 +36,34 @@ export const novaCasaSchema = z.object({
 });
 
 export type NovaCasa = z.output<typeof novaCasaSchema>;
+
+/**
+ * Se o texto é um fuso que o Intl e o Temporal conhecem pelo nome IANA. Um
+ * deslocamento fixo, como "-03:00", não vale: ele não acompanha as mudanças de
+ * horário do lugar.
+ */
+function isFusoIana(fuso: string): boolean {
+  if (/^[+-]/.test(fuso)) return false;
+  try {
+    new Intl.DateTimeFormat("pt-BR", { timeZone: fuso });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Um fuso horário, como America/Sao_Paulo (ADR 0013). */
+export const fusoSchema = z.string().refine(isFusoIana, "Escolha um fuso horário da lista.");
+
+/** O corpo de PUT /api/casas/:casaId: o nome e o fuso com que a Casa fica. */
+export const dadosDaCasaSchema = novaCasaSchema.extend({ fuso: fusoSchema });
+
+export type DadosDaCasa = z.output<typeof dadosDaCasaSchema>;
+
+/** O corpo de DELETE /api/casas/:casaId: o nome da Casa, digitado para confirmar. */
+export const exclusaoDaCasaSchema = z.object({ nome: z.string().trim() });
+
+export type ExclusaoDaCasa = z.output<typeof exclusaoDaCasaSchema>;
 
 /** Uma Casa na lista das Casas do Usuário. */
 export const casaDaListaSchema = z.object({

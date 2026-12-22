@@ -5,6 +5,7 @@ import { user } from "#/modules/acesso/repository/schema.ts";
 import type {
   Convite,
   ConvitesRepository,
+  EnvioDoConvite,
 } from "#/modules/casas/repository/convites-repository.ts";
 import { casa, convite, membro } from "#/modules/casas/repository/schema.ts";
 
@@ -16,6 +17,7 @@ const colunasDoConvite = {
   casaId: convite.casaId,
   email: convite.email,
   convidadoPorId: convite.convidadoPorId,
+  convidadoPorNome: convite.convidadoPorNome,
   enviadoEm: convite.enviadoEm,
   expiraEm: convite.expiraEm,
   aceitoEm: convite.aceitoEm,
@@ -24,15 +26,25 @@ const colunasDoConvite = {
 
 type LinhaDoConvite = { [K in keyof typeof colunasDoConvite]: (typeof convite.$inferSelect)[K] };
 
-function paraConvite(linha: LinhaDoConvite): Convite {
+function paraConvite({ convidadoPorId, convidadoPorNome, ...linha }: LinhaDoConvite): Convite {
   return {
     ...linha,
+    convidadoPor: { id: convidadoPorId, nome: convidadoPorNome },
     enviadoEm: paraInstante(linha.enviadoEm),
     expiraEm: paraInstante(linha.expiraEm),
     aceitoEm: linha.aceitoEm && paraInstante(linha.aceitoEm),
     canceladoEm: linha.canceladoEm && paraInstante(linha.canceladoEm),
   };
 }
+
+/** Os valores de um envio do link, no primeiro e em cada reenvio. */
+const valoresDoEnvio = ({ tokenHash, convidadoPor, enviadoEm, expiraEm }: EnvioDoConvite) => ({
+  tokenHash,
+  convidadoPorId: convidadoPor.id,
+  convidadoPorNome: convidadoPor.nome,
+  enviadoEm: paraData(enviadoEm),
+  expiraEm: paraData(expiraEm),
+});
 
 /** Nem aceito, nem cancelado. */
 const aberto = and(isNull(convite.aceitoEm), isNull(convite.canceladoEm));
@@ -60,14 +72,7 @@ export function createConvitesDrizzle(db: Db): ConvitesRepository {
           // O índice único dos Convites abertos barra o segundo para o mesmo e-mail na Casa.
           const [criado] = await db
             .insert(convite)
-            .values({
-              casaId,
-              email,
-              convidadoPorId: envio.convidadoPorId,
-              tokenHash: envio.tokenHash,
-              enviadoEm: paraData(envio.enviadoEm),
-              expiraEm: paraData(envio.expiraEm),
-            })
+            .values({ casaId, email, ...valoresDoEnvio(envio) })
             .onConflictDoNothing()
             .returning(colunasDoConvite);
           return criado ? paraConvite(criado) : "convite-aberto";
@@ -83,12 +88,7 @@ export function createConvitesDrizzle(db: Db): ConvitesRepository {
         reenviar: async (conviteId, envio) => {
           const [reenviado] = await db
             .update(convite)
-            .set({
-              tokenHash: envio.tokenHash,
-              convidadoPorId: envio.convidadoPorId,
-              enviadoEm: paraData(envio.enviadoEm),
-              expiraEm: paraData(envio.expiraEm),
-            })
+            .set(valoresDoEnvio(envio))
             .where(abertoDaCasa(conviteId))
             .returning(colunasDoConvite);
           return reenviado ? paraConvite(reenviado) : null;
@@ -103,6 +103,13 @@ export function createConvitesDrizzle(db: Db): ConvitesRepository {
         },
         aceitar: (tokenHash, usuarioId, aceitoEm) =>
           db.transaction(async (tx) => {
+            // Primeiro a Casa, na ordem de quem a exclui: ao contrário, um pedido esperaria o outro.
+            const [existente] = await tx
+              .select({ id: casa.id })
+              .from(casa)
+              .where(eq(casa.id, casaId))
+              .for("key share");
+            if (!existente) return false;
             const aceitos = await tx
               .update(convite)
               .set({ aceitoEm: paraData(aceitoEm) })
@@ -129,20 +136,17 @@ export function createConvitesDrizzle(db: Db): ConvitesRepository {
         .select({
           ...colunasDoConvite,
           nomeDaCasa: casa.nome,
-          nomeDeQuemConvidou: user.name,
           idDoConvidado: convidado.id,
         })
         .from(convite)
         .innerJoin(casa, eq(casa.id, convite.casaId))
-        .innerJoin(user, eq(user.id, convite.convidadoPorId))
         .leftJoin(convidado, eq(convidado.email, convite.email))
         .where(eq(convite.tokenHash, tokenHash));
       if (!encontrado) return null;
-      const { nomeDaCasa, nomeDeQuemConvidou, idDoConvidado, ...linha } = encontrado;
+      const { nomeDaCasa, idDoConvidado, ...linha } = encontrado;
       return {
         ...paraConvite(linha),
         nomeDaCasa,
-        nomeDeQuemConvidou,
         temAcesso: idDoConvidado !== null,
       };
     },

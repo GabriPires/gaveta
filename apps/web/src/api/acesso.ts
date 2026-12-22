@@ -1,8 +1,11 @@
 import {
   type Cadastro,
   type Entrada,
+  type ExclusaoDoAcesso,
   type NovaSenha,
   type PedidoDeNovaSenha,
+  type RespostaExclusaoDoAcesso,
+  respostaExclusaoDoAcessoSchema,
   respostaSessaoSchema,
   type Sessao,
   type TrocaDeSenha,
@@ -63,4 +66,15 @@ export async function trocarSenha({
   senhaNova,
 }: Pick<TrocaDeSenha, "senhaAtual" | "senhaNova">): Promise<void> {
   await api.post("/auth/change-password", { currentPassword: senhaAtual, newPassword: senhaNova });
+}
+
+/** O que a exclusão do acesso faria com cada Casa do Usuário da sessão. */
+export async function getExclusaoDoAcesso(): Promise<RespostaExclusaoDoAcesso> {
+  const response = await api.get("/acesso/exclusao");
+  return respostaExclusaoDoAcessoSchema.parse(response.data);
+}
+
+/** Exclui o acesso com a senha, e junto as Casas confirmadas em que só o Usuário está. */
+export async function excluirAcesso(pedido: ExclusaoDoAcesso): Promise<void> {
+  await api.post("/auth/excluir-acesso", pedido);
 }

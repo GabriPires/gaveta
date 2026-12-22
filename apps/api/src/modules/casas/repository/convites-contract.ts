@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import type { Assinante } from "#/autoria/autoria.ts";
 import type { CasasRepository } from "#/modules/casas/repository/casas-repository.ts";
 import type {
   ConvitesRepository,
@@ -11,27 +12,38 @@ export interface RepositorioDeTeste extends AsyncDisposable {
   casas: CasasRepository;
   /** Cria um Usuário e devolve o id dele. */
   criarUsuario(nome: string, email: string): Promise<string>;
+  /** Apaga o Usuário, como a exclusão do acesso faz. */
+  excluirUsuario(usuarioId: string): Promise<void>;
 }
 
 const enviadoEm = Temporal.Instant.from("2026-03-10T12:00:00Z");
 const expiraEm = Temporal.Instant.from("2026-03-17T12:00:00Z");
 
-function envio(tokenHash: string, convidadoPorId: string, quando = enviadoEm): EnvioDoConvite {
+function envio(tokenHash: string, convidadoPor: Assinante, quando = enviadoEm): EnvioDoConvite {
   return {
     tokenHash,
-    convidadoPorId,
+    convidadoPor,
     enviadoEm: quando,
     expiraEm: quando.add({ hours: 7 * 24 }),
   };
 }
 
+/** Um Usuário que pode convidar: o id e o nome dele. */
+async function criarAssinante(
+  teste: RepositorioDeTeste,
+  nome: string,
+  email: string,
+): Promise<Assinante> {
+  return { id: await teste.criarUsuario(nome, email), nome };
+}
+
 /** Uma Casa com o seu Administrador, o ponto de partida de cada teste. */
 async function criarCasaDaAna(teste: RepositorioDeTeste) {
-  const ana = await teste.criarUsuario("Ana Teste", "ana@exemplo.com");
+  const ana = await criarAssinante(teste, "Ana Teste", "ana@exemplo.com");
   const casa = await teste.casas.criar({
     nome: "Casa da Praia",
     fuso: "America/Sao_Paulo",
-    administradorId: ana,
+    administradorId: ana.id,
     criadaEm: enviadoEm,
   });
   return { ana, casaId: casa.id, convites: teste.repository.forCasa(casa.id) };
@@ -53,7 +65,7 @@ export function testarConvitesRepository(
         id: expect.any(String),
         casaId,
         email: "bruno@exemplo.com",
-        convidadoPorId: ana,
+        convidadoPor: ana,
         enviadoEm,
         expiraEm,
         aceitoEm: null,
@@ -62,7 +74,6 @@ export function testarConvitesRepository(
       expect(await teste.repository.porToken("hash-1")).toEqual({
         ...(convite as object),
         nomeDaCasa: "Casa da Praia",
-        nomeDeQuemConvidou: "Ana Teste",
         temAcesso: false,
       });
       expect(await teste.repository.porToken("hash-2")).toBeNull();
@@ -96,7 +107,7 @@ export function testarConvitesRepository(
       const apartamento = await teste.casas.criar({
         nome: "Apartamento",
         fuso: "America/Sao_Paulo",
-        administradorId: ana,
+        administradorId: ana.id,
         criadaEm: enviadoEm,
       });
       await convites.criar("bruno@exemplo.com", envio("hash-1", ana));
@@ -120,11 +131,11 @@ export function testarConvitesRepository(
     test("deve listar só os Convites abertos da Casa, do envio mais recente ao mais antigo", async () => {
       await using teste = await criar();
       const { ana, convites } = await criarCasaDaAna(teste);
-      const bruno = await teste.criarUsuario("Bruno Teste", "bruno@exemplo.com");
+      const bruno = await criarAssinante(teste, "Bruno Teste", "bruno@exemplo.com");
       const casaDoBruno = await teste.casas.criar({
         nome: "Apartamento",
         fuso: "America/Sao_Paulo",
-        administradorId: bruno,
+        administradorId: bruno.id,
         criadaEm: enviadoEm,
       });
       const carla = await convites.criar("carla@exemplo.com", envio("hash-1", ana));
@@ -144,7 +155,7 @@ export function testarConvitesRepository(
     test("deve reenviar com um token e um prazo novos, e o link anterior deixa de valer", async () => {
       await using teste = await criar();
       const { ana, convites } = await criarCasaDaAna(teste);
-      const carla = await teste.criarUsuario("Carla Teste", "carla@exemplo.com");
+      const carla = await criarAssinante(teste, "Carla Teste", "carla@exemplo.com");
       const convite = (await convites.criar("bruno@exemplo.com", envio("hash-1", ana))) as {
         id: string;
       };
@@ -154,14 +165,13 @@ export function testarConvitesRepository(
 
       expect(reenviado).toEqual({
         ...convite,
-        convidadoPorId: carla,
+        convidadoPor: carla,
         enviadoEm: depois,
         expiraEm: depois.add({ hours: 7 * 24 }),
       });
       expect(await teste.repository.porToken("hash-1")).toBeNull();
       expect(await teste.repository.porToken("hash-2")).toMatchObject({
-        ...reenviado,
-        nomeDeQuemConvidou: "Carla Teste",
+        convidadoPor: { nome: "Carla Teste" },
       });
       expect(await convites.abertos()).toEqual([reenviado]);
     });
@@ -188,11 +198,11 @@ export function testarConvitesRepository(
     test("deve deixar intocado o Convite de outra Casa ao reenviar e cancelar", async () => {
       await using teste = await criar();
       const { ana, convites } = await criarCasaDaAna(teste);
-      const bruno = await teste.criarUsuario("Bruno Teste", "bruno@exemplo.com");
+      const bruno = await criarAssinante(teste, "Bruno Teste", "bruno@exemplo.com");
       const casaDoBruno = await teste.casas.criar({
         nome: "Apartamento",
         fuso: "America/Sao_Paulo",
-        administradorId: bruno,
+        administradorId: bruno.id,
         criadaEm: enviadoEm,
       });
       const convite = (await convites.criar("carla@exemplo.com", envio("hash-1", ana))) as {
@@ -258,9 +268,9 @@ export function testarConvitesRepository(
       const { ana, casaId, convites } = await criarCasaDaAna(teste);
       await convites.criar("bruno@exemplo.com", envio("hash-1", ana));
 
-      expect(await convites.aceitar("hash-1", ana, enviadoEm)).toBe(true);
+      expect(await convites.aceitar("hash-1", ana.id, enviadoEm)).toBe(true);
 
-      expect(await teste.casas.forCasa(casaId).doMembro(ana)).toMatchObject({
+      expect(await teste.casas.forCasa(casaId).doMembro(ana.id)).toMatchObject({
         papel: "administrador",
       });
     });
@@ -284,6 +294,21 @@ export function testarConvitesRepository(
       expect(await pendente("carla@exemplo.com")).toBe(false);
       expect(await pendente("davi@exemplo.com")).toBe(false);
       expect(await pendente("elisa@exemplo.com")).toBe(false);
+    });
+
+    test("deve manter o Convite, com o nome de quem convidou, quando ele exclui o acesso", async () => {
+      await using teste = await criar();
+      const { convites } = await criarCasaDaAna(teste);
+      const carla = await criarAssinante(teste, "Carla Teste", "carla@exemplo.com");
+      await convites.criar("bruno@exemplo.com", envio("hash-1", carla));
+
+      await teste.excluirUsuario(carla.id);
+
+      const semAcesso = { convidadoPor: { id: null, nome: "Carla Teste" } };
+      expect(await convites.abertos()).toMatchObject([
+        { email: "bruno@exemplo.com", ...semAcesso },
+      ]);
+      expect(await teste.repository.porToken("hash-1")).toMatchObject(semAcesso);
     });
   });
 }
