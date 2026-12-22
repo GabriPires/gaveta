@@ -29,6 +29,6 @@ export function camposDoBem(bem?: BemDaCompra, comodoInicial: string | null = nu
 export const comodoAusente = "O Cômodo escolhido não existe mais nesta Casa. Escolha outro.";
 
 /** "Frigel FX-480", ou o que houver dos dois. */
-export function marcaEModelo(bem: Pick<BemDaCompra, "marca" | "modelo">): string {
+export function marcaEModelo(bem: { marca?: string | null; modelo?: string | null }): string {
   return [bem.marca, bem.modelo].filter(Boolean).join(" ");
 }

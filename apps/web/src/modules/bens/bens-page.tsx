@@ -2,7 +2,7 @@ import { type Bem, type Casa, type Comodo, semComodo } from "@gaveta/shared";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { cn } from "cn";
 import { ArrowLeftIcon, ChevronRightIcon, PencilIcon, XIcon } from "lucide-react";
-import { AvisoDaVista, useAvisoDaVista } from "@/components/aviso-da-vista";
+import { AvisoDaVista, useAvisoDaVista, useAvisoDeChegada } from "@/components/aviso-da-vista";
 import { botaoDoCabecalho, CabecalhoDoCelular } from "@/components/celular";
 import { LinkBotao } from "@/components/link-botao";
 import { type BuscaDosBens, quantosBens, todosOsBens } from "@/modules/bens/busca-dos-bens";
@@ -75,7 +75,10 @@ export function BensPage({
   const vista = emCadastro ? "formulario" : aberto ? "bem" : busca.comodo ? "gaveta" : "gavetas";
   const chaveDaVista = chaveDe({ ...busca, bem: aberto?.id });
 
-  const { aviso: avisoDaVista, avisar } = useAvisoDaVista(chaveDaVista);
+  const { aviso, avisar } = useAvisoDaVista(chaveDaVista);
+  // Quem chega de outra tela, como a de uma Compra excluída, traz o aviso com a navegação.
+  const avisoDeChegada = useAvisoDeChegada();
+  const avisoDaVista = aviso ?? avisoDeChegada;
 
   const aqui = { to: "/casas/$casaId/bens", params: { casaId: casa.id } } as const;
   const daGaveta = { comodo: busca.comodo };
@@ -309,7 +312,23 @@ export function BensPage({
               </Link>
               <span className="truncate font-[650]">{busca.comodo ? gaveta.nome : "Bem"}</span>
             </CabecalhoDoCelular>
-            <PainelDoBem key={aberto.id} bem={aberto} aviso={<AvisoDaVista aviso={avisoDaVista} />}>
+            <PainelDoBem
+              key={aberto.id}
+              bem={aberto}
+              aviso={<AvisoDaVista aviso={avisoDaVista} />}
+              abrirCompra={
+                aberto.compra && (
+                  <LinkBotao
+                    to="/casas/$casaId/compras/$compraId"
+                    params={{ casaId: casa.id, compraId: aberto.compra.id }}
+                    variant="link"
+                    className="-my-2 px-0"
+                  >
+                    Abrir Compra
+                  </LinkBotao>
+                )
+              }
+            >
               <AcoesDoBem
                 casaId={casa.id}
                 bem={aberto}

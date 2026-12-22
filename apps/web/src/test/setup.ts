@@ -1,8 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, configure } from "@testing-library/react";
-import { afterAll, afterEach, beforeAll } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
 import { esperarPedidosPendentes } from "@/test/pedidos-pendentes";
 import { server } from "@/test/server";
+import { simularTela } from "@/test/tela";
 
 // O jsdom não implementa a rolagem, que o roteador usa a cada navegação.
 window.scrollTo = () => {};
@@ -12,6 +13,7 @@ window.scrollTo = () => {};
 configure({ asyncUtilTimeout: 4_000 });
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+beforeEach(simularTela);
 afterEach(async () => {
   cleanup();
   try {

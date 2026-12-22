@@ -35,3 +35,8 @@ export async function excluirBem(casaId: string, bemId: string): Promise<void> {
 export function isBemNaoEncontrado(error: unknown): boolean {
   return motivoDaRecusa(error) === codigosDosBens.bemNaoEncontrado;
 }
+
+/** O Bem é o único da Compra dele, e só sai com ela. */
+export function isUltimoBemDaCompra(error: unknown): boolean {
+  return motivoDaRecusa(error) === codigosDosBens.ultimoBemDaCompra;
+}

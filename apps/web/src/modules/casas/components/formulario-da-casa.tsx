@@ -80,7 +80,7 @@ export function FormularioDaCasa({ casa }: { casa: Casa }) {
         </p>
       )}
       {editar.isSuccess && !form.formState.isDirty && (
-        <AvisoDaVista aviso={{ chave: "dados", texto: "Alterações salvas." }} />
+        <AvisoDaVista aviso={{ texto: "Alterações salvas." }} />
       )}
       <Button
         type="submit"

@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { apiDeBens, cozinha, fogao, furadeira, geladeira, lavanderia, sala } from "@/test/bens";
 import { apiDeCasas, casaDaPraia } from "@/test/casas";
+import { apiDeCompras, geladeiraComprada } from "@/test/compras";
 import { renderRoute } from "@/test/render-route";
 
 const bens = `/casas/${casaDaPraia.id}/bens`;
@@ -112,6 +113,8 @@ describe("Bens, em /casas/:casaId/bens", () => {
     expect(definicao(painel, "Valor")).toHaveTextContent("—");
     expect(within(painel).getByText(/^Cadastrado por Ana Teste/)).toBeInTheDocument();
     expect(within(painel).queryByText(/^Alterado por/)).not.toBeInTheDocument();
+    // Um presente, ou algo que veio com o imóvel: não há Compra para mostrar.
+    expect(within(painel).queryByRole("region", { name: "Compra" })).not.toBeInTheDocument();
   });
 
   test("deve cadastrar um Bem no Cômodo aberto, com o valor em reais, e abrir o Bem novo", async () => {
@@ -331,6 +334,21 @@ describe("Bens, em /casas/:casaId/bens", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Este Bem não está mais na Casa: foi excluído.",
+    );
+    expect(nomesNaLista()).toEqual(["Geladeira duplex"]);
+  });
+
+  test("deve dizer que o único Bem de uma Compra só sai com ela", async () => {
+    apiDeCasas();
+    apiDeCompras({ bens: [geladeiraComprada] });
+    const { user } = renderRoute(`${bens}?bem=${geladeira.id}`);
+
+    const painel = await screen.findByRole("region", { name: "Geladeira duplex" });
+    await user.click(within(painel).getByRole("button", { name: "Excluir" }));
+    await user.click(within(painel).getByRole("button", { name: "Excluir de vez" }));
+
+    expect(await within(painel).findByRole("alert")).toHaveTextContent(
+      "Geladeira duplex é o único Bem desta Compra. Para tirá-lo, exclua a Compra.",
     );
     expect(nomesNaLista()).toEqual(["Geladeira duplex"]);
   });
