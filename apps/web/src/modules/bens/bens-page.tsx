@@ -6,6 +6,7 @@ import { AvisoDaVista, useAvisoDaVista } from "@/components/aviso-da-vista";
 import { botaoDoCabecalho, CabecalhoDoCelular } from "@/components/celular";
 import { LinkBotao } from "@/components/link-botao";
 import { type BuscaDosBens, quantosBens, todosOsBens } from "@/modules/bens/busca-dos-bens";
+import { marcaEModelo } from "@/modules/bens/campos-do-bem";
 import { CabecaDaGaveta } from "@/modules/bens/components/cabeca-da-gaveta";
 import { FormularioDoBem } from "@/modules/bens/components/formulario-do-bem";
 import { NovoComodo } from "@/modules/bens/components/novo-comodo";
@@ -25,11 +26,6 @@ function chaveDe(busca: BuscaDosBens): string {
   if (busca.novo) return "novo";
   if (busca.bem) return `${busca.editar ? "editar" : "bem"}:${busca.bem}`;
   return `gaveta:${busca.comodo ?? ""}`;
-}
-
-/** "Frigel FX-480", ou o que houver dos dois. */
-function marcaEModelo(bem: Bem) {
-  return [bem.marca, bem.modelo].filter(Boolean).join(" ");
 }
 
 /** "Fogão 5 bocas, Geladeira duplex e mais 1": o que tem na gaveta, sem abrir. */

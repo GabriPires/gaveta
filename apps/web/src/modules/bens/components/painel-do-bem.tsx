@@ -3,6 +3,7 @@ import { CopyIcon } from "lucide-react";
 import { useState } from "react";
 import { isBemNaoEncontrado } from "@/api/bens";
 import { motivoDaRecusa } from "@/api/client";
+import { ListaDeDetalhe } from "@/components/lista-de-detalhe";
 import { Button } from "@/components/ui/button";
 import { frasesDaAutoria } from "@/lib/autoria";
 import { reais } from "@/lib/dinheiro";
@@ -58,15 +59,7 @@ export function PainelDoBem({
           ))}
         </div>
       </div>
-      {/* A lista de detalhe (DESIGN.md): fios entre as linhas, o rótulo numa grade de 6.5rem. */}
-      <dl className="flex flex-col divide-y border-y text-[0.95rem]">
-        {identificacao.map(([termo, valor]) => (
-          <div key={termo} className="grid grid-cols-[6.5rem_1fr] items-baseline gap-3 py-2.5">
-            <dt className="text-muted-foreground">{termo}</dt>
-            <dd className="min-w-0">{valor}</dd>
-          </div>
-        ))}
-      </dl>
+      <ListaDeDetalhe linhas={identificacao} />
       {children}
     </section>
   );

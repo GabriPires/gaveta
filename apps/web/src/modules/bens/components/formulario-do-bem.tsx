@@ -1,43 +1,20 @@
-import { type Bem, type Comodo, centavosSchema, dadosDoBemSchema } from "@gaveta/shared";
+import type { Bem, Comodo } from "@gaveta/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { isBemNaoEncontrado } from "@/api/bens";
 import { motivoDaRecusa } from "@/api/client";
 import { isComodoNaoEncontrado } from "@/api/comodos";
 import { rodapeDoCelular } from "@/components/celular";
+import { SelectDoComodo } from "@/components/select-do-comodo";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { centavosDoTexto, reaisNoCampo } from "@/lib/dinheiro";
 import { mensagemDaFalha } from "@/lib/falhas";
+import { camposDoBem, camposDoBemSchema, comodoAusente } from "@/modules/bens/campos-do-bem";
 import { useCadastrarBem, useEditarBem } from "@/modules/bens/hooks/use-bens";
 import { useAtualizarComodos } from "@/modules/bens/hooks/use-comodos";
 
-/**
- * Os campos do formulário são texto: o Cômodo vazio é "Sem Cômodo", e o valor é
- * digitado em reais. O resto da validação é a do contrato.
- */
-const formularioDoBemSchema = dadosDoBemSchema.extend({
-  comodoId: z
-    .string()
-    .transform((id) => id || null)
-    .pipe(z.uuid().nullable()),
-  valor: z
-    .string()
-    .transform((texto, contexto) => {
-      const centavos = centavosDoTexto(texto);
-      if (centavos !== undefined) return centavos;
-      contexto.addIssue({ code: "custom", message: "Informe o valor em reais, como 1.299,90." });
-      return z.NEVER;
-    })
-    .pipe(centavosSchema.nullable()),
-});
-
 type CampoDeTexto = "nome" | "marca" | "modelo" | "numeroDeSerie" | "valor";
-
-const comodoAusente = "O Cômodo escolhido não existe mais nesta Casa. Escolha outro.";
 
 /**
  * Cadastra um Bem sem Compra ou, com `bem`, edita o Bem. Só o nome é
@@ -68,15 +45,8 @@ export function FormularioDoBem({
   const editar = useEditarBem(casaId, bem?.id ?? "");
   const salvar = bem ? editar : cadastrar;
   const form = useForm({
-    resolver: zodResolver(formularioDoBemSchema),
-    defaultValues: {
-      nome: bem?.nome ?? "",
-      marca: bem?.marca ?? "",
-      modelo: bem?.modelo ?? "",
-      numeroDeSerie: bem?.numeroDeSerie ?? "",
-      comodoId: bem ? (bem.comodo?.id ?? "") : (comodoInicial ?? ""),
-      valor: bem?.valor == null ? "" : reaisNoCampo(bem.valor),
-    },
+    resolver: zodResolver(camposDoBemSchema),
+    defaultValues: camposDoBem(bem, comodoInicial),
   });
   const { errors } = form.formState;
 
@@ -133,19 +103,12 @@ export function FormularioDoBem({
         })}
         <Field data-invalid={errors.comodoId ? true : undefined}>
           <FieldLabel htmlFor="bem-comodoId">Cômodo</FieldLabel>
-          <NativeSelect
+          <SelectDoComodo
             id="bem-comodoId"
-            className="w-full [&_select]:h-10"
+            comodos={comodos}
             aria-invalid={errors.comodoId ? true : undefined}
             {...form.register("comodoId")}
-          >
-            <NativeSelectOption value="">Sem Cômodo</NativeSelectOption>
-            {comodos.map((comodo) => (
-              <NativeSelectOption key={comodo.id} value={comodo.id}>
-                {comodo.nome}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          />
           <FieldError errors={[errors.comodoId]} />
         </Field>
       </FieldGroup>
