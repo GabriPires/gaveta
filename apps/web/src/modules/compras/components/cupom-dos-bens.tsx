@@ -36,17 +36,17 @@ function LinhaDoCupom({ indice, ...props }: BensNoFormularioProps & { indice: nu
     .join(" · ");
 
   const campo = (qual: "numeroDeSerie" | "marca" | "modelo", rotulo: string) => {
-    const { campo, texto, erro } = propsDoCampo(props, indice, qual);
+    const doCampo = propsDoCampo(props, indice, qual);
     return (
-      <Field data-invalid={campo["aria-invalid"]}>
-        <FieldLabel htmlFor={campo.id}>
+      <Field data-invalid={doCampo.campo["aria-invalid"]}>
+        <FieldLabel htmlFor={doCampo.campo.id}>
           <span>
             {rotulo}
             {doBem}
           </span>
         </FieldLabel>
-        <Input className="h-10" {...texto} {...campo} />
-        <FieldError {...erro} />
+        <Input className="h-10" {...doCampo.texto} {...doCampo.campo} />
+        <FieldError {...doCampo.erro} />
       </Field>
     );
   };

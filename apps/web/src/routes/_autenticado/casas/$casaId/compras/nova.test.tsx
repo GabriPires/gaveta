@@ -201,6 +201,25 @@ describe("Nova Compra, em /casas/:casaId/compras/nova", () => {
     expect(pedidos.comprasCadastradas).toHaveLength(1);
   });
 
+  test("deve dizer que não salvou quando não dá para saber qual Cômodo foi removido", async () => {
+    apiDeCasas();
+    const { estado } = apiDeCompras();
+    const { user } = renderRoute(`${nova}?comodo=${sala.id}`);
+
+    const campo = within(await screen.findByRole("form", { name: "Nova Compra" }));
+    await user.type(campo.getByLabelText("Loja"), "Loja Teste");
+    await user.type(campo.getByLabelText("Valor total (R$)"), "500");
+    await user.type(campo.getByLabelText("Nome do Bem 1"), "Tapete");
+    estado.comodos = estado.comodos.filter((comodo) => comodo.id !== sala.id);
+    server.use(http.get("*/comodos", () => HttpResponse.error()));
+    await user.click(campo.getByRole("button", { name: "Salvar Compra" }));
+
+    expect(await campo.findByRole("alert")).toHaveTextContent(
+      "Não foi possível salvar a Compra. Tente de novo.",
+    );
+    expect(campo.getByLabelText("Nome do Bem 1")).toHaveValue("Tapete");
+  });
+
   test("deve manter o que foi digitado quando a API não responde", async () => {
     apiDeCasas();
     apiDeCompras();

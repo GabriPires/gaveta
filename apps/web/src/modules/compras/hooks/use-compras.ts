@@ -8,6 +8,7 @@ import {
   getCompra,
   isBensPorConfirmar,
   isCompraNaoEncontrada,
+  isCompraSemBem,
 } from "@/api/compras";
 import { bensQueryOptions } from "@/modules/bens/hooks/use-bens";
 
@@ -20,6 +21,13 @@ export function compraQueryOptions(casaId: string, compraId: string) {
     queryKey: [...bensQueryOptions(casaId).queryKey, "compra", compraId],
     queryFn: () => getCompra(casaId, compraId),
   });
+}
+
+/** Busca a Compra como ela está agora na Casa. `null` quando não dá para saber. */
+export function useBuscarCompra(casaId: string) {
+  const queryClient = useQueryClient();
+  return (compraId: string) =>
+    queryClient.fetchQuery(compraQueryOptions(casaId, compraId)).catch(() => null);
 }
 
 /**
@@ -55,7 +63,9 @@ export function useSalvarCompra(casaId: string, compraId?: string) {
         queryClient.invalidateQueries({ queryKey: compraQueryOptions(casaId, id).queryKey }),
       ]),
     onError: (error) => {
-      if (isCompraNaoEncontrada(error) || isBemNaoEncontrado(error)) return atualizarLista();
+      if (isCompraNaoEncontrada(error) || isBemNaoEncontrado(error) || isCompraSemBem(error)) {
+        return atualizarLista();
+      }
     },
   });
 }

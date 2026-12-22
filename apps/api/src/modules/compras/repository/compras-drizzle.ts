@@ -1,10 +1,9 @@
-import type { DadosDaCompra, DadosDoBem } from "@gaveta/shared";
+import { bemMudou, type DadosDaCompra, type DadosDoBem } from "@gaveta/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Assinatura } from "#/autoria/autoria.ts";
 import { paraAutoria, valoresDaAlteracao, valoresDaCriacao } from "#/db/colunas-de-autoria.ts";
 import type { Db } from "#/db/db.ts";
-import { segurarCasa, type Transacao } from "#/db/travas.ts";
-import { bemMudou } from "#/modules/bens/bem-mudou.ts";
+import { segurarCasa, type Transacao, travarCompra } from "#/db/travas.ts";
 import {
   comodosSaoDaCasa,
   type Executor,
@@ -52,19 +51,6 @@ export function createComprasDrizzle(db: Db): ComprasRepository {
         await tx.insert(bem).values(novos.map((novo) => ({ ...valoresDosDados(novo), ...comuns })));
       };
 
-      /**
-       * Trava a Compra até o fim da transação: os Bens dela não entram nem saem
-       * por outro pedido. `false` quando ela não é desta Casa.
-       */
-      const travar = async (tx: Transacao, compraId: string) => {
-        const travadas = await tx
-          .select({ id: compra.id })
-          .from(compra)
-          .where(daCasa(compraId))
-          .for("update");
-        return travadas.length > 0;
-      };
-
       return {
         porId: (compraId) => porId(db, compraId),
         cadastrar: ({ bens, ...dados }, assinatura) =>
@@ -84,7 +70,7 @@ export function createComprasDrizzle(db: Db): ComprasRepository {
         editar: (compraId, { bens, bensExcluidos, ...dados }, assinatura) =>
           db.transaction(async (tx) => {
             await segurarCasa(tx, casaId, assinatura.por.id);
-            if (!(await travar(tx, compraId))) return null;
+            if (!(await travarCompra(tx, casaId, compraId))) return null;
             const atuais = new Map(
               (await lerBens(tx, eq(bem.compraId, compraId)))
                 .filter(({ id }) => !bensExcluidos.includes(id))
@@ -93,6 +79,7 @@ export function createComprasDrizzle(db: Db): ComprasRepository {
             if (bens.some(({ id }) => id !== undefined && !atuais.has(id))) {
               return "bem-nao-encontrado";
             }
+            if (atuais.size === 0 && bens.length === 0) return "compra-sem-bem";
             if (!(await comodosSaoDaCasa(tx, casaId, bens))) return "comodo-nao-encontrado";
 
             const alteracao = valoresDaAlteracao(assinatura);
@@ -122,7 +109,7 @@ export function createComprasDrizzle(db: Db): ComprasRepository {
         excluir: (compraId, bensConfirmados) =>
           db.transaction(async (tx) => {
             await segurarCasa(tx, casaId);
-            if (!(await travar(tx, compraId))) return "nao-encontrada";
+            if (!(await travarCompra(tx, casaId, compraId))) return "nao-encontrada";
             const daCompra = await tx
               .select({ id: bem.id })
               .from(bem)

@@ -9,6 +9,7 @@ Variante A do ticket #11, "Folha inteira", com o formulário da variante C, o cu
 - Enter num campo do Bem vai para o próximo Bem, e no último acrescenta outro. Não salva a Compra.
 - A soma dos Bens não precisa bater com o valor total: a tela só mostra os dois.
 - Tirar um Bem que já era da Compra o exclui da Casa ao salvar, e o formulário diz isso antes. O único Bem não sai: quem sai é a Compra.
+- **Quando outro Membro mexe na Compra com o formulário aberto**, salvar manda só os Bens que a pessoa mudou, e o que o outro fez nos demais fica. Se ele excluiu um Bem que a pessoa mudou, a lista se atualiza, diz qual saiu e espera ela salvar de novo. Se com isso não sobraria Bem nenhum, os que ela tinha tirado voltam para a lista.
 - **A Compra aberta** mostra a loja em display, a data e a autoria em meta, os Bens com o valor total no pé e, ao lado, como foi paga. Cada Bem abre na gaveta do Cômodo dele.
 - **Excluir** confirma ali mesmo, com a lista dos Bens que saem da Casa junto. Se outro Membro mudou os Bens nesse meio-tempo, a lista se atualiza e a pessoa confirma de novo.
 - O XML da nota, os Anexos e as Garantias entram com os tickets deles.

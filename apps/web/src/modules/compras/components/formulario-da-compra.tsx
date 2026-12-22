@@ -1,15 +1,14 @@
 import type { Casa, Comodo, Compra } from "@gaveta/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { cn } from "cn";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useState } from "react";
-import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { isBemNaoEncontrado } from "@/api/bens";
 import { motivoDaRecusa } from "@/api/client";
 import { isComodoNaoEncontrado } from "@/api/comodos";
-import { isCompraNaoEncontrada } from "@/api/compras";
+import { isCompraNaoEncontrada, isCompraSemBem } from "@/api/compras";
 import { botaoDoCabecalho, CabecalhoDoCelular, rodapeDoCelular } from "@/components/celular";
 import { LinkBotao } from "@/components/link-botao";
 import { Button } from "@/components/ui/button";
@@ -18,8 +17,8 @@ import { Input } from "@/components/ui/input";
 import { centavosDoTexto, reais } from "@/lib/dinheiro";
 import { mensagemDaFalha } from "@/lib/falhas";
 import { useNoDesktop } from "@/lib/tela";
-import { camposDoBem, comodoAusente } from "@/modules/bens/campos-do-bem";
-import { comodosQueryOptions } from "@/modules/bens/hooks/use-comodos";
+import { comodoAusente } from "@/modules/bens/campos-do-bem";
+import { useBuscarComodos } from "@/modules/bens/hooks/use-comodos";
 import {
   camposDaCompra,
   camposDaCompraSchema,
@@ -30,10 +29,9 @@ import type { BensNoFormularioProps } from "@/modules/compras/components/bens-no
 import { CupomDosBens } from "@/modules/compras/components/cupom-dos-bens";
 import { useSomaDosBens } from "@/modules/compras/components/soma-dos-bens";
 import { TabelaDosBens } from "@/modules/compras/components/tabela-dos-bens";
-import { compraQueryOptions, useSalvarCompra } from "@/modules/compras/hooks/use-compras";
+import { nomesDosBens, useBensNoFormulario } from "@/modules/compras/hooks/use-bens-no-formulario";
+import { useSalvarCompra } from "@/modules/compras/hooks/use-compras";
 import { emParcelas, formasComNome } from "@/modules/compras/pagamento";
-
-const emLista = new Intl.ListFormat("pt-BR");
 
 type CampoDaCompra = "loja" | "data" | "valorTotal" | "parcelas";
 
@@ -81,9 +79,9 @@ function SomaNoCupom({ form }: { form: FormularioDaCompraAberto }) {
 
 /**
  * Cadastra a Compra com os Bens que vieram nela ou, com `compra`, edita os dois,
- * num formulário só. No desktop, os dados
- * da Compra em cima e os Bens numa tabela; no celular, um cupom: a loja, uma
- * linha por Bem e o total no pé (as variantes A e C do ticket #11).
+ * num formulário só. No desktop, os dados da Compra em cima e os Bens numa
+ * tabela; no celular, um cupom: a loja, uma linha por Bem e o total no pé (as
+ * variantes A e C do ticket #11).
  */
 export function FormularioDaCompra({
   casa,
@@ -107,19 +105,22 @@ export function FormularioDaCompra({
   onForaDaCasa?: () => void;
 }) {
   const noDesktop = useNoDesktop();
-  const queryClient = useQueryClient();
+  const buscarComodos = useBuscarComodos(casa.id);
   const salvar = useSalvarCompra(casa.id, compra?.id);
   const form = useForm({
     resolver: zodResolver(camposDaCompraSchema),
     defaultValues: compra ? camposDaCompra(compra) : compraEmBranco(casa.hoje, comodoInicial),
   });
-  /** Os Bens da Compra tirados da lista, que saem da Casa quando ela for salva. */
-  const [tirados, setTirados] = useState<{ id: string; nome: string }[]>([]);
-  /** O que houve quando outro Membro excluiu um Bem que o formulário ainda mostrava. */
-  const [bensAusentes, setBensAusentes] = useState<string | null>(null);
+  const { linhas, tirados, acrescentar, tirar, paraSalvar, porEmDia } = useBensNoFormulario({
+    form,
+    casaId: casa.id,
+    compra,
+    comodoInicial,
+  });
+  /** O que dizer quando a API recusou porque a Casa mudou com o formulário aberto. */
+  const [recusada, setRecusada] = useState<string | null>(null);
   const { control, register } = form;
   const { errors } = form.formState;
-  const { fields, append, remove } = useFieldArray({ control, name: "bens" });
   const [forma, parcelas, total] = useWatch({
     control,
     name: ["formaDePagamento", "parcelas", "valorTotal"],
@@ -127,72 +128,55 @@ export function FormularioDaCompra({
 
   /** Tira o Cômodo removido dos Bens que o tinham, e diz em cada um o que houve. */
   const apontarComodosAusentes = async () => {
-    const atuais = await queryClient.fetchQuery(comodosQueryOptions(casa.id)).catch(() => comodos);
-    form.getValues("bens").forEach(({ comodoId }, i) => {
-      if (!comodoId || atuais.some(({ id }) => id === comodoId)) return;
-      form.setValue(`bens.${i}.comodoId`, "");
-      form.setError(`bens.${i}.comodoId`, { message: comodoAusente });
-    });
-  };
-
-  /** Tira da lista os Bens que outro Membro excluiu da Compra, e diz quais. */
-  const tirarBensAusentes = async (daCompra: Compra) => {
-    const atual = await queryClient
-      .fetchQuery(compraQueryOptions(casa.id, daCompra.id))
-      .catch(() => null);
+    const atuais = await buscarComodos();
     const ausentes = form
       .getValues("bens")
-      .map(({ bemId, nome }, indice) => ({ bemId, nome, indice }))
-      .filter(({ bemId }) => bemId && !atual?.bens.some(({ id }) => id === bemId));
-    if (!atual || ausentes.length === 0) {
-      return setBensAusentes(mensagemDaFalha("DESCONHECIDO", "salvar a Compra"));
+      .flatMap(({ comodoId }, i) =>
+        atuais && comodoId && !atuais.some(({ id }) => id === comodoId) ? i : [],
+      );
+    if (ausentes.length === 0) {
+      return setRecusada(mensagemDaFalha("DESCONHECIDO", "salvar a Compra"));
     }
-    remove(ausentes.map(({ indice }) => indice));
-    if (ausentes.length === fields.length) append(camposDoBem(undefined, comodoInicial));
-    const nomes = emLista.format(ausentes.map(({ nome }) => nome));
-    setBensAusentes(`Outro Membro excluiu ${nomes} desta Compra. Confira os Bens e salve de novo.`);
+    for (const i of ausentes) {
+      form.setValue(`bens.${i}.comodoId`, "");
+      form.setError(`bens.${i}.comodoId`, { message: comodoAusente });
+    }
   };
 
   const onSubmit = form.handleSubmit(({ bens, ...dados }) => {
-    setBensAusentes(null);
+    setRecusada(null);
     salvar.mutate(
-      {
-        ...dados,
-        bens: bens.map(({ bemId, ...bem }) => ({ ...bem, id: bemId })),
-        bensExcluidos: tirados.map(({ id }) => id),
-      },
+      { ...dados, ...paraSalvar(bens) },
       {
         onSuccess: onSalva,
         onError: (error) => {
           if (isCompraNaoEncontrada(error)) onForaDaCasa?.();
           if (isComodoNaoEncontrado(error)) void apontarComodosAusentes();
-          if (compra && isBemNaoEncontrado(error)) void tirarBensAusentes(compra);
+          if (compra && (isBemNaoEncontrado(error) || isCompraSemBem(error))) {
+            void porEmDia(compra.id).then(setRecusada);
+          }
         },
       },
     );
   });
-  const recusado = [isCompraNaoEncontrada, isComodoNaoEncontrado, isBemNaoEncontrado].some((foi) =>
-    foi(salvar.error),
-  );
+  const recusado = [
+    isCompraNaoEncontrada,
+    isComodoNaoEncontrado,
+    isBemNaoEncontrado,
+    isCompraSemBem,
+  ].some((foi) => foi(salvar.error));
   const falha =
     salvar.isError && !recusado
       ? mensagemDaFalha(motivoDaRecusa(salvar.error), "salvar a Compra")
-      : bensAusentes;
+      : recusada;
 
-  const acrescentar = () =>
-    append(camposDoBem(undefined, comodoInicial), { focusName: `bens.${fields.length}.nome` });
-  const tirar = (indice: number) => {
-    const { bemId: id, nome } = form.getValues(`bens.${indice}`);
-    if (id) setTirados((antes) => [...antes, { id, nome }]);
-    remove(indice);
-  };
   const bens: BensNoFormularioProps = {
     form,
-    linhas: fields,
+    linhas,
     comodos,
     onTirar: tirar,
     onProximo: (indice) => {
-      if (indice < fields.length - 1) form.setFocus(`bens.${indice + 1}.nome`);
+      if (indice < linhas.length - 1) form.setFocus(`bens.${indice + 1}.nome`);
       else if (form.getValues(`bens.${indice}.nome`).trim()) acrescentar();
     },
   };
@@ -242,7 +226,7 @@ export function FormularioDaCompra({
   );
   const aviso = tirados.length > 0 && (
     <p role="status" className="text-meta text-muted-foreground">
-      Ao salvar, sai da Casa de vez: {emLista.format(tirados.map(({ nome }) => nome))}.
+      Ao salvar, sai da Casa de vez: {nomesDosBens(tirados)}.
     </p>
   );
   const recusa = falha && (

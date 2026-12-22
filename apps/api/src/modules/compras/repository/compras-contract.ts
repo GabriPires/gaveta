@@ -264,7 +264,7 @@ export function testarComprasRepository(
       expect(await ana.bens.porId(idDoBem(compra, "Garrafa"))).toBeNull();
     });
 
-    test("deve manter o Bem da Compra que a edição não cita", async () => {
+    test("deve manter como estão os Bens da Compra que a edição não cita", async () => {
       await using teste = await criar();
       const { ana } = await criarCasasVizinhas(teste);
       const compra = gravado(
@@ -275,13 +275,37 @@ export function testarComprasRepository(
         compra.id,
         {
           ...compraCom(),
-          bens: [{ ...bem("Geladeira"), id: idDoBem(compra, "Geladeira") }],
+          loja: "Outra Loja",
+          bens: [],
           bensExcluidos: [],
         },
         ana.assinatura,
       );
 
-      expect(nomes(gravado(editada).bens)).toEqual(["Fogão", "Geladeira"]);
+      expect(gravado(editada)).toMatchObject({ loja: "Outra Loja" });
+      expect(gravado(editada).bens).toEqual(expect.arrayContaining(compra.bens));
+      expect(gravado(editada).bens).toHaveLength(2);
+    });
+
+    test("deve recusar a edição que deixaria a Compra sem Bem, sem mudar nada", async () => {
+      await using teste = await criar();
+      const { ana } = await criarCasasVizinhas(teste);
+      const compra = gravado(
+        await ana.compras.cadastrar(compraCom(bem("Geladeira"), bem("Fogão")), ana.assinatura),
+      );
+
+      const recusa = await ana.compras.editar(
+        compra.id,
+        {
+          ...compraCom(),
+          loja: "Outra Loja",
+          bensExcluidos: [idDoBem(compra, "Geladeira"), idDoBem(compra, "Fogão")],
+        },
+        ana.assinatura,
+      );
+
+      expect(recusa).toBe("compra-sem-bem");
+      expect(await ana.compras.porId(compra.id)).toEqual(compra);
     });
 
     test("deve recusar editar com um Bem que não é da Compra, sem mudar nada", async () => {

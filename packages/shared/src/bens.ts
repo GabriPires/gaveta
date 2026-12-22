@@ -96,6 +96,24 @@ export const bemSchema = z.object({
 
 export type Bem = z.infer<typeof bemSchema>;
 
+/** O que se informa de um Bem, como ele está guardado. */
+type BemGuardado = Pick<Bem, "nome" | "marca" | "modelo" | "numeroDeSerie" | "comodo" | "valor">;
+
+/**
+ * Se os dados informados mudam o Bem. Quem edita uma Compra manda só os Bens que
+ * mudou, e só eles ficam com o nome de quem editou.
+ */
+export function bemMudou(bem: BemGuardado, dados: DadosDoBem): boolean {
+  return (
+    bem.nome !== dados.nome ||
+    bem.marca !== dados.marca ||
+    bem.modelo !== dados.modelo ||
+    bem.numeroDeSerie !== dados.numeroDeSerie ||
+    bem.valor !== dados.valor ||
+    (bem.comodo?.id ?? null) !== dados.comodoId
+  );
+}
+
 /** A resposta de GET /api/casas/:casaId/bens: pelo nome, em ordem alfabética. */
 export const respostaBensSchema = z.object({ bens: z.array(bemSchema) });
 

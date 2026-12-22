@@ -1,9 +1,11 @@
-import { screen, within } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
+import { http } from "msw";
+import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { cozinha, fogao, geladeira, maquinaDeLavar } from "@/test/bens";
 import { apiDeCasas, casaDaPraia } from "@/test/casas";
 import { apiDeCompras, compraDaCozinha, fogaoComprado, geladeiraComprada } from "@/test/compras";
 import { renderRoute } from "@/test/render-route";
+import { server } from "@/test/server";
 
 const compras = `/casas/${casaDaPraia.id}/compras`;
 const daCozinha = `${compras}/${compraDaCozinha.id}`;
@@ -173,6 +175,48 @@ describe("Editar a Compra, em /casas/:casaId/compras/:compraId?editar=true", () 
     ]);
   });
 
+  test("deve salvar só o que a pessoa mudou, sem desfazer o que outro Membro mudou num Bem", async () => {
+    apiDeCasas();
+    const { pedidos, estado } = apiDeCompras();
+    let vistas = 0;
+    server.use(
+      http.get(`*/compras/${compraDaCozinha.id}`, () => {
+        vistas += 1;
+      }),
+    );
+    const { user } = renderRoute(`${daCozinha}?editar=true`);
+
+    const campo = within(await screen.findByRole("form", { name: "Editar Compra" }));
+    estado.bens = estado.bens.map((bem) =>
+      bem.id === geladeira.id ? { ...bem, numeroDeSerie: "SERIE-DO-BRUNO" } : bem,
+    );
+    // Voltar para a aba, um minuto depois, busca a Compra de novo com o formulário aberto.
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    vi.setSystemTime(Date.now() + 60_000);
+    window.dispatchEvent(new Event("visibilitychange"));
+    await waitFor(() => expect(vistas).toBe(2));
+    await user.clear(campo.getByLabelText("Loja"));
+    await user.type(campo.getByLabelText("Loja"), "Loja Teste");
+    await user.type(campo.getByLabelText("Modelo do Bem 1"), " Plus");
+    await user.click(campo.getByRole("button", { name: "Salvar alterações" }));
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Loja Teste" }),
+    ).toBeInTheDocument();
+    expect(pedidos.comprasEditadas).toEqual([
+      expect.objectContaining({
+        corpo: expect.objectContaining({
+          loja: "Loja Teste",
+          bens: [expect.objectContaining({ id: fogao.id, modelo: "Chef 5Q Plus" })],
+          bensExcluidos: [],
+        }),
+      }),
+    ]);
+    expect(estado.bens.find(({ id }) => id === geladeira.id)?.numeroDeSerie).toBe("SERIE-DO-BRUNO");
+  });
+
   test("deve tirar da lista o Bem que outro Membro excluiu, e dizer qual, sem salvar", async () => {
     apiDeCasas();
     const { estado } = apiDeCompras();
@@ -181,6 +225,7 @@ describe("Editar a Compra, em /casas/:casaId/compras/:compraId?editar=true", () 
     const campo = within(await screen.findByRole("form", { name: "Editar Compra" }));
     await user.clear(campo.getByLabelText("Loja"));
     await user.type(campo.getByLabelText("Loja"), "Loja Teste");
+    await user.type(campo.getByLabelText("Modelo do Bem 1"), " Plus");
     estado.bens = estado.bens.filter((bem) => bem.id !== fogao.id);
     await user.click(campo.getByRole("button", { name: "Salvar alterações" }));
 
@@ -195,6 +240,46 @@ describe("Editar a Compra, em /casas/:casaId/compras/:compraId?editar=true", () 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Loja Teste" }),
     ).toBeInTheDocument();
+  });
+
+  test("deve devolver à lista o Bem tirado quando outro Membro excluiu o que ficaria", async () => {
+    apiDeCasas();
+    const { pedidos, estado } = apiDeCompras();
+    const { user } = renderRoute(`${daCozinha}?editar=true`);
+
+    const campo = within(await screen.findByRole("form", { name: "Editar Compra" }));
+    await user.click(campo.getByRole("button", { name: "Tirar o Bem 1" }));
+    estado.bens = estado.bens.filter((bem) => bem.id !== geladeira.id);
+    await user.click(campo.getByRole("button", { name: "Salvar alterações" }));
+
+    expect(await campo.findByRole("alert")).toHaveTextContent(
+      "Outro Membro excluiu Geladeira duplex desta Compra. Como toda Compra tem pelo menos um Bem, a lista traz de volta Fogão 5 bocas. Confira os Bens e salve de novo.",
+    );
+    expect(campo.getByLabelText("Nome do Bem 1")).toHaveValue("Fogão 5 bocas");
+    expect(campo.queryByLabelText("Nome do Bem 2")).not.toBeInTheDocument();
+    expect(campo.queryByText(/^Ao salvar, sai da Casa de vez/)).not.toBeInTheDocument();
+
+    await user.click(campo.getByRole("button", { name: "Salvar alterações" }));
+    await screen.findByRole("heading", { level: 1, name: "Eletro Exemplo" });
+    expect(pedidos.comprasEditadas.at(-1)?.corpo).toMatchObject({ bens: [], bensExcluidos: [] });
+    expect(bensNaCompra()).toEqual([expect.stringMatching(/^Fogão 5 bocas/)]);
+  });
+
+  test("deve mostrar o Bem que outro Membro pôs no lugar do que excluiu", async () => {
+    apiDeCasas();
+    const { estado } = apiDeCompras({ bens: [fogaoComprado] });
+    const { user } = renderRoute(`${daCozinha}?editar=true`);
+
+    const campo = within(await screen.findByRole("form", { name: "Editar Compra" }));
+    await user.type(campo.getByLabelText("Modelo do Bem 1"), " Plus");
+    estado.bens = [{ ...maquinaDeLavar, compra: fogaoComprado.compra }];
+    await user.click(campo.getByRole("button", { name: "Salvar alterações" }));
+
+    expect(await campo.findByRole("alert")).toHaveTextContent(
+      "Outro Membro excluiu Fogão 5 bocas desta Compra. Confira os Bens e salve de novo.",
+    );
+    expect(campo.getByLabelText("Nome do Bem 1")).toHaveValue("Máquina de lavar");
+    expect(campo.queryByLabelText("Nome do Bem 2")).not.toBeInTheDocument();
   });
 
   test("deve levar aos Bens quando outro Membro excluiu a Compra", async () => {

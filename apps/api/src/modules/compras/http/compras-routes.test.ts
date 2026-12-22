@@ -253,14 +253,55 @@ describe("PUT /api/casas/:casaId/compras/:compraId", () => {
     expect(await nomesDosBens(testApp, daAna)).toEqual(["Coifa", "Fogão", "Micro-ondas"]);
   });
 
-  test("deve recusar a edição que deixa a Compra sem Bem ou com dados inválidos, sem mudar nada", async () => {
+  test("deve editar só a Compra, com os Bens e a autoria deles como estavam", async () => {
+    await using testApp = await createTestApp();
+    const daAna = await criarUsuarioComCasa(testApp, ana);
+    const doBruno = await criarMembro(testApp, daAna, bruno);
+    const compra = await compraCadastrada(testApp, daAna);
+
+    const response = await editarCompra(testApp, doBruno.cookies, daAna.casaId, compra.id, {
+      ...compraDoFogao,
+      loja: "Outra Loja",
+      bens: [],
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({
+      loja: "Outra Loja",
+      autoria: { alteradoPor: { nome: "Bruno Teste" } },
+      bens: [{ nome: "Fogão", autoria: autoriaDaAna }],
+    });
+  });
+
+  test("deve recusar a edição que deixaria a Compra sem Bem, sem mudar nada", async () => {
+    await using testApp = await createTestApp();
+    const daAna = await criarUsuarioComCasa(testApp, ana);
+    const compra = await compraCadastrada(testApp, daAna);
+    const antes = (await verCompra(testApp, daAna.cookies, daAna.casaId, compra.id)).json();
+
+    const response = await editarCompra(testApp, daAna.cookies, daAna.casaId, compra.id, {
+      ...compraDoFogao,
+      loja: "Outra Loja",
+      bens: [],
+      bensExcluidos: [compra.idDoBem("Fogão")],
+    });
+
+    expect(response.statusCode).toBe(422);
+    expect(response.json()).toEqual({
+      code: codigosDasCompras.compraSemBem,
+      message: "Toda Compra tem pelo menos um Bem.",
+    });
+    const depois = await verCompra(testApp, daAna.cookies, daAna.casaId, compra.id);
+    expect(depois.json()).toEqual(antes);
+  });
+
+  test("deve recusar a edição com dados inválidos, sem mudar nada", async () => {
     await using testApp = await createTestApp();
     const daAna = await criarUsuarioComCasa(testApp, ana);
     const compra = await compraCadastrada(testApp, daAna);
     const antes = (await verCompra(testApp, daAna.cookies, daAna.casaId, compra.id)).json();
 
     for (const engano of [
-      { bens: [], bensExcluidos: [compra.idDoBem("Fogão")] },
       { bens: [{ id: compra.idDoBem("Fogão"), nome: "" }] },
       { loja: "" },
       { formaDePagamento: "a-vista", parcelas: 2 },

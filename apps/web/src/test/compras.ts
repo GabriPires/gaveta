@@ -6,6 +6,7 @@ import {
   codigosDasCompras,
   codigosDosBens,
   codigosDosComodos,
+  compraSemBem,
   type DadosDoBem,
   edicaoDaCompraSchema,
   exclusaoDaCompraSchema,
@@ -142,6 +143,9 @@ export function apiDeCompras({
           codigosDosBens.bemNaoEncontrado,
           "Um dos Bens não está mais nesta Compra.",
         );
+      }
+      if (atuais.length === 0 && editados.length === 0) {
+        return recusa(422, codigosDasCompras.compraSemBem, compraSemBem);
       }
       const recusada = comodoAusente(editados);
       if (recusada) return recusada;

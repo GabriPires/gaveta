@@ -37,26 +37,45 @@ testarComprasRepository("Drizzle", async () => {
   };
 });
 
-describe("Compras, com outro pedido no meio", () => {
-  /** Uma Casa da Ana com uma Compra de uma geladeira e um fogão. */
-  async function criarCompra(db: Db) {
-    const id = await criarUsuario(db, "Ana Teste", "ana@exemplo.com");
-    const em = Temporal.Instant.from("2026-03-10T12:00:00Z");
-    const casa = await createCasasDrizzle(db).criar({
-      nome: "Casa da Praia",
-      fuso: "America/Sao_Paulo",
-      administradorId: id,
-      criadaEm: em,
-    });
-    const assinatura = { por: { id, nome: "Ana Teste" }, em };
-    const compras = createComprasDrizzle(db).forCasa(casa.id);
-    const bens = createBensDrizzle(db).forCasa(casa.id);
-    const compra = gravado(
-      await compras.cadastrar(compraCom(bem("Geladeira"), bem("Fogão")), assinatura),
-    );
-    return { casaId: casa.id, compras, bens, compra, assinatura };
-  }
+/** Uma Casa da Ana com uma Compra de uma geladeira e um fogão. */
+async function criarCompra(db: Db) {
+  const id = await criarUsuario(db, "Ana Teste", "ana@exemplo.com");
+  const em = Temporal.Instant.from("2026-03-10T12:00:00Z");
+  const casa = await createCasasDrizzle(db).criar({
+    nome: "Casa da Praia",
+    fuso: "America/Sao_Paulo",
+    administradorId: id,
+    criadaEm: em,
+  });
+  const assinatura = { por: { id, nome: "Ana Teste" }, em };
+  const compras = createComprasDrizzle(db).forCasa(casa.id);
+  const bens = createBensDrizzle(db).forCasa(casa.id);
+  const compra = gravado(
+    await compras.cadastrar(compraCom(bem("Geladeira"), bem("Fogão")), assinatura),
+  );
+  return { casaId: casa.id, compras, bens, compra, assinatura };
+}
 
+test("deve recusar a Compra com um Cômodo que não existe, sem deixar no banco uma Compra sem Bens", async () => {
+  const db = await createTestDatabase();
+  try {
+    const { compras, compra, assinatura } = await criarCompra(db);
+
+    const recusa = await compras.cadastrar(
+      compraCom(bem("Rede", { comodoId: "00000000-0000-4000-8000-000000000000" })),
+      assinatura,
+    );
+
+    expect(recusa).toBe("comodo-nao-encontrado");
+    expect(await db.select({ id: tabelaDasCompras.id }).from(tabelaDasCompras)).toEqual([
+      { id: compra.id },
+    ]);
+  } finally {
+    await closeDb(db);
+  }
+});
+
+describe("Compras, com outro pedido no meio", () => {
   test("deve recusar o Bem que ficou o último da Compra enquanto o outro era excluído", async () => {
     const db = await createTestDatabase();
     try {
@@ -109,6 +128,41 @@ describe("Compras, com outro pedido no meio", () => {
       });
 
       expect(await exclusao.pedido).toBe("bem-nao-encontrado");
+      expect(await compras.porId(compra.id)).toMatchObject({
+        loja: "Loja Exemplo",
+        bens: [{ nome: "Geladeira" }],
+      });
+    } finally {
+      await closeDb(db);
+    }
+  });
+
+  test("deve recusar a edição que exclui o Bem que ficou o último, sem mudar a Compra", async () => {
+    const db = await createTestDatabase();
+    try {
+      const { compras, compra, assinatura } = await criarCompra(db);
+
+      const exclusao = await db.transaction(async (tx) => {
+        await tx
+          .select()
+          .from(tabelaDasCompras)
+          .where(eq(tabelaDasCompras.id, compra.id))
+          .for("update");
+        await tx.delete(tabelaDosBens).where(eq(tabelaDosBens.id, idDoBem(compra, "Fogão")));
+        const pedido = compras.editar(
+          compra.id,
+          {
+            ...compraCom(),
+            loja: "Outra Loja",
+            bensExcluidos: [idDoBem(compra, "Geladeira")],
+          },
+          assinatura,
+        );
+        await esperarTrava(db);
+        return { pedido };
+      });
+
+      expect(await exclusao.pedido).toBe("compra-sem-bem");
       expect(await compras.porId(compra.id)).toMatchObject({
         loja: "Loja Exemplo",
         bens: [{ nome: "Geladeira" }],

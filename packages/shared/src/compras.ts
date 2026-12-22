@@ -10,6 +10,8 @@ export const codigosDasCompras = {
   compraNaoEncontrada: "COMPRA_NAO_ENCONTRADA",
   /** Excluir a Compra apagaria um Bem que a confirmação não listou. */
   bensPorConfirmar: "BENS_POR_CONFIRMAR",
+  /** A edição deixaria a Compra sem nenhum Bem. */
+  compraSemBem: "COMPRA_SEM_BEM",
 } as const;
 
 /** As formas de pagamento de uma Compra, na ordem do enum do banco. */
@@ -71,12 +73,12 @@ export type BemEditado = z.output<typeof bemEditadoSchema>;
 /**
  * O corpo de PUT /api/casas/:casaId/compras/:compraId. A Compra e os Bens de
  * `bens` ficam como o corpo diz. Um Bem da Compra só é excluído quando está em
- * `bensExcluidos`: o que o corpo não cita, porque outro Membro o acrescentou
- * enquanto isso, continua como está.
+ * `bensExcluidos`, e o que o corpo não cita continua como está: quem edita manda
+ * só os Bens que mudou, e não desfaz o que outro Membro fez nos outros.
  */
 export const edicaoDaCompraSchema = dadosDaCompraSchema
   .extend({
-    bens: z.array(bemEditadoSchema).min(1, compraSemBem),
+    bens: z.array(bemEditadoSchema),
     bensExcluidos: z.array(z.uuid()).default([]),
   })
   .refine(parcelasConferem, parcelasNaoConferem);

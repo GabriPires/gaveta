@@ -1,4 +1,4 @@
-import { type Compra, compraSemBem, dadosDaCompraSchema } from "@gaveta/shared";
+import { type BemDaCompra, type Compra, compraSemBem, dadosDaCompraSchema } from "@gaveta/shared";
 import type { UseFormReturn } from "react-hook-form";
 import { z } from "zod";
 import { reaisDigitadosSchema, reaisNoCampo } from "@/lib/dinheiro";
@@ -23,6 +23,10 @@ export type CamposDaCompra = z.input<typeof camposDaCompraSchema>;
 export type CompraPreenchida = z.output<typeof camposDaCompraSchema>;
 export type FormularioDaCompraAberto = UseFormReturn<CamposDaCompra, unknown, CompraPreenchida>;
 
+/** Os Bens da Compra nas linhas do formulário. */
+export const camposDosBens = (bens: BemDaCompra[]): CamposDaCompra["bens"] =>
+  bens.map((bem) => ({ ...camposDoBem(bem), bemId: bem.id }));
+
 /** A Compra nos campos do formulário. */
 export function camposDaCompra(compra: Compra): CamposDaCompra {
   return {
@@ -31,7 +35,7 @@ export function camposDaCompra(compra: Compra): CamposDaCompra {
     valorTotal: reaisNoCampo(compra.valorTotal),
     formaDePagamento: compra.formaDePagamento,
     parcelas: String(compra.parcelas),
-    bens: compra.bens.map((bem) => ({ ...camposDoBem(bem), bemId: bem.id })),
+    bens: camposDosBens(compra.bens),
   };
 }
 

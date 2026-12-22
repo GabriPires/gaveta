@@ -14,10 +14,10 @@ export interface Compra extends DadosDaCompra {
 }
 
 /**
- * Por que a edição não foi gravada: o Cômodo de um dos Bens não é desta Casa, ou
- * um dos Bens citados não é mais desta Compra.
+ * Por que a edição não foi gravada: o Cômodo de um dos Bens não é desta Casa, um
+ * dos Bens citados não é mais desta Compra, ou ela ficaria sem nenhum Bem.
  */
-export type RecusaDaEdicao = RecusaDoBem | "bem-nao-encontrado";
+export type RecusaDaEdicao = RecusaDoBem | "bem-nao-encontrado" | "compra-sem-bem";
 
 /** O fim do pedido de excluir: `bens-por-confirmar` quando a Compra tem um Bem que ninguém confirmou. */
 export type FimDaExclusaoDaCompra = "excluida" | "nao-encontrada" | "bens-por-confirmar";

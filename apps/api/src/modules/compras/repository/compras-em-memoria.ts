@@ -1,19 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { type Assinatura, type Autoria, autoriaDaCriacao } from "#/autoria/autoria.ts";
+import { bemMudou } from "@gaveta/shared";
+import { autoriaDaAlteracao, autoriaDaCriacao } from "#/autoria/autoria.ts";
 import type { BancoEmMemoria, BemEmMemoria, CompraEmMemoria } from "#/db/banco-em-memoria.ts";
-import { bemMudou } from "#/modules/bens/bem-mudou.ts";
 import {
   comodosSaoDaCasaEmMemoria,
   guardarBemEmMemoria,
   lerBemEmMemoria,
 } from "#/modules/bens/repository/bens-em-memoria.ts";
 import type { Compra, ComprasRepository } from "#/modules/compras/repository/compras-repository.ts";
-
-const alteradaPor = (autoria: Autoria, { por, em }: Assinatura): Autoria => ({
-  ...autoria,
-  alteradoPor: { ...por },
-  alteradoEm: em,
-});
 
 /** O adaptador de teste das Compras, sobre os mesmos Bens do adaptador dos Bens. */
 export function createComprasEmMemoria(banco: BancoEmMemoria): ComprasRepository {
@@ -63,16 +57,19 @@ export function createComprasEmMemoria(banco: BancoEmMemoria): ComprasRepository
           if (bens.some(({ id }) => id !== undefined && !ficam.some((bem) => bem.id === id))) {
             return "bem-nao-encontrado";
           }
+          if (ficam.length === 0 && bens.length === 0) return "compra-sem-bem";
           if (!comodosSaoDaCasaEmMemoria(banco, casaId, bens)) return "comodo-nao-encontrado";
 
-          Object.assign(compra, dados, { autoria: alteradaPor(compra.autoria, assinatura) });
+          Object.assign(compra, dados, { autoria: autoriaDaAlteracao(compra.autoria, assinatura) });
           excluirBens(bensDa(compraId).filter((bem) => !ficam.includes(bem)));
           for (const { id, ...editado } of bens) {
             const atual = ficam.find((bem) => bem.id === id);
             if (!atual) {
               guardarBemEmMemoria(banco, editado, { casaId, compraId }, assinatura);
             } else if (bemMudou(lerBemEmMemoria(banco, atual), editado)) {
-              Object.assign(atual, editado, { autoria: alteradaPor(atual.autoria, assinatura) });
+              Object.assign(atual, editado, {
+                autoria: autoriaDaAlteracao(atual.autoria, assinatura),
+              });
             }
           }
           return ler(compra);

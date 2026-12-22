@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type DadosDoBem, semComodo } from "@gaveta/shared";
-import { type Assinatura, autoriaDaCriacao } from "#/autoria/autoria.ts";
+import { type Assinatura, autoriaDaAlteracao, autoriaDaCriacao } from "#/autoria/autoria.ts";
 import type { BancoEmMemoria, BemEmMemoria } from "#/db/banco-em-memoria.ts";
 import type { Bem, BensRepository } from "#/modules/bens/repository/bens-repository.ts";
 
@@ -79,13 +79,11 @@ export function createBensEmMemoria(banco: BancoEmMemoria): BensRepository {
           if (!comodosSaoDaCasaEmMemoria(banco, casaId, [dados])) return "comodo-nao-encontrado";
           return ler(guardarBemEmMemoria(banco, dados, { casaId, compraId: null }, assinatura));
         },
-        editar: async (bemId, dados, { por, em }) => {
+        editar: async (bemId, dados, assinatura) => {
           const bem = daCasa().find((b) => b.id === bemId);
           if (!bem) return null;
           if (!comodosSaoDaCasaEmMemoria(banco, casaId, [dados])) return "comodo-nao-encontrado";
-          Object.assign(bem, dados, {
-            autoria: { ...bem.autoria, alteradoPor: { ...por }, alteradoEm: em },
-          });
+          Object.assign(bem, dados, { autoria: autoriaDaAlteracao(bem.autoria, assinatura) });
           return ler(bem);
         },
         excluir: async (bemId) => {

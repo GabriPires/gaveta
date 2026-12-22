@@ -101,7 +101,7 @@ export function CompraPage({
   );
   const parcelas = emParcelas(compra.parcelas, compra.valorTotal);
   return (
-    <div className="flex flex-col gap-7 px-4 py-6 lg:px-10 lg:py-8">
+    <div className="flex flex-col gap-7 px-4 py-6 lg:gap-8 lg:px-10 lg:py-8">
       <CabecalhoDoCelular>
         <Link
           to="/casas/$casaId/bens"

@@ -41,9 +41,10 @@ describe("cadastrarCompra", () => {
     });
   });
 
-  test("deve recusar o Bem num Cômodo que não é da Casa", async () => {
+  test("deve recusar o Bem num Cômodo que não é da Casa, sem cadastrar a Compra nem os outros Bens", async () => {
+    const banco = createBancoEmMemoria();
     const cadastrarCompra = makeCadastrarCompra({
-      compras: createComprasEmMemoria(createBancoEmMemoria()),
+      compras: createComprasEmMemoria(banco),
       relogio: createRelogioFixo("2026-03-10T12:00:00Z"),
     });
 
@@ -57,5 +58,7 @@ describe("cadastrarCompra", () => {
     });
 
     expect(recusa).toBe("comodo-nao-encontrado");
+    expect(banco.compras).toEqual([]);
+    expect(banco.bens).toEqual([]);
   });
 });

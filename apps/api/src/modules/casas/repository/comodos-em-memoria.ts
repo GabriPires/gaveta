@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { autoriaDaAlteracao, autoriaDaCriacao } from "#/autoria/autoria.ts";
 import type { BancoEmMemoria, ComodoEmMemoria } from "#/db/banco-em-memoria.ts";
 import type { Comodo, ComodosRepository } from "#/modules/casas/repository/comodos-repository.ts";
 
@@ -21,23 +22,23 @@ export function createComodosEmMemoria(banco: BancoEmMemoria): ComodosRepository
         );
       return {
         todos: async () => daCasa().map(semCasa),
-        criar: async (nome, { por, em }) => {
+        criar: async (nome, assinatura) => {
           if (repetido(nome)) return "comodo-repetido";
           const comodo = {
             id: randomUUID(),
             casaId,
             nome,
-            autoria: { criadoPor: por, criadoEm: em, alteradoPor: por, alteradoEm: em },
+            autoria: autoriaDaCriacao(assinatura),
           };
           banco.comodos.push(comodo);
           return semCasa(comodo);
         },
-        renomear: async (comodoId, nome, { por, em }) => {
+        renomear: async (comodoId, nome, assinatura) => {
           const comodo = daCasa().find((c) => c.id === comodoId);
           if (!comodo) return null;
           if (repetido(nome, comodoId)) return "comodo-repetido";
           comodo.nome = nome;
-          comodo.autoria = { ...comodo.autoria, alteradoPor: por, alteradoEm: em };
+          comodo.autoria = autoriaDaAlteracao(comodo.autoria, assinatura);
           return semCasa(comodo);
         },
         // Os Bens em memória deixam de achar o Cômodo removido, como no banco (on delete set null).

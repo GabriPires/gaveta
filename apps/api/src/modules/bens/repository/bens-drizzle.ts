@@ -2,7 +2,7 @@ import { type FiltroDosBens, semComodo } from "@gaveta/shared";
 import { and, eq, isNull } from "drizzle-orm";
 import { valoresDaAlteracao, valoresDaCriacao } from "#/db/colunas-de-autoria.ts";
 import type { Db } from "#/db/db.ts";
-import { segurarCasa } from "#/db/travas.ts";
+import { segurarCasa, travarCompra } from "#/db/travas.ts";
 import type { BensRepository } from "#/modules/bens/repository/bens-repository.ts";
 import {
   comodosSaoDaCasa,
@@ -11,7 +11,6 @@ import {
   valoresDosDados,
 } from "#/modules/bens/repository/linhas-dos-bens.ts";
 import { bem } from "#/modules/bens/repository/schema.ts";
-import { compra } from "#/modules/compras/repository/schema.ts";
 
 function doComodo(comodoId: FiltroDosBens["comodo"]) {
   if (comodoId === undefined) return undefined;
@@ -33,6 +32,7 @@ export function createBensDrizzle(db: Db): BensRepository {
         porId: (bemId) => porId(db, bemId),
         cadastrar: (dados, assinatura) =>
           db.transaction(async (tx) => {
+            await segurarCasa(tx, casaId, assinatura.por.id);
             if (!(await comodosSaoDaCasa(tx, casaId, [dados]))) return "comodo-nao-encontrado";
             const [criado] = await tx
               .insert(bem)
@@ -44,6 +44,7 @@ export function createBensDrizzle(db: Db): BensRepository {
           }),
         editar: (bemId, dados, assinatura) =>
           db.transaction(async (tx) => {
+            await segurarCasa(tx, casaId, assinatura.por.id);
             // O Bem que não é desta Casa vem antes do Cômodo, como no adaptador em memória.
             if (!(await porId(tx, bemId))) return null;
             if (!(await comodosSaoDaCasa(tx, casaId, [dados]))) return "comodo-nao-encontrado";
@@ -61,11 +62,7 @@ export function createBensDrizzle(db: Db): BensRepository {
             if (encontrado.compra) {
               // Com a Compra travada, os outros Bens dela não saem no meio da conferência.
               const { id: compraId } = encontrado.compra;
-              await tx
-                .select({ id: compra.id })
-                .from(compra)
-                .where(eq(compra.id, compraId))
-                .for("update");
+              await travarCompra(tx, casaId, compraId);
               const naCompra = await tx
                 .select({ id: bem.id })
                 .from(bem)

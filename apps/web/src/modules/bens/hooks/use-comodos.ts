@@ -10,6 +10,12 @@ export function comodosQueryOptions(casaId: string) {
   });
 }
 
+/** Busca os Cômodos como estão agora na Casa. `null` quando não dá para saber. */
+export function useBuscarComodos(casaId: string) {
+  const queryClient = useQueryClient();
+  return () => queryClient.fetchQuery(comodosQueryOptions(casaId)).catch(() => null);
+}
+
 /**
  * Cada ação sobre os Cômodos termina com as listas da API. Os Bens entram
  * junto: cada um mostra o nome do seu Cômodo, e um Cômodo removido os deixa sem

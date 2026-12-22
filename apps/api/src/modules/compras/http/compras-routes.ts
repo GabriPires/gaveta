@@ -4,6 +4,7 @@ import {
   codigosDosBens,
   codigosDosComodos,
   compraSchema,
+  compraSemBem,
   edicaoDaCompraSchema,
   exclusaoDaCompraSchema,
   novaCompraSchema,
@@ -55,6 +56,7 @@ const recusas = {
     code: codigosDosBens.bemNaoEncontrado,
     message: "Um dos Bens não está mais nesta Compra.",
   },
+  "compra-sem-bem": { code: codigosDasCompras.compraSemBem, message: compraSemBem },
 } as const satisfies Record<RecusaDaEdicao, unknown>;
 
 /** O id da Compra da rota, ou `null` quando ele nem é um UUID: nenhuma Compra o teria. */

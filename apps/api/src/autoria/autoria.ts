@@ -32,6 +32,11 @@ export function autoriaDaCriacao({ por, em }: Assinatura): Autoria {
   return { criadoPor: { ...por }, criadoEm: em, alteradoPor: { ...por }, alteradoEm: em };
 }
 
+/** A autoria de um registro alterado: quem criou fica, e quem alterou por último muda. */
+export function autoriaDaAlteracao(autoria: Autoria, { por, em }: Assinatura): Autoria {
+  return { ...autoria, alteradoPor: { ...por }, alteradoEm: em };
+}
+
 /** A autoria como a API responde: os nomes e os instantes em UTC. */
 export function autoriaParaResposta(autoria: Autoria): AutoriaDoContrato {
   return {

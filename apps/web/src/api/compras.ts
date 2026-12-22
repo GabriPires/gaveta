@@ -52,3 +52,8 @@ export function isCompraNaoEncontrada(error: unknown): boolean {
 export function isBensPorConfirmar(error: unknown): boolean {
   return motivoDaRecusa(error) === codigosDasCompras.bensPorConfirmar;
 }
+
+/** A edição deixaria a Compra sem Bem: os que ficariam foram excluídos por outro caminho. */
+export function isCompraSemBem(error: unknown): boolean {
+  return motivoDaRecusa(error) === codigosDasCompras.compraSemBem;
+}
