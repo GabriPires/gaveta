@@ -74,6 +74,7 @@ Datas do calendário (vencimento, início e fim de Garantia, validade, data de p
 Todos os skills do projeto ficam em `.claude/skills/`, e os agentes deles em `.claude/agents/`, versionados no repositório. Nenhum depende de instalação global: o plugin `mattpocock-skills` fica desativado neste projeto em `.claude/settings.json`, para os skills não aparecerem duplicados.
 
 - **mattpocock/skills** e **shadcn**: instalados com o skills.sh (`npx skills add <origem> -a claude-code --copy`) e travados no `skills-lock.json`. Para atualizar, `npx skills update -p`.
+- **ver-no-app**: nosso, escrito aqui. Os scripts dele ficam em `scripts/app-descartavel/`.
 - **impeccable** (design das telas): instalado com `npx impeccable install --providers=claude --scope=project`. Para atualizar, `npx impeccable update`. O motor do detector é um binário por máquina, fora do git, em `.claude/skills/impeccable/scripts/bin/`; sem ele, o launcher baixa o motor em `~/.impeccable`. O hook de design fica no `.claude/settings.local.json` de cada máquina: num clone novo, rode `/impeccable hooks on`.
 
 ## Agent skills

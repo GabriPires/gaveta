@@ -43,6 +43,7 @@ Os e-mails do desenvolvimento (o link de confirmação do cadastro, por exemplo)
 | `pnpm --filter @gaveta/web build` | Compila o web em `apps/web/dist`                               |
 | `pnpm db:generate`                | Gera a migration `.sql` a partir do schema do Drizzle          |
 | `pnpm db:migrate`                 | Aplica as migrations pendentes no banco do `DATABASE_URL`      |
+| `pnpm app-descartavel`            | Sobe o app com dados fictícios, em portas e banco próprios     |
 | `pnpm permitidos <comando>`       | Gere a Lista de permitidos: `adicionar`, `remover` e `listar`  |
 
 ## Imagem de produção
