@@ -12,7 +12,7 @@
     "db:migrate": "pnpm --filter @gaveta/api run db:migrate",
     "permitidos": "pnpm --filter @gaveta/api run permitidos",
     "db:generate": "pnpm --filter @gaveta/api run db:generate",
-    "lint": "biome check",
+    "lint": "biome check && node scripts/conferir-testes.ts",
     "format": "biome check --write",
     "typecheck": "tsc && pnpm --recursive run typecheck",
     "test": "vitest run"

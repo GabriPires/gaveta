@@ -33,6 +33,9 @@ jobs:
       - name: Biome
         run: pnpm exec biome ci
 
+      - name: Cada teste ao lado do arquivo que testa
+        run: node scripts/conferir-testes.ts
+
       - name: Typecheck
         run: pnpm typecheck
 

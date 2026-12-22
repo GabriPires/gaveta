@@ -36,7 +36,7 @@ Os e-mails do desenvolvimento (o link de confirmação do cadastro, por exemplo)
 | Comando                           | O que faz                                                      |
 | --------------------------------- | -------------------------------------------------------------- |
 | `pnpm dev`                        | Sobe a API (`node --watch`) e o Vite, com proxy de `/api`      |
-| `pnpm lint`                       | Biome (lint e formatação) no monorepo inteiro                  |
+| `pnpm lint`                       | Biome no monorepo inteiro, e o teste ao lado de cada arquivo   |
 | `pnpm format`                     | Aplica as correções do Biome                                   |
 | `pnpm typecheck`                  | TypeScript em todos os pacotes                                 |
 | `pnpm test`                       | Vitest em todos os pacotes; os testes da API sobem um Postgres |
