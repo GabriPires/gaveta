@@ -1,35 +1,69 @@
 import { randomUUID } from "node:crypto";
-import { semComodo } from "@gaveta/shared";
+import { type DadosDoBem, semComodo } from "@gaveta/shared";
+import { type Assinatura, autoriaDaCriacao } from "#/autoria/autoria.ts";
 import type { BancoEmMemoria, BemEmMemoria } from "#/db/banco-em-memoria.ts";
 import type { Bem, BensRepository } from "#/modules/bens/repository/bens-repository.ts";
 
 /**
- * O adaptador de teste dos Bens. O Bem cujo Cômodo foi removido deixa de
- * achá-lo e fica sem Cômodo, como no banco (on delete set null).
+ * O Bem guardado, com o Cômodo e a Compra dele. O Bem cujo Cômodo foi removido
+ * deixa de achá-lo e fica sem Cômodo, como no banco (on delete set null).
  */
+export function lerBemEmMemoria(
+  banco: BancoEmMemoria,
+  { casaId: _, comodoId, compraId, autoria, ...dados }: BemEmMemoria,
+): Bem {
+  const comodo = banco.comodos.find(({ id }) => id === comodoId);
+  const compra = banco.compras.find(({ id }) => id === compraId);
+  return {
+    ...dados,
+    comodo: comodo ? { id: comodo.id, nome: comodo.nome } : null,
+    compra: compra ? { id: compra.id, loja: compra.loja, data: compra.data } : null,
+    autoria: { ...autoria },
+  };
+}
+
+/** Se o Cômodo de cada Bem é desta Casa. */
+export const comodosSaoDaCasaEmMemoria = (
+  banco: BancoEmMemoria,
+  casaId: string,
+  bens: Pick<DadosDoBem, "comodoId">[],
+) =>
+  bens.every(
+    ({ comodoId }) =>
+      comodoId === null || banco.comodos.some((c) => c.id === comodoId && c.casaId === casaId),
+  );
+
+/** Guarda um Bem novo, sem conferir o Cômodo. */
+export function guardarBemEmMemoria(
+  banco: BancoEmMemoria,
+  dados: DadosDoBem,
+  { casaId, compraId }: { casaId: string; compraId: string | null },
+  assinatura: Assinatura,
+): BemEmMemoria {
+  const bem = {
+    ...dados,
+    id: randomUUID(),
+    casaId,
+    compraId,
+    autoria: autoriaDaCriacao(assinatura),
+  };
+  banco.bens.push(bem);
+  return bem;
+}
+
+/** O adaptador de teste dos Bens. */
 export function createBensEmMemoria(banco: BancoEmMemoria): BensRepository {
   const { bens } = banco;
 
   return {
     forCasa: (casaId) => {
-      const comodoDaCasa = (comodoId: string | null) =>
-        banco.comodos.find((comodo) => comodo.id === comodoId && comodo.casaId === casaId);
-
-      const paraBem = ({ casaId: _, comodoId, autoria, ...dados }: BemEmMemoria): Bem => {
-        const comodo = comodoDaCasa(comodoId);
-        return {
-          ...dados,
-          comodo: comodo ? { id: comodo.id, nome: comodo.nome } : null,
-          autoria: { ...autoria },
-        };
-      };
-
       const daCasa = () => bens.filter((bem) => bem.casaId === casaId);
+      const ler = (bem: BemEmMemoria) => lerBemEmMemoria(banco, bem);
 
       return {
         todos: async ({ comodo } = {}) =>
           daCasa()
-            .map(paraBem)
+            .map(ler)
             .filter((bem) =>
               comodo === undefined
                 ? true
@@ -39,42 +73,28 @@ export function createBensEmMemoria(banco: BancoEmMemoria): BensRepository {
             ),
         porId: async (bemId) => {
           const bem = daCasa().find((b) => b.id === bemId);
-          return bem ? paraBem(bem) : null;
+          return bem ? ler(bem) : null;
         },
-        cadastrar: async (dados, { por, em }) => {
-          if (dados.comodoId !== null && !comodoDaCasa(dados.comodoId)) {
-            return "comodo-nao-encontrado";
-          }
-          const bem: BemEmMemoria = {
-            ...dados,
-            id: randomUUID(),
-            casaId,
-            autoria: {
-              criadoPor: { ...por },
-              criadoEm: em,
-              alteradoPor: { ...por },
-              alteradoEm: em,
-            },
-          };
-          bens.push(bem);
-          return paraBem(bem);
+        cadastrar: async (dados, assinatura) => {
+          if (!comodosSaoDaCasaEmMemoria(banco, casaId, [dados])) return "comodo-nao-encontrado";
+          return ler(guardarBemEmMemoria(banco, dados, { casaId, compraId: null }, assinatura));
         },
         editar: async (bemId, dados, { por, em }) => {
           const bem = daCasa().find((b) => b.id === bemId);
           if (!bem) return null;
-          if (dados.comodoId !== null && !comodoDaCasa(dados.comodoId)) {
-            return "comodo-nao-encontrado";
-          }
+          if (!comodosSaoDaCasaEmMemoria(banco, casaId, [dados])) return "comodo-nao-encontrado";
           Object.assign(bem, dados, {
             autoria: { ...bem.autoria, alteradoPor: { ...por }, alteradoEm: em },
           });
-          return paraBem(bem);
+          return ler(bem);
         },
         excluir: async (bemId) => {
-          const indice = bens.findIndex((b) => b.id === bemId && b.casaId === casaId);
-          if (indice === -1) return false;
-          bens.splice(indice, 1);
-          return true;
+          const bem = daCasa().find((b) => b.id === bemId);
+          if (!bem) return "nao-encontrado";
+          const naCompra = bens.filter((b) => b.compraId === bem.compraId);
+          if (bem.compraId !== null && naCompra.length === 1) return "ultimo-da-compra";
+          bens.splice(bens.indexOf(bem), 1);
+          return "excluido";
         },
       };
     },

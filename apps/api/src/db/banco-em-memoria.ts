@@ -1,4 +1,4 @@
-import type { DadosDoBem, Papel } from "@gaveta/shared";
+import type { DadosDaCompra, DadosDoBem, Papel } from "@gaveta/shared";
 import type { Autoria } from "#/autoria/autoria.ts";
 import type { Casa } from "#/modules/casas/repository/casas-repository.ts";
 import type { Comodo } from "#/modules/casas/repository/comodos-repository.ts";
@@ -21,6 +21,13 @@ export interface ComodoEmMemoria extends Comodo {
 export interface BemEmMemoria extends DadosDoBem {
   id: string;
   casaId: string;
+  compraId: string | null;
+  autoria: Autoria;
+}
+
+export interface CompraEmMemoria extends DadosDaCompra {
+  id: string;
+  casaId: string;
   autoria: Autoria;
 }
 
@@ -38,6 +45,7 @@ export interface BancoEmMemoria {
   convites: ConviteEmMemoria[];
   comodos: ComodoEmMemoria[];
   bens: BemEmMemoria[];
+  compras: CompraEmMemoria[];
 }
 
 export function createBancoEmMemoria(): BancoEmMemoria {
@@ -49,6 +57,7 @@ export function createBancoEmMemoria(): BancoEmMemoria {
     convites: [],
     comodos: [],
     bens: [],
+    compras: [],
   };
 }
 

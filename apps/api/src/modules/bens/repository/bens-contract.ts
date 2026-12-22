@@ -94,6 +94,7 @@ export function testarBensRepository(adaptador: string, criar: () => Promise<Rep
         numeroDeSerie: "SN-0001",
         comodo: { id: cozinha, nome: "Cozinha" },
         valor: 349_900,
+        compra: null,
         autoria: {
           criadoPor: { id: ana.id, nome: "Ana Teste" },
           criadoEm,
@@ -181,6 +182,7 @@ export function testarBensRepository(adaptador: string, criar: () => Promise<Rep
         numeroDeSerie: "SN-9",
         comodo: { id: lavanderia, nome: "Lavanderia" },
         valor: null,
+        compra: null,
         autoria: {
           criadoPor: { id: ana.id, nome: "Ana Teste" },
           criadoEm,
@@ -213,7 +215,7 @@ export function testarBensRepository(adaptador: string, criar: () => Promise<Rep
       const geladeira = await ana.bens.cadastrar(bem("Geladeira"), ana.assinatura);
 
       expect(await bruno.bens.editar(idDe(geladeira), bem("Sucata"), bruno.assinatura)).toBeNull();
-      expect(await bruno.bens.excluir(idDe(geladeira))).toBe(false);
+      expect(await bruno.bens.excluir(idDe(geladeira))).toBe("nao-encontrado");
 
       expect(await ana.bens.todos()).toEqual([geladeira]);
     });
@@ -224,11 +226,11 @@ export function testarBensRepository(adaptador: string, criar: () => Promise<Rep
       const geladeira = await ana.bens.cadastrar(bem("Geladeira"), ana.assinatura);
       const fogao = await ana.bens.cadastrar(bem("Fogão"), ana.assinatura);
 
-      expect(await ana.bens.excluir(idDe(geladeira))).toBe(true);
+      expect(await ana.bens.excluir(idDe(geladeira))).toBe("excluido");
 
       expect(await ana.bens.todos()).toEqual([fogao]);
       expect(await ana.bens.porId(idDe(geladeira))).toBeNull();
-      expect(await ana.bens.excluir(idDe(geladeira))).toBe(false);
+      expect(await ana.bens.excluir(idDe(geladeira))).toBe("nao-encontrado");
       expect(await ana.bens.editar(idDe(geladeira), bem("Geladeira"), ana.assinatura)).toBeNull();
     });
 

@@ -50,6 +50,7 @@ export const geladeira: Bem = {
   numeroDeSerie: "FX480-22B-0193",
   comodo: noBem(cozinha),
   valor: 349_900,
+  compra: null,
   autoria: {
     ...cadastroDaAna,
     alteradoPor: { nome: "Bruno Teste" },
@@ -65,6 +66,7 @@ export const fogao: Bem = {
   numeroDeSerie: null,
   comodo: noBem(cozinha),
   valor: 128_990,
+  compra: null,
   autoria: cadastroDaAna,
 };
 
@@ -76,6 +78,7 @@ export const maquinaDeLavar: Bem = {
   numeroDeSerie: "LV12-0045-7781",
   comodo: noBem(lavanderia),
   valor: 215_000,
+  compra: null,
   autoria: cadastroDaAna,
 };
 
@@ -87,6 +90,7 @@ export const furadeira: Bem = {
   numeroDeSerie: null,
   comodo: null,
   valor: null,
+  compra: null,
   autoria: cadastroDaAna,
 };
 
@@ -159,6 +163,7 @@ export function apiDeBens({
         id: crypto.randomUUID(),
         ...resto,
         comodo: comodo && noBem(comodo),
+        compra: null,
         autoria: {
           criadoPor: assinatura,
           criadoEm: agoraNaApi,

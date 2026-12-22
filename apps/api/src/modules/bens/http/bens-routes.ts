@@ -126,8 +126,16 @@ export function bensRoutes(deps: BensRoutesDeps): FastifyPluginAsyncZod {
 
     app.delete("/bens/:bemId", async (request, reply) => {
       const bemId = idDoBem(request.params);
-      const excluido = bemId !== null && (await deps.bens.forCasa(request.casa.id).excluir(bemId));
-      if (!excluido) return naoEncontrado(reply);
+      const fim = bemId
+        ? await deps.bens.forCasa(request.casa.id).excluir(bemId)
+        : "nao-encontrado";
+      if (fim === "nao-encontrado") return naoEncontrado(reply);
+      if (fim === "ultimo-da-compra") {
+        return reply.code(409).send({
+          code: codigosDosBens.ultimoBemDaCompra,
+          message: "Este é o único Bem da Compra. Para tirá-lo, exclua a Compra.",
+        });
+      }
       return reply.code(204).send();
     });
   };

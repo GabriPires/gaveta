@@ -33,6 +33,7 @@ describe("cadastrarBem", () => {
       numeroDeSerie: null,
       comodo: null,
       valor: 349_900,
+      compra: null,
       autoria: { criadoPor: ana, criadoEm: agora, alteradoPor: ana, alteradoEm: agora },
     });
   });

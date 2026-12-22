@@ -22,6 +22,8 @@ import { requireMembro } from "#/modules/casas/http/require-membro.ts";
 import type { CasasRepository } from "#/modules/casas/repository/casas-repository.ts";
 import type { ComodosRepository } from "#/modules/casas/repository/comodos-repository.ts";
 import type { ConvitesRepository } from "#/modules/casas/repository/convites-repository.ts";
+import { comprasRoutes } from "#/modules/compras/http/compras-routes.ts";
+import type { ComprasRepository } from "#/modules/compras/repository/compras-repository.ts";
 import type { Relogio } from "#/tempo/relogio.ts";
 
 /**
@@ -43,6 +45,7 @@ export interface Deps {
   convites: ConvitesRepository;
   comodos: ComodosRepository;
   bens: BensRepository;
+  compras: ComprasRepository;
   /**
    * O web compilado, servido em `/`. Sem ele, a API serve só `/api`: no
    * desenvolvimento, quem serve o web é o Vite.
@@ -97,6 +100,7 @@ export function createApp(deps: Deps) {
           casa.register(convitesRoutes(deps));
           casa.register(comodosRoutes(deps));
           casa.register(bensRoutes(deps));
+          casa.register(comprasRoutes(deps));
         },
         { prefix: "/casas/:casaId" },
       );

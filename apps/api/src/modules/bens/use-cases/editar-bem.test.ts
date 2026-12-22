@@ -42,6 +42,7 @@ describe("editarBem", () => {
       numeroDeSerie: null,
       comodo: null,
       valor: null,
+      compra: null,
       autoria: {
         criadoPor: ana,
         criadoEm: Temporal.Instant.from("2026-03-10T12:00:00Z"),

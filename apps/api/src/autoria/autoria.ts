@@ -27,6 +27,11 @@ export interface Autoria {
   alteradoEm: Temporal.Instant;
 }
 
+/** A autoria de um registro recém-criado: quem cria é também quem alterou por último. */
+export function autoriaDaCriacao({ por, em }: Assinatura): Autoria {
+  return { criadoPor: { ...por }, criadoEm: em, alteradoPor: { ...por }, alteradoEm: em };
+}
+
 /** A autoria como a API responde: os nomes e os instantes em UTC. */
 export function autoriaParaResposta(autoria: Autoria): AutoriaDoContrato {
   return {
